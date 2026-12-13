@@ -1,0 +1,14 @@
+{
+  "title": "BRasas",
+  "tagline": {
+    "en": "Fly an old crop duster over the Brazilian Cerrado, 1986.",
+    "pt": "Pilote um velho avião agrícola sobre o Cerrado, 1986.",
+    "es": "Pilota un viejo avión fumigador sobre el Cerrado brasileño, 1986.",
+    "fr": "Pilotez un vieil avion d'épandage au-dessus du Cerrado brésilien, 1986.",
+    "de": "Fliege einen alten Agrarflieger über den brasilianischen Cerrado, 1986."
+  },
+  "cover": "docs/screenshots/cover.jpg",
+  "genre": "flight",
+  "tech": ["TypeScript", "Three.js", "Web Audio", "Web Worker"],
+  "order": 7
+}

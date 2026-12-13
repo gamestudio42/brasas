@@ -1,0 +1,1097 @@
+/**
+ * The hangar: stopped on Aero Brasa, the game leaves the 3D for a pixel scene
+ * of the hangar inside (public/hud/hangar.png, from the owner's art, by
+ * scripts/hud-hangar.py), with the aircraft in its stage of conservation
+ * (hangar-aviao-0..3.png). Its places are what the player does between
+ * flights: the bench (repairs: for now the damage and the hopper), the board
+ * with the telephone (the work orders), the radio (Dona Rosália's AM; Dona Dulce for the firm), the drums
+ * (fill), the door (fly) and the notebook (save). F1 shows every balloon; Esc
+ * opens the clipboard. The 3D world waits underneath, and so does the clock.
+ *
+ * From the hangar the crates by the door lead to the village (public/hud/vila.png,
+ * the owner's map of it): the hangar and strip go back, the house is for
+ * sleeping (the day ends), and the junkyard, the bar and the co-op wait for
+ * their scenes. The clock runs in the village.
+ *
+ * Inside the village (pecas.png, bar.png, coop.png, the owner's art too):
+ * the parts shop (buy, the catalogue, the scrapyard, orders), the bar and
+ * store (the tab, the notice board, the news, the telephone, the truco
+ * table) and the co-op's office (sign, the farms' map, the pay window, the
+ * files). The work orders open the clipboard; buying shows the bench's list;
+ * the rest say what they will do. The door goes back to the village, and the
+ * clock runs in all of them. The house (casa.png) is where the day ends: the
+ * bed sleeps, the wall of photos opens the saves, the radio talks.
+ *
+ * The people (gente-*.png) stand behind their counters, which the scene
+ * paints in front of them: they are cut at its top. Idle, they breathe: the
+ * upper half lifts a pixel now and then. Clicked, they say who they are.
+ *
+ * The places follow where things are in the art, in its pixels (640x360).
+ */
+import { calendarDate, GAME_START, gameDate } from './campaign';
+import { ECONOMY, reais } from './economy';
+import { AREAS, drawSheetButton, drawSheetHint, drawSheetText, drawStamp, type Sheet, type SheetArt, type SheetButton, type SheetText } from './place-sheets';
+import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
+import { CREAM, INK, OCHRE, RED, YELLOW, card, handCursor, rect, ring, scratch, type Ctx } from './pixel-draw';
+
+/** A day's numbers for the forecast board: the low and high (°C), the humidity at noon (%). */
+export interface Reading {
+  low: number;
+  high: number;
+  humidity: number;
+}
+
+export const HANGAR_W = 640;
+export const HANGAR_H = 360;
+
+export type SceneName = 'hangar' | 'vila' | 'pecas' | 'bar' | 'coop' | 'casa';
+type Inside = 'pecas' | 'bar' | 'coop' | 'casa';
+export type HangarPlace =
+  | 'bancada' | 'quadro' | 'radio' | 'tambores' | 'portao' | 'caderneta' | 'calendario' | 'gato' | 'vila'
+  | 'hangar' | 'pecas' | 'bar' | 'cooperativa' | 'casa' | 'igreja'
+  | 'sair' | 'comprar' | 'catalogo' | 'sucata' | 'encomendas'
+  | 'fiado' | 'recados' | 'noticias' | 'telefone' | 'truco'
+  | 'assinar' | 'mapa' | 'pagamento' | 'historico'
+  | 'jantar' | 'dormir' | 'album' | 'cozinhar' | 'previsao'
+  | 'vendedor' | 'dono' | 'atendente'
+  | 'carta-1' | 'carta-2' | 'carta-3' | 'carta-4' | 'carta-5';
+
+/** Dona Dulce's letters, found in the hangar one a chapter (game/story.ts): where each lies. */
+const LETTER_SPOTS: Record<number, { x: number; y: number }> = {
+  1: { x: 96, y: 166 },
+  2: { x: 416, y: 95 },
+  // On the crate by the cat, and pinned to the cork board: to be checked on the art.
+  3: { x: 6, y: 250 },
+  4: { x: 60, y: 100 },
+  5: { x: 588, y: 236 },
+};
+
+interface Place {
+  id: HangarPlace;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Where things are in the owner's hangar, in art pixels. */
+export const HANGAR_PLACES: readonly Place[] = [
+  { id: 'quadro', label: 'CONTRATOS', x: 26, y: 48, w: 92, h: 70 },
+  { id: 'calendario', label: 'CALENDÁRIO', x: 155, y: 66, w: 34, h: 50 },
+  { id: 'caderneta', label: 'SALVAR', x: 150, y: 141, w: 29, h: 38 },
+  { id: 'bancada', label: 'CONSERTOS', x: 6, y: 148, w: 124, h: 92 },
+  { id: 'radio', label: 'RÁDIO: MÚSICA', x: 300, y: 58, w: 106, h: 50 },
+  { id: 'portao', label: 'VOAR', x: 420, y: 46, w: 136, h: 166 },
+  { id: 'tambores', label: 'ENCHER', x: 448, y: 212, w: 156, h: 124 },
+  { id: 'gato', label: 'GATO', x: 8, y: 260, w: 58, h: 32 },
+  { id: 'vila', label: 'IR PARA A VILA', x: 564, y: 84, w: 72, h: 130 },
+];
+
+/** Where things are on the owner's village map, in art pixels. */
+export const VILLAGE_PLACES: readonly Place[] = [
+  { id: 'hangar', label: 'VOLTAR AO HANGAR', x: 8, y: 28, w: 178, h: 118 },
+  { id: 'pecas', label: 'FERRO-VELHO E PEÇAS', x: 216, y: 28, w: 168, h: 88 },
+  { id: 'bar', label: 'BAR E MERCEARIA', x: 418, y: 38, w: 104, h: 74 },
+  { id: 'cooperativa', label: 'COOPERATIVA', x: 404, y: 132, w: 122, h: 84 },
+  { id: 'casa', label: 'CASA', x: 232, y: 196, w: 120, h: 76 },
+  { id: 'igreja', label: 'PRAÇA DA IGREJA', x: 38, y: 188, w: 142, h: 124 },
+];
+
+/**
+ * `?vila=v2`: the village v2 (public/hud/vila-v2.png), the owner's art that follows the 3D town's plan
+ * (geradas/cidade teste.png, fixed by scripts/vila-v2-arte.py: the blank corner filled, the blank top cropped).
+ * The click areas are measured on that 640 x 360. The pension with the radio aerial and the red antenna are in
+ * the art, without a place yet.
+ */
+export const VILLAGE_V2 = new URLSearchParams(location.search).get('vila') !== 'v1'; // the default since 13/12; ?vila=v1 brings the old map back
+export const VILLAGE_V2_PLACES: readonly Place[] = [
+  { id: 'hangar', label: 'VOLTAR AO HANGAR', x: 128, y: 36, w: 86, h: 52 },
+  { id: 'pecas', label: 'FERRO-VELHO E PEÇAS', x: 120, y: 107, w: 125, h: 80 },
+  { id: 'bar', label: 'BAR E MERCEARIA', x: 395, y: 135, w: 60, h: 55 },
+  { id: 'cooperativa', label: 'COOPERATIVA', x: 387, y: 255, w: 70, h: 50 },
+  { id: 'casa', label: 'CASA', x: 267, y: 272, w: 66, h: 50 },
+  { id: 'igreja', label: 'PRAÇA DA IGREJA', x: 105, y: 262, w: 73, h: 96 },
+];
+
+/** The village's insides, where things are in each art. */
+export const INSIDE_PLACES: Record<Inside, readonly Place[]> = {
+  pecas: [
+    { id: 'vendedor', label: 'BILÉ, DO FERRO-VELHO', x: 249, y: 144, w: 68, h: 74 },
+    { id: 'comprar', label: 'COMPRAR', x: 186, y: 165, w: 290, h: 140 },
+    { id: 'catalogo', label: 'CATÁLOGO', x: 80, y: 48, w: 178, h: 240 },
+    { id: 'sucata', label: 'SUCATA: USADAS BARATAS', x: 476, y: 86, w: 136, h: 180 },
+    { id: 'encomendas', label: 'ENCOMENDAS', x: 270, y: 104, w: 34, h: 54 },
+    { id: 'sair', label: 'SAIR PARA A VILA', x: 0, y: 70, w: 80, h: 236 },
+  ],
+  bar: [
+    { id: 'dono', label: 'O DONO DO BAR', x: 282, y: 98, w: 96, h: 110 },
+    { id: 'fiado', label: 'FIADO E COMIDA', x: 372, y: 190, w: 118, h: 110 },
+    { id: 'recados', label: 'RECADOS E CONTRATOS', x: 472, y: 80, w: 102, h: 86 },
+    { id: 'noticias', label: 'NOTÍCIAS E CLIMA', x: 306, y: 40, w: 136, h: 76 },
+    { id: 'telefone', label: 'TELEFONE', x: 578, y: 112, w: 46, h: 72 },
+    { id: 'truco', label: 'MESA DE TRUCO', x: 36, y: 190, w: 258, h: 170 },
+    { id: 'sair', label: 'SAIR PARA A VILA', x: 6, y: 58, w: 44, h: 250 },
+  ],
+  coop: [
+    { id: 'atendente', label: 'CIDA, SECRETÁRIA', x: 268, y: 172, w: 63, h: 68 },
+    { id: 'assinar', label: 'ASSINAR CONTRATO', x: 184, y: 200, w: 260, h: 130 },
+    { id: 'mapa', label: 'ESCOLHER TALHÃO', x: 70, y: 50, w: 192, h: 124 },
+    { id: 'pagamento', label: 'RECEBER PAGAMENTO', x: 432, y: 106, w: 164, h: 120 },
+    { id: 'historico', label: 'HISTÓRICO', x: 70, y: 180, w: 70, h: 130 },
+    { id: 'sair', label: 'SAIR PARA A VILA', x: 4, y: 88, w: 56, h: 244 },
+  ],
+  casa: [
+    { id: 'dormir', label: 'DORMIR: FIM DO DIA', x: 466, y: 178, w: 174, h: 150 },
+    { id: 'jantar', label: 'JANTAR', x: 46, y: 228, w: 154, h: 128 },
+    { id: 'album', label: 'ÁLBUM: SALVAR E CARREGAR', x: 484, y: 57, w: 134, h: 91 },
+    { id: 'cozinhar', label: 'COZINHAR', x: 167, y: 142, w: 86, h: 132 },
+    { id: 'previsao', label: 'PREVISÃO DE AMANHÃ', x: 11, y: 60, w: 151, h: 118 },
+    { id: 'radio', label: 'RÁDIO: MÚSICA', x: 384, y: 53, w: 57, h: 31 },
+    { id: 'sair', label: 'SAIR PARA A VILA', x: 260, y: 100, w: 89, h: 167 },
+  ],
+};
+
+/** The people, where each stands in its scene (its feet behind the counter). */
+const PEOPLE: Record<Inside, { file: string; x: number; y: number; breathe: boolean }[]> = {
+  pecas: [{ file: 'vendedor', x: 247, y: 144, breathe: true }],
+  bar: [
+    // Bigger since 13/12 (owner: "os carinha tão pequenos demais", then "ainda achei pequeno"): 1.5x the
+    // first cut, the owner's hands still on the counter and the table's feet still on the floor's edge.
+    { file: 'dono', x: 278, y: 96, breathe: true },
+    { file: 'truco', x: 30, y: 186, breathe: false },
+  ],
+  coop: [{ file: 'atendente', x: 266, y: 172, breathe: true }],
+  casa: [],
+};
+
+/** At the truco table: the village's talk, one line after another. */
+/** `from`: the day it starts going round, so Dona Dulce's secret leaks over the season (docs/jogo/dulce.md). */
+const GOSSIP: { from: number; lines: [string, string] }[] = [
+  { from: 1, lines: ['VENTO DE TARDE VIRA, PILOTO.', 'QUEM PULVERIZA CEDO NÃO PERDE CALDA.'] },
+  { from: 1, lines: ['O TALHÃO DO KAMINSKI TEM FIO NA CABECEIRA.', 'OLHO NO POSTE!'] },
+  { from: 1, lines: ['PASSADA SOBREPOSTA É DINHEIRO JOGADO FORA.', 'O FAZENDEIRO REPARA.'] },
+  { from: 3, lines: ['ESSE SERIEMA VELHO ERA DA DONA DULCE.', 'FAZ ANOS QUE NINGUÉM TIRAVA A LONA DELE.'] },
+  { from: 6, lines: ['O VIDAL? ESSE FALA MAIS DO QUE VOA.', 'TRUCO!'] },
+  { from: 8, lines: ['A DULCE COMPROU AVIÃO NOVO E NÃO VOA.', 'DIZ QUE É PRA QUANDO DER VONTADE.'] },
+  { from: 14, lines: ['TODO DEZEMBRO A DULCE VAI SOZINHA', 'PRA BEIRA DO RIO. NINGUÉM PERGUNTA.'] },
+  { from: 20, lines: ['O OZIAS NÃO COMPRA PEÇA DO BILÉ FAZ ANOS.', 'DIZ QUE É PROMESSA.'] },
+];
+
+const SCENE_TITLES: Record<SceneName, string> = { hangar: 'HANGAR', vila: 'VILA', pecas: 'FERRO-VELHO E PEÇAS', bar: 'BAR E MERCEARIA', coop: 'COOPERATIVA', casa: 'CASA' };
+
+/** What the places that are not there yet will do. */
+const SOON: Partial<Record<HangarPlace, [string, string[]]>> = {
+  catalogo: ['CATÁLOGO', ['AS PEÇAS NOVAS, COM PREÇO E PRAZO.', 'EM BREVE.']],
+  sucata: ['SUCATA', ['PEÇAS USADAS, BARATAS, QUE PODEM FALHAR.', 'EM BREVE.']],
+  encomendas: ['ENCOMENDAS', ['O QUE VOCÊ PEDIU E QUANDO CHEGA.', 'EM BREVE.']],
+  telefone: ['TELEFONE', ['LIGAR PARA OS FAZENDEIROS.', 'EM BREVE.']],
+  historico: ['HISTÓRICO', ['OS TALHÕES FEITOS E AS NOTAS.', 'EM BREVE.']],
+  cozinhar: ['COZINHAR', ['O FOGÃO A LENHA AINDA ESTÁ FRIO.', 'EM BREVE.']],
+  vendedor: ['BILÉ, DO FERRO-VELHO', ['ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', 'O BALCÃO DE PEÇAS ABRE EM BREVE.']],
+  atendente: ['CIDA, SECRETÁRIA DA COOPERATIVA', ['OS CONTRATOS PASSAM POR AQUI, PILOTO.', 'QUEM ASSINA É O DOUTOR HAROLDO.']],
+};
+
+/** A letter lying in the hangar: a folded sheet with a red seal, which glints while unread. */
+function drawLetter(c: Ctx, at: { x: number; y: number }, read: boolean): void {
+  rect(c, at.x + 1, at.y + 1, 14, 10, 'rgb(20 12 8 / 45%)');
+  rect(c, at.x, at.y, 14, 10, read ? '#d9c9a0' : '#f3e6c4');
+  rect(c, at.x, at.y, 14, 1, '#fff6dc');
+  for (let i = 0; i < 7; i += 1) rect(c, at.x + i, at.y + Math.floor(i / 1.6), 1, 1, '#c9b68a');
+  for (let i = 0; i < 7; i += 1) rect(c, at.x + 13 - i, at.y + Math.floor(i / 1.6), 1, 1, '#c9b68a');
+  rect(c, at.x + 6, at.y + 4, 3, 3, RED);
+  if (!read) rect(c, at.x + 12, at.y - 2, 1, 3, '#fff6dc');
+}
+
+/** A button on a note. */
+interface NoteAction {
+  label: string;
+  run: () => void;
+}
+
+/** Dona Dulce's instalment, the caderneta's fixed payment. */
+const INSTALMENT = 500;
+
+/** The aircraft's sprite: 320x180, its wheels on the floor. */
+const PLANE = { x: 160, y: 150, w: 320, h: 180 };
+
+export interface HangarDeps {
+  stage(): number;
+  /** What is broken, in words (ground.ts, DAMAGE_NAMES). */
+  damage(): string[];
+  /** The hopper, in seconds of open boom. */
+  tankSeconds(): number;
+  /** The day, its number and the clock. */
+  day(): { number: number; clock: string };
+  /** The hopper and the fuel, 0..1, and filling them. */
+  tanks(): { calda: number; fuel: number };
+  fill(): void;
+  contracts(index?: number): void;
+  save(): void;
+  fly(): void;
+  clipboard(): void;
+  /** A line from the radio, and who says it. */
+  radioLine(): import('./cockpit').RadioLine;
+  /** The radio turned: the music off or on; returns whether it plays now. */
+  toggleMusic?(): boolean;
+  /** The weather (world/weather.ts): today's and tomorrow's forecast lines, and tomorrow's date. */
+  forecast?(): { today: string[]; tomorrow: string[]; date: string; read?: { today: Reading; tomorrow: Reading } };
+  /** The house in the village: the day ends here. */
+  sleep(): void;
+  /** The money (game/economy.ts): cash, debt, the bar's tab, what the co-op owes. */
+  money(): { cash: number; debt: number; tab: number; owed: number };
+  /** The bench's bill, a price per damage, and paying it (the answer, in words). */
+  repairs(): { name: string; price: number }[];
+  repair(): string;
+  /** Seu Ozias's next overhaul (the next stage), and doing it (the answer, in words). */
+  overhaul(): { stage: number; name: string; price: number } | null;
+  doOverhaul(): string;
+  /** The story's chapter and what it asks for (game/story.ts). */
+  chapter(): { n: number; title: string; goal: string };
+  /** A scene entered from the village (the story's screens wait on some). */
+  entered?(scene: SceneName): void;
+  /** Dona Dulce's letters found so far (one a chapter), and whether each was read. */
+  letters(): { n: number; read: boolean; name: string }[];
+  /** Opens letter `n` on the whole screen. */
+  readLetter(n: number): void;
+  /** Pays Dona Dulce up to `value` (what the pocket and the debt allow); the sum paid. */
+  payDebt(value: number): number;
+  /** The co-op pays what it owes; the sum. */
+  collect(): number;
+  /** A plate on the tab; the tab after it. */
+  eat(): number;
+  /** Pays the tab as far as the cash goes; what was paid. */
+  payTab(): number;
+  /** A click's sound. */
+  click?(): void;
+  /** A paper's sound: a sheet opened, a page, the stamp. */
+  paper?(kind: 'open' | 'page' | 'stamp'): void;
+  /** The work orders on the board, the one being flown first or not (map-mvp.ts, CONTRACTS). */
+  /** The orders on the board; `rate`: the service's share of the hectare (game/season-orders.ts). */
+  board(): { number: number; farm: string; crop: string; product: string; rate?: number; hectares: number; current: boolean; done: boolean }[];
+  /** The statement's lines, the newest last (economy.ts, Ledger.entries). */
+  statement(): { day: number; text: string; value: number }[];
+  /** Who signs: the player's name. */
+  signer(): string;
+}
+
+/** The parts on Bilé's counter, a cell each, and what each belongs to: an overhaul's stage, or the bench's propeller. */
+const COUNTER: { name: string; stage?: number; damage?: string }[] = [
+  { name: 'MOTOR', stage: 1 },
+  { name: 'RÁDIO', stage: 1 },
+  { name: 'CABOS', stage: 2 },
+  { name: 'BARRA', stage: 3 },
+  { name: 'PAINEL', stage: 3 },
+  { name: 'HÉLICE', damage: 'HÉLICE LASCADA' },
+];
+
+const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+
+/** `text` cut to `w` pixels, with an ellipsis-free cut (the font has none). */
+function fit(text: string, w: number): string {
+  let out = text;
+  while (out && textWidth(out) > w) out = out.slice(0, -1);
+  return out;
+}
+
+const FILL_SECONDS = 3;
+
+export class Hangar {
+  private readonly root = document.createElement('div');
+  private readonly canvas: HTMLCanvasElement;
+  private readonly c: Ctx;
+  private readonly art: { scenes: Partial<Record<SceneName, HTMLImageElement>>; people: Record<string, HTMLImageElement>; planes: (HTMLImageElement | null)[] } = { scenes: {}, people: {}, planes: [null, null, null, null] };
+  /** The people's breath: a pixel up for a moment every couple of seconds. */
+  private breath = 0;
+  private breathUp = false;
+  private gossip = 0;
+  scene: SceneName = 'hangar';
+  private shownClock = '';
+  private hover: HangarPlace | null = null;
+  private help = false;
+  /** A card over the scene (the bench's list, the radio's line), closed by a click. */
+  /** A card in the middle; with actions, a click on a button does its own. */
+  private note: { title: string; lines: string[]; action?: NoteAction; actions?: NoteAction[] } | null = null;
+  private noteButtons: { x: number; y: number; w: number; h: number; run: () => void }[] = [];
+  private filling = -1;
+  /** A place's screen over the scene (game/place-sheets.ts), and the art loaded for it. */
+  private sheet: Sheet | null = null;
+  private sheetHover = -1;
+  private readonly sheetArt: Partial<Record<SheetArt, { image: HTMLImageElement; box: { x0: number; y0: number; x1: number; y1: number } }>> = {};
+  open = false;
+
+  constructor(private readonly deps: HangarDeps) {
+    this.root.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;background:#0d0a08;z-index:9;';
+    const { canvas, c } = scratch(HANGAR_W, HANGAR_H);
+    canvas.className = 'px';
+    this.canvas = canvas;
+    this.c = c;
+    this.root.appendChild(canvas);
+    document.body.appendChild(this.root);
+    // The dark around the picture is outside the paper too: a click there closes a sheet.
+    this.root.addEventListener('pointerdown', (event) => {
+      if (event.target === this.root) this.dismissSheet();
+    });
+    if (new URLSearchParams(location.search).get('hud') !== 'codigo') {
+      const load = (src: string, put: (image: HTMLImageElement) => void): void => {
+        const image = new Image();
+        image.onload = () => {
+          put(image);
+          if (this.open) this.draw();
+        };
+        image.src = src;
+      };
+      const files: Record<SceneName, string> = { hangar: 'hangar', vila: VILLAGE_V2 ? 'vila-v2' : 'vila', pecas: 'pecas', bar: 'bar', coop: 'coop', casa: 'casa' };
+      for (const name of ['vendedor', 'dono', 'atendente', 'truco']) load(`hud/gente-${name}.png`, (image) => (this.art.people[name] = image));
+      for (const scene of Object.keys(files) as SceneName[]) load(`hud/${files[scene]}.png`, (image) => (this.art.scenes[scene] = image));
+      for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}.png`, (image) => (this.art.planes[stage] = image));
+    }
+    canvas.addEventListener('pointermove', (event) => {
+      const at = this.at(event);
+      if (this.sheet) {
+        const index = this.sheet.buttons.findIndex((b) => at.x >= b.x && at.x < b.x + b.w && at.y >= b.y && at.y < b.y + b.h);
+        if (index !== this.sheetHover) {
+          this.sheetHover = index;
+          canvas.style.cursor = index >= 0 ? handCursor() : 'default';
+          this.draw();
+        }
+        return;
+      }
+      const place = this.places().find((p) => at.x >= p.x && at.x < p.x + p.w && at.y >= p.y && at.y < p.y + p.h)?.id ?? null;
+      if (place !== this.hover) {
+        this.hover = place;
+        canvas.style.cursor = place ? handCursor() : 'default';
+        this.draw();
+      }
+    });
+    canvas.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.deps.click?.();
+      const at = this.at(event);
+      if (this.sheet) {
+        this.pressSheet(at);
+        return;
+      }
+      if (this.note) {
+        const hit = this.noteButtons.find((b) => at.x >= b.x && at.x < b.x + b.w && at.y >= b.y && at.y < b.y + b.h);
+        this.note = null;
+        hit?.run();
+        this.draw();
+        return;
+      }
+      const place = this.places().find((p) => at.x >= p.x && at.x < p.x + p.w && at.y >= p.y && at.y < p.y + p.h);
+      if (place) this.use(place.id);
+    });
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (!this.open) return;
+        if (event.key === 'F1') {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.help = !this.help;
+          this.draw();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          // A place's sheet up: Esc puts it away first; otherwise the clipboard.
+          if (!this.dismissSheet()) this.deps.clipboard();
+        }
+      },
+      true,
+    );
+    window.addEventListener('resize', () => this.layout());
+  }
+
+  private places(): readonly Place[] {
+    if (this.scene === 'hangar') {
+      // The letters lying about come first: they sit on top of the bench, the shelf, the drums.
+      const letters = this.deps.letters().map(({ n, read, name }): Place => {
+        const spot = LETTER_SPOTS[n]!;
+        return { id: `carta-${n}` as HangarPlace, label: read ? `${name} (JÁ VISTO)` : 'UM PAPEL VELHO', x: spot.x - 4, y: spot.y - 4, w: 22, h: 18 };
+      });
+      return [...letters, ...HANGAR_PLACES];
+    }
+    if (this.scene === 'vila') return VILLAGE_V2 ? VILLAGE_V2_PLACES : VILLAGE_PLACES;
+    return INSIDE_PLACES[this.scene];
+  }
+
+  /** Opens on `scene` (where it was, unless told). */
+  show(scene: SceneName = this.scene): void {
+    this.scene = scene;
+    this.open = true;
+    this.note = null;
+    this.sheet = null;
+    this.filling = -1;
+    this.root.style.display = 'grid';
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.layout();
+    this.draw();
+  }
+
+  hide(): void {
+    this.open = false;
+    this.root.style.display = 'none';
+  }
+
+  /** What a click on a place does (the tests call it too). */
+  use(place: HangarPlace): void {
+    const deps = this.deps;
+    if (place === 'portao') {
+      this.hide();
+      deps.fly();
+    } else if (place.startsWith('carta-')) deps.readLetter(Number(place.slice(6)));
+    else if (place === 'quadro' || place === 'recados') this.showSheet(this.boardSheet());
+    else if (place === 'assinar') this.showSheet(this.contractSheet());
+    else if (place === 'caderneta') this.showSheet(this.ledgerSheet());
+    else if (place === 'pagamento') this.showSheet(this.receiptSheet());
+    else if (place === 'fiado') this.showSheet(this.tabSheet());
+    else if (place === 'jantar') {
+      const money = deps.money();
+      this.note = {
+        title: 'JANTAR',
+        lines: ['A JANTA DO BAR, TRAZIDA NA MARMITA.', `FIADO: ${reais(money.tab)} · NO BOLSO: ${reais(money.cash)}`, 'O PRATO FEITO É R$ 18.'],
+        action: { label: 'PRATO FEITO, NO FIADO', run: () => { const tab = deps.eat(); this.note = { title: 'BOM APETITE', lines: ['ARROZ, FEIJÃO, BIFE E UM OVO.', `O FIADO ESTÁ EM ${reais(tab)}.`] }; } },
+      };
+    }
+    else if (place === 'tambores') {
+      if (this.filling < 0) this.filling = 0;
+    } else if (place === 'radio') {
+      // A click turns the radio, and the music with it (owner, 13/12); on, it says the day's line too.
+      const on = deps.toggleMusic ? deps.toggleMusic() : true;
+      const said = deps.radioLine();
+      this.note = on
+        ? { title: said.who === 'dulce' ? 'RÁDIO LIGADO · DONA DULCE' : 'RÁDIO LIGADO · RÁDIO AM', lines: [...said.lines] }
+        : { title: 'RÁDIO DESLIGADO', lines: ['SEM MÚSICA. UM CLIQUE NO RÁDIO LIGA DE NOVO.'] };
+    } else if (place === 'calendario') this.showSheet(this.calendarSheet());
+    else if ((place === 'noticias' || place === 'previsao') && deps.forecast?.().read) this.showSheet(this.forecastSheet(place === 'previsao'));
+    else if ((place === 'noticias' || place === 'previsao') && deps.forecast) {
+      const cast = deps.forecast();
+      // The village's board has today's and tomorrow's; at home, at dusk, the sky tells tomorrow.
+      this.note =
+        place === 'noticias'
+          ? { title: 'O TEMPO, NO JORNAL', lines: [`HOJE: ${cast.today[0]}`, cast.today[2]!, `AMANHÃ: ${cast.tomorrow[0]}`] }
+          : { title: `AMANHÃ, ${cast.date}`, lines: cast.tomorrow };
+    }
+    else if (place === 'dono') {
+      this.note = { title: 'O DONO DO BAR', lines: ['UM CAFEZINHO É POR CONTA DA CASA.', 'O PRATO FEITO VAI NO CADERNO.'], action: { label: 'PRATO FEITO, NO FIADO', run: () => { const tab = this.deps.eat(); this.note = { title: 'BOM APETITE', lines: ['ARROZ, FEIJÃO, BIFE E UM OVO.', `O FIADO ESTÁ EM ${reais(tab)}.`] }; } } };
+    } else if (place === 'gato') this.note = { title: 'O GATO', lines: ['ZZZ...'] };
+    else if (place === 'vila' || place === 'hangar' || place === 'sair' || place === 'pecas' || place === 'bar' || place === 'cooperativa' || place === 'casa') {
+      const to: Record<string, SceneName> = { vila: 'vila', sair: 'vila', hangar: 'hangar', pecas: 'pecas', bar: 'bar', cooperativa: 'coop', casa: 'casa' };
+      this.scene = to[place]!;
+      this.hover = null;
+      this.filling = -1;
+      deps.entered?.(this.scene);
+    } else if (place === 'mapa') deps.contracts();
+    else if (SOON[place]) {
+      const [title, lines] = SOON[place]!;
+      this.note = { title, lines };
+    } else if (place === 'album') deps.clipboard();
+    else if (place === 'truco') {
+      const told = GOSSIP.filter((one) => deps.day().number >= one.from);
+      const [a, b] = told[this.gossip % told.length]!.lines;
+      this.gossip += 1;
+      this.note = { title: 'NA MESA DE TRUCO', lines: [a, b] };
+    } else if (place === 'dormir') {
+      this.hide();
+      deps.sleep();
+      return;
+    } else if (place === 'igreja') this.note = { title: 'PRAÇA DA IGREJA', lines: ['O SINO BATE A CADA HORA.'] };
+    else if (place === 'bancada') this.showSheet(this.benchSheet());
+    else if (place === 'comprar') this.showSheet(this.counterSheet());
+    this.draw();
+  }
+
+  // ---------------------------------------------------------------------------
+  // The places' screens (game/place-sheets.ts)
+
+  /** Shows a sheet over the scene, with a paper's sound; its art loads the first time. */
+  private showSheet(sheet: Sheet, sound: 'open' | 'page' | null = 'open'): void {
+    const first = this.sheet?.art !== sheet.art;
+    this.sheet = sheet;
+    this.note = null;
+    this.sheetHover = -1;
+    if (sound) this.deps.paper?.(first ? sound : 'page');
+    if (!this.sheetArt[sheet.art]) {
+      const image = new Image();
+      image.onload = () => {
+        // Where the art is opaque: a click outside it closes the sheet.
+        const { canvas, c } = scratch(image.width, image.height);
+        c.drawImage(image, 0, 0);
+        const data = c.getImageData(0, 0, image.width, image.height).data;
+        let x0 = image.width;
+        let y0 = image.height;
+        let x1 = 0;
+        let y1 = 0;
+        for (let y = 0; y < image.height; y += 1) {
+          for (let x = 0; x < image.width; x += 1) {
+            if (data[(y * image.width + x) * 4 + 3]! < 128) continue;
+            x0 = Math.min(x0, x);
+            y0 = Math.min(y0, y);
+            x1 = Math.max(x1, x);
+            y1 = Math.max(y1, y);
+          }
+        }
+        void canvas;
+        this.sheetArt[sheet.art] = { image, box: { x0, y0, x1, y1 } };
+        if (this.open) this.draw();
+      };
+      image.src = `hud/lugares/${sheet.art}.png`;
+    }
+  }
+
+  /** Which sheet is up (the tests ask). */
+  get sheetName(): SheetArt | null {
+    return this.sheet?.art ?? null;
+  }
+
+  /** Presses a sheet's button by its label (the tests). */
+  pressSheetButton(label: string): boolean {
+    const button = this.sheet?.buttons.find((b) => b.label === label || (b.plain && label === ''));
+    if (!button) return false;
+    button.run();
+    this.draw();
+    return true;
+  }
+
+  private pressSheet(at: { x: number; y: number }): void {
+    const sheet = this.sheet!;
+    const button = sheet.buttons.find((b) => at.x >= b.x && at.x < b.x + b.w && at.y >= b.y && at.y < b.y + b.h);
+    if (button) {
+      if (!sheet.stamp || sheet.stamp.done) button.run();
+      this.draw();
+      return;
+    }
+    const box = this.sheetArt[sheet.art]?.box;
+    const inside = box && at.x >= box.x0 && at.x <= box.x1 && at.y >= box.y0 && at.y <= box.y1;
+    if (!inside) this.dismissSheet();
+  }
+
+  /** The sheet up put away (a click outside the paper, Esc). True when there was one. */
+  dismissSheet(): boolean {
+    const sheet = this.sheet;
+    if (!sheet) return false;
+    this.closeSheet();
+    sheet.closes?.();
+    this.draw();
+    return true;
+  }
+
+  private closeSheet(): void {
+    this.sheet = null;
+    this.canvas.style.cursor = 'default';
+  }
+
+  /** The board: the work orders on its papers, the one being flown first; a paper opens it on the clipboard. */
+  private boardSheet(): Sheet {
+    const items = this.deps.board();
+    const first = Math.max(0, items.findIndex((item) => item.current));
+    const shown = [...items.slice(first), ...items.slice(0, first)].slice(0, 3);
+    const { papers, note } = AREAS['quadro-contratos'];
+    const texts: SheetText[] = [];
+    const buttons: SheetButton[] = [];
+    shown.forEach((item, index) => {
+      const box = papers[index]!;
+      texts.push({ ...box, lines: [`O.S. ${String(item.number).padStart(2, '0')}`], colour: RED });
+      texts.push({
+        x: box.x,
+        y: box.y + 16,
+        w: box.w,
+        lines: [item.farm, `${item.crop} · ${item.product}`, `${item.hectares.toFixed(1).replace('.', ',')} HA`, `ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`, '', item.current ? 'EM ANDAMENTO' : item.done ? 'CONCLUÍDO' : 'NA FILA'],
+      });
+      buttons.push({ ...box, label: item.farm, plain: true, run: () => { this.closeSheet(); this.deps.contracts(item.number - 1); } });
+    });
+    texts.push({ ...note, lines: [`${items.length} ORDENS NA COOP.`, 'UM PAPEL ABRE', 'NA PRANCHETA.'], step: 11 });
+    return { art: 'quadro-contratos', texts, buttons };
+  }
+
+  /** Seu Ozias's bench: the bill on the clipboard, a tag a price, CONSERTAR (or REFORMAR) on the plaque. */
+  private benchSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const bill = deps.repairs();
+    const total = bill.reduce((sum, item) => sum + item.price, 0);
+    const cash = deps.money().cash;
+    const overhaul = deps.overhaul();
+    const { clipboard, tags, note, plaque } = AREAS['bancada-consertos'];
+    const texts: SheetText[] = [
+      { ...clipboard, lines: ['CONSERTOS · SEU OZIAS'], colour: RED },
+      {
+        x: clipboard.x,
+        y: clipboard.y + 16,
+        w: clipboard.w,
+        lines: [
+          `ESTÁGIO ${deps.stage()} DE 3 · TANQUE ${deps.tankSeconds()} S`,
+          '',
+          ...(bill.length ? [`${bill.length} AVARIA${bill.length > 1 ? 'S' : ''}: ${reais(total)}`, total > cash ? 'NÃO DÁ: A DONA DULCE ADIANTA A DIFERENÇA.' : 'DÁ PARA PAGAR.'] : ['NENHUMA AVARIA ANOTADA.']),
+          '',
+          ...(overhaul ? ['REFORMA:', overhaul.name, `${reais(overhaul.price)}, À VISTA.`, `VAI PARA O ESTÁGIO ${overhaul.stage}.`, 'AS PEÇAS SÃO DO BILÉ.'] : ['O SERIEMA ESTÁ ZERO.']),
+          ...(said ? ['', said] : []),
+        ],
+      },
+      { ...note, lines: ['NO BOLSO', reais(cash)], align: 'center', step: 12 },
+    ];
+    bill.slice(0, tags.length).forEach((item, index) => {
+      const tag = tags[index]!;
+      texts.push({ x: tag.x + 14, y: tag.y + 3, w: tag.w - 16, lines: [item.name, reais(item.price)], step: 11 });
+    });
+    const buttons: SheetButton[] = [];
+    if (bill.length)
+      buttons.push({ ...plaque, label: `CONSERTAR ${reais(total)}`, run: () => this.showSheet(this.benchSheet(deps.repair()), 'page') });
+    else if (overhaul)
+      buttons.push({ ...plaque, label: `REFORMAR ${reais(overhaul.price)}`, run: () => this.showSheet(this.benchSheet(deps.doOverhaul()), 'page') });
+    return { art: 'bancada-consertos', texts, buttons };
+  }
+
+  /** The account book: the money on the left page, the statement on the right, SALVAR and PAGAR on the tapes. */
+  private ledgerSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const money = deps.money();
+    const { left, right, tapes } = AREAS['caderneta-contas'];
+    const step = 15;
+    const lines = deps.statement().slice(-14);
+    const texts: SheetText[] = [
+      { ...left, lines: ['CADERNETA DE CONTAS'], colour: RED, step },
+      {
+        x: left.x,
+        y: left.y + step,
+        w: left.w,
+        step,
+        lines: [
+          `NO BOLSO: ${reais(money.cash)}`,
+          `DEVE À DONA DULCE: ${reais(money.debt)}`,
+          `FIADO NO BAR: ${reais(money.tab)}`,
+          money.owed > 0 ? `A COOPERATIVA DEVE: ${reais(money.owed)}` : 'A COOPERATIVA NÃO DEVE.',
+          '',
+          `A PARCELA É ${reais(INSTALMENT)}.`,
+          ...(said ? [said] : []),
+        ],
+      },
+      { ...right, lines: ['EXTRATO'], colour: RED, step },
+      { x: right.x, y: right.y + step, w: right.w - 50, step, lines: lines.map((entry) => fit(`${entry.day} ${entry.text}`, right.w - 52)) },
+      { x: right.x, y: right.y + step, w: right.w, step, align: 'right', lines: lines.map((entry) => `${entry.value < 0 ? '-' : '+'}${Math.abs(Math.round(entry.value))}`) },
+    ];
+    const pay = money.debt > 0 && money.cash > 0 ? Math.min(money.cash >= INSTALMENT ? INSTALMENT : money.cash, money.debt) : 0;
+    const paid = (value: number): void => {
+      const got = deps.payDebt(value);
+      const after = deps.money();
+      this.showSheet(this.ledgerSheet(after.debt > 0 ? `PAGOU ${reais(got)}. FALTA ${reais(after.debt)}.` : 'A DÍVIDA ESTÁ QUITADA!'), 'page');
+    };
+    const buttons: SheetButton[] = [{ ...tapes[0], label: 'SALVAR', run: () => { this.closeSheet(); deps.save(); } }];
+    if (pay > 0) buttons.push({ ...tapes[1], label: `PAGAR ${reais(pay)}`, run: () => paid(pay) });
+    const all = Math.min(money.cash, money.debt);
+    if (all > pay) buttons.push({ x: left.x, y: left.y + step * 9, w: left.w, h: 13, label: `PAGAR TUDO: ${reais(all)}`, run: () => paid(all) });
+    return { art: 'caderneta-contas', texts, buttons };
+  }
+
+  /** Bilé's counter: the six parts, those of the next overhaul marked, REFORMAR on the plaque. */
+  private counterSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const stage = deps.stage();
+    const next = deps.overhaul();
+    const cash = deps.money().cash;
+    const bill = deps.repairs();
+    const { cells, paper, plaque } = AREAS['balcao-pecas'];
+    const status = (part: (typeof COUNTER)[number]): string => {
+      if (part.damage) {
+        const repair = bill.find((item) => item.name === part.damage);
+        return repair ? `CONSERTO ${reais(repair.price)}` : 'INTEIRA';
+      }
+      if (part.stage! <= stage) return 'TROCADO';
+      return part.stage === next?.stage ? 'NESTA REFORMA' : `REFORMA ${part.stage}`;
+    };
+    const marked = COUNTER.map((part) => part.stage !== undefined && part.stage === next?.stage);
+    const texts: SheetText[] = COUNTER.map((part, index) => {
+      const cell = cells[index]!;
+      return { x: cell.x + 8, y: cell.y + cell.h - 26, w: cell.w - 16, lines: [part.name, status(part)], card: true, step: 11, colour: marked[index] ? RED : INK };
+    });
+    texts.push({ ...paper, lines: ['BALCÃO DO BILÉ'], colour: RED });
+    texts.push({
+      x: paper.x,
+      y: paper.y + 16,
+      w: paper.w,
+      lines: [
+        ...(next ? [`REFORMA ${next.stage}:`, next.name, `${reais(next.price)}, À VISTA.`, 'AS PEÇAS MARCADAS.', '', `NO BOLSO ${reais(cash)}`, cash < next.price ? 'FALTA DINHEIRO.' : 'O OZIAS MONTA.'] : ['O SERIEMA ESTÁ ZERO.', 'NÃO FALTA PEÇA.']),
+        ...(bill.length ? ['', 'AVARIAS: NA BANCADA DO OZIAS.'] : []),
+        ...(said ? ['', said] : []),
+      ],
+    });
+    const buttons: SheetButton[] = next ? [{ ...plaque, label: `REFORMAR ${reais(next.price)}`, run: () => this.showSheet(this.counterSheet(deps.doOverhaul()), 'page') }] : [];
+    const marks = (c: Ctx): void => {
+      cells.forEach((cell, index) => {
+        if (!marked[index]) return;
+        rect(c, cell.x, cell.y, cell.w, 2, YELLOW);
+        rect(c, cell.x, cell.y + cell.h - 2, cell.w, 2, YELLOW);
+        rect(c, cell.x, cell.y, 2, cell.h, YELLOW);
+        rect(c, cell.x + cell.w - 2, cell.y, 2, cell.h, YELLOW);
+      });
+    };
+    return { art: 'balcao-pecas', texts, buttons, marks };
+  }
+
+  /** The co-op's contract for the order being flown: ASSINAR signs, the stamp falls, the clipboard opens on it. */
+  private contractSheet(): Sheet {
+    const deps = this.deps;
+    const item = deps.board().find((order) => order.current) ?? deps.board()[0]!;
+    const { head, body, sign, seal } = AREAS['contrato-coop'];
+    const texts: SheetText[] = [
+      { ...head, lines: ['COOPERATIVA', 'SANTA BRASA'], align: 'center', colour: RED, step: 11 },
+      { ...body, lines: ['CONTRATO DE APLICAÇÃO AÉREA'], colour: RED },
+      {
+        x: body.x,
+        y: body.y + 18,
+        w: body.w,
+        lines: [
+          `O.S. ${String(item.number).padStart(2, '0')} · ${item.farm}`,
+          `${item.crop} · ${item.product}`,
+          `ÁREA: ${item.hectares.toFixed(1).replace('.', ',')} HA`,
+          `PAGA ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} O HECTARE,`,
+          `ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`,
+          'BARRA A 3-7 M DA LAVOURA.',
+          'NADA NA ÁREA SENSÍVEL.',
+          `ATÉ AS 16:20 DE ${calendarDate(deps.day().number)}.`,
+        ],
+      },
+    ];
+    const sheet: Sheet = { art: 'contrato-coop', texts, buttons: [] };
+    sheet.buttons.push({
+      ...sign,
+      label: 'ASSINAR',
+      run: () => {
+        sheet.buttons = [];
+        texts.push({ x: sign.x, y: sign.y + 4, w: sign.w, lines: [deps.signer()], colour: '#2a3a6a' });
+        sheet.stamp = { x: seal.x, y: seal.y, r: seal.r, word: 'ASSINADO', t: 0, then: () => { this.closeSheet(); deps.contracts(); } };
+        deps.paper?.('stamp');
+      },
+    });
+    return sheet;
+  }
+
+  /** The co-op's receipt: what the delivered fields pay, RECEBER on the envelope. */
+  private receiptSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const owed = deps.money().owed;
+    const { paper, envelope } = AREAS.recibo;
+    const texts: SheetText[] = [
+      { ...paper, lines: ['RECIBO'], colour: RED, align: 'center' },
+      {
+        x: paper.x,
+        y: paper.y + 18,
+        w: paper.w,
+        lines: [
+          'COOPERATIVA SANTA BRASA',
+          calendarDate(deps.day().number),
+          '',
+          ...(owed > 0 ? ['TALHÕES ENTREGUES:', reais(owed), '', 'RECEBI A QUANTIA ACIMA.', '', deps.signer()] : said ? [] : ['NADA A RECEBER AINDA.', 'TERMINE UM TALHÃO (90%)', 'E VOLTE.']),
+          ...(said ? [said] : []),
+        ],
+      },
+    ];
+    const buttons: SheetButton[] = owed > 0
+      ? [{ ...envelope, label: `RECEBER ${reais(owed)}`, run: () => { const got = deps.collect(); this.showSheet(this.receiptSheet(`RECEBIDO: ${reais(got)}. NO BOLSO: ${reais(deps.money().cash)}.`), 'page'); } }]
+      : [];
+    return { art: 'recibo', texts, buttons };
+  }
+
+  /** The day's receipt (the day's end): its lines on the paper, GUARDAR on the envelope. */
+  dayReceipt(day: number, lines: readonly string[], then?: () => void): void {
+    const { paper, envelope } = AREAS.recibo;
+    const put = (): void => {
+      this.closeSheet();
+      then?.();
+    };
+    this.showSheet({
+      art: 'recibo',
+      texts: [
+        { ...paper, lines: [`O DIA ${day}`], colour: RED, align: 'center' },
+        { x: paper.x, y: paper.y + 18, w: paper.w, lines: [calendarDate(day), '', ...lines] },
+      ],
+      buttons: [{ ...envelope, label: 'GUARDAR', run: put }],
+      closes: put,
+    });
+    this.draw();
+  }
+
+  /** The bar's tab book: what is owed, PAGAR (or a plate) on the tape. */
+  private tabSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const money = deps.money();
+    const { pad, tape, second } = AREAS.fiado;
+    const step = 16;
+    const plates = deps.statement().filter((entry) => entry.text.includes('PRATO') || entry.text.includes('FIADO')).slice(-5);
+    const texts: SheetText[] = [
+      { ...pad, lines: ['FIADO DO BAR'], colour: RED, step },
+      {
+        x: pad.x,
+        y: pad.y + step,
+        w: pad.w,
+        step,
+        lines: [
+          `DEVE: ${reais(money.tab)}`,
+          `NO BOLSO: ${reais(money.cash)}`,
+          `PRATO FEITO: ${reais(ECONOMY.dinner)}`,
+          '',
+          ...plates.map((entry) => fit(`DIA ${entry.day}: ${entry.text}`, pad.w)),
+          ...(said ? ['', said] : []),
+        ],
+      },
+    ];
+    const eat = (): void => {
+      const tab = deps.eat();
+      this.showSheet(this.tabSheet(`BOM APETITE! FIADO EM ${reais(tab)}.`), 'page');
+    };
+    const buttons: SheetButton[] = [];
+    if (money.tab > 0 && money.cash > 0) {
+      buttons.push({ ...tape, label: `PAGAR ${reais(Math.min(money.tab, money.cash))}`, run: () => { const got = deps.payTab(); this.showSheet(this.tabSheet(`PAGOU ${reais(got)}.`), 'page'); } });
+      buttons.push({ ...second, label: 'PRATO FEITO, NO FIADO', run: eat });
+    } else buttons.push({ ...tape, label: 'PRATO FEITO', run: eat });
+    return { art: 'fiado', texts, buttons };
+  }
+
+  /** The calendar: the month, the days gone crossed out, today ringed; the chapter on a note beside it. */
+  /**
+   * The forecast board (art: public/hud/lugares/previsao.png): the thermometer at the day's high, the
+   * hygrometer at the noon's humidity, the note with the forecast. At home, at dusk, tomorrow's; in the
+   * village, today's (and tomorrow's in a line).
+   */
+  private forecastSheet(tomorrow: boolean): Sheet {
+    const cast = this.deps.forecast!();
+    const read = tomorrow ? cast.read!.tomorrow : cast.read!.today;
+    const { tube, dial, note } = AREAS.previsao;
+    const lines = tomorrow ? cast.tomorrow : [...cast.today, '', `AMANHÃ: ${cast.tomorrow[0]}`];
+    const marks = (c: Ctx): void => {
+      // The thermometer: 0 to 40 °C up the tube, a tick every 5 and a number every 10; the mercury at the high.
+      const bottom = tube.y + tube.h - 14;
+      const top = tube.y + 8;
+      const at = (t: number): number => Math.round(bottom - ((bottom - top) * t) / 40);
+      for (let t = 0; t <= 40; t += 5) {
+        rect(c, tube.x + tube.w - (t % 10 === 0 ? 7 : 4), at(t), t % 10 === 0 ? 7 : 4, 1, INK);
+        if (t % 10 === 0) drawText(c, String(t), tube.x - 3, at(t) - 3, INK, 'right');
+      }
+      const level = at(Math.max(0, Math.min(40, read.high)));
+      rect(c, tube.x + 6, level, 6, tube.y + tube.h - level, RED);
+      // The hygrometer: 0 to 100 % round 270°, from the bottom left; a tick every 10, the needle at the humidity.
+      const angle = (h: number): number => ((135 + (270 * h) / 100) * Math.PI) / 180;
+      for (let h = 0; h <= 100; h += 10) {
+        const a = angle(h);
+        for (let r = dial.r - (h % 50 === 0 ? 12 : 7); r < dial.r - 3; r += 1) rect(c, Math.round(dial.x + Math.cos(a) * r), Math.round(dial.y + Math.sin(a) * r), 2, 2, INK);
+      }
+      drawText(c, '0', dial.x - 36, dial.y + 34, INK, 'center');
+      drawText(c, '100', dial.x + 36, dial.y + 34, INK, 'center');
+      drawText(c, 'UMIDADE', dial.x, dial.y + 18, INK, 'center');
+      drawText(c, `${read.humidity}%`, dial.x, dial.y + 36, RED, 'center');
+      const a = angle(Math.max(0, Math.min(100, read.humidity)));
+      for (let r = -6; r < dial.r - 14; r += 1) rect(c, Math.round(dial.x + Math.cos(a) * r), Math.round(dial.y + Math.sin(a) * r), 2, 2, RED);
+      rect(c, dial.x - 3, dial.y - 3, 6, 6, INK);
+    };
+    return {
+      art: 'previsao',
+      texts: [{ x: note.x + 6, y: note.y + 6, w: note.w - 12, lines: [tomorrow ? `AMANHÃ, ${cast.date}` : 'O TEMPO, NO JORNAL', '', ...lines], step: 11 }],
+      buttons: [],
+      marks,
+    };
+  }
+
+  private calendarSheet(): Sheet {
+    const deps = this.deps;
+    const day = deps.day();
+    const chapter = deps.chapter();
+    const { title, grid, side } = AREAS.calendario;
+    const now = gameDate(day.number);
+    const today = new Date(Date.UTC(now.year, now.month - 1, now.day));
+    const start = new Date(Date.UTC(GAME_START.year, GAME_START.month - 1, GAME_START.day));
+    const year = today.getUTCFullYear();
+    const month = today.getUTCMonth();
+    const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const colW = grid.w / grid.cols;
+    const marks = (c: Ctx): void => {
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((letter, col) => drawText(c, letter, grid.x + colW * (col + 0.5), grid.y + 7, col === 0 ? RED : INK, 'center'));
+      for (let date = 1; date <= days; date += 1) {
+        const at = first + date - 1;
+        // Five rows: a sixth week's days share the last one, as on the old calendars.
+        const row = Math.min(4, Math.floor(at / 7));
+        const col = at % 7;
+        const x = grid.x + colW * col;
+        const y = grid.y + grid.head + row * grid.row + (Math.floor(at / 7) > 4 ? 10 : 0);
+        const when = Date.UTC(year, month, date);
+        drawText(c, String(date), x + 3, y + 3, col === 0 ? RED : INK);
+        if (when === today.getTime()) ring(c, Math.round(x + colW / 2), Math.round(y + grid.row / 2), 9, RED);
+        else if (when < today.getTime() && when >= start.getTime()) {
+          for (let k = 0; k < 12; k += 1) {
+            rect(c, Math.round(x + 9 + k * 1.4), Math.round(y + 4 + k), 1, 1, RED);
+            rect(c, Math.round(x + 25 - k * 1.4), Math.round(y + 4 + k), 1, 1, RED);
+          }
+        }
+      }
+    };
+    return {
+      art: 'calendario',
+      texts: [
+        { ...title, lines: [`${MONTHS[month]} DE ${year}`], align: 'center', card: true, colour: RED },
+        { ...side, card: true, lines: [`DIA ${day.number} · ${day.clock}`, 'O EXPEDIENTE ACABA ÀS 16:20.', '', `CAPÍTULO ${chapter.n}:`, chapter.title, '', chapter.goal] },
+      ],
+      buttons: [],
+      marks,
+    };
+  }
+
+  private drawSheet(c: Ctx, sheet: Sheet): void {
+    rect(c, 0, 0, HANGAR_W, HANGAR_H, 'rgb(13 10 8 / 72%)');
+    const art = this.sheetArt[sheet.art];
+    if (art) c.drawImage(art.image, 0, 0);
+    else card(c, 160, 40, 320, 280);
+    for (const text of sheet.texts) drawSheetText(c, text);
+    sheet.marks?.(c);
+    sheet.buttons.forEach((button, index) => drawSheetButton(c, button, index === this.sheetHover));
+    const stamp = sheet.stamp;
+    if (stamp) {
+      const t = Math.min(1, stamp.t / 0.35);
+      drawStamp(c, stamp.x, stamp.y, stamp.r, stamp.word, 2.4 - 1.4 * t * t, 0.35 + 0.6 * t);
+    }
+    drawSheetHint(c, HANGAR_W, HANGAR_H);
+  }
+
+  /** The drums' fill, a few seconds of it; the clock does not run here. */
+  update(dt: number): void {
+    if (!this.open) return;
+    // The contract's stamp falling, then what it opens.
+    const stamp = this.sheet?.stamp;
+    if (stamp && !stamp.done) {
+      stamp.t += dt;
+      if (stamp.t >= 1.1) {
+        stamp.done = true;
+        stamp.then?.();
+      }
+      this.draw();
+      return;
+    }
+    // In the village the clock runs: redraw when the minute changes.
+    const clock = this.deps.day().clock;
+    if (clock !== this.shownClock && this.filling < 0) {
+      this.shownClock = clock;
+      this.draw();
+    }
+    // The people breathe: up for 0.4 s in every 2.2.
+    this.breath = (this.breath + dt) % 2.2;
+    const up = this.breath > 1.8;
+    if (up !== this.breathUp && this.scene !== 'hangar' && this.scene !== 'vila') {
+      this.breathUp = up;
+      if (this.filling < 0) this.draw();
+    }
+    if (this.filling < 0) return;
+    this.filling += dt;
+    if (this.filling >= FILL_SECONDS) {
+      this.filling = -1;
+      this.deps.fill();
+    }
+    this.draw();
+  }
+
+  private at(event: PointerEvent): { x: number; y: number } {
+    const box = this.canvas.getBoundingClientRect();
+    return { x: ((event.clientX - box.left) / box.width) * HANGAR_W, y: ((event.clientY - box.top) / box.height) * HANGAR_H };
+  }
+
+  private layout(): void {
+    const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / HANGAR_W, window.innerHeight / HANGAR_H)));
+    this.canvas.style.width = `${HANGAR_W * scale}px`;
+    this.canvas.style.height = `${HANGAR_H * scale}px`;
+  }
+
+  draw(): void {
+    const c = this.c;
+    const hangar = this.scene === 'hangar';
+    const bg = this.art.scenes[this.scene];
+    if (bg) c.drawImage(bg, 0, 0);
+    else this.placeholder(c);
+    if (hangar) {
+      const plane = this.art.planes[this.deps.stage()];
+      if (plane) c.drawImage(plane, PLANE.x, PLANE.y);
+      else rect(c, PLANE.x + 40, PLANE.y + 80, PLANE.w - 80, 60, '#6a5034');
+      for (const { n, read } of this.deps.letters()) drawLetter(c, LETTER_SPOTS[n]!, read);
+    }
+    if (this.scene !== 'hangar' && this.scene !== 'vila') {
+      for (const who of PEOPLE[this.scene]) {
+        const image = this.art.people[who.file];
+        if (!image) continue;
+        c.drawImage(image, who.x, who.y);
+        // Breathing in: the head and shoulders a pixel up.
+        if (who.breathe && this.breathUp) {
+          const top = Math.round(image.height * 0.55);
+          c.drawImage(image, 0, 0, image.width, top, who.x, who.y - 1, image.width, top);
+        }
+      }
+    }
+    for (const place of this.places()) {
+      if (place.id === this.hover || this.help) this.balloon(c, place, place.id === this.hover);
+    }
+    // The top line: the day and the clock, and what the hopper and fuel hold.
+    const day = this.deps.day();
+    const tanks = this.deps.tanks();
+    const cash = reais(this.deps.money().cash);
+    const top = hangar ? `DIA ${day.number} · ${day.clock} · ${cash} · CALDA ${Math.round(tanks.calda * 100)}% · COMBUSTÍVEL ${Math.round(tanks.fuel * 100)}%` : `${SCENE_TITLES[this.scene]} · DIA ${day.number} · ${day.clock} · ${cash}`;
+    card(c, 4, 4, textWidth(top) + 10, LINE_HEIGHT + 8);
+    drawText(c, top, 9, 8, INK);
+    if (!this.help) drawText(c, 'F1: AJUDA', HANGAR_W - 6, HANGAR_H - 12, CREAM, 'right');
+    if (this.filling >= 0) {
+      const w = 160;
+      const x = 480;
+      const y = 196;
+      card(c, x - 4, y - 16, w + 8, 30);
+      drawText(c, 'ENCHENDO', x, y - 12, INK);
+      rect(c, x, y, w, 8, INK);
+      rect(c, x + 1, y + 1, Math.round((w - 2) * Math.min(1, this.filling / FILL_SECONDS)), 6, OCHRE);
+    }
+    if (this.sheet) this.drawSheet(c, this.sheet);
+    else if (this.note) this.drawNote(c, this.note);
+  }
+
+  private balloon(c: Ctx, place: Place, lit: boolean): void {
+    if (lit) {
+      rect(c, place.x, place.y, place.w, 1, CREAM);
+      rect(c, place.x, place.y + place.h - 1, place.w, 1, CREAM);
+      rect(c, place.x, place.y, 1, place.h, CREAM);
+      rect(c, place.x + place.w - 1, place.y, 1, place.h, CREAM);
+    }
+    const w = textWidth(place.label) + 10;
+    const x = Math.max(2, Math.min(HANGAR_W - w - 2, place.x + Math.floor((place.w - w) / 2)));
+    const y = Math.max(22, place.y - 16);
+    card(c, x, y, w, LINE_HEIGHT + 7);
+    drawText(c, place.label, x + 5, y + 4, lit ? RED : INK);
+  }
+
+  private drawNote(c: Ctx, note: NonNullable<Hangar['note']>): void {
+    const actions = note.actions ?? (note.action ? [note.action] : []);
+    const buttonsW = actions.reduce((sum, action) => sum + textWidth(action.label) + 20, 0) + (actions.length ? textWidth('FORA: FECHAR') + 10 : 0);
+    const w = Math.max(textWidth(note.title), buttonsW, ...note.lines.map((text) => textWidth(text))) + 24;
+    const h = (note.lines.length + 1) * (LINE_HEIGHT + 3) + 30;
+    const x = Math.floor((HANGAR_W - w) / 2);
+    const y = Math.floor((HANGAR_H - h) / 2);
+    card(c, x, y, w, h);
+    drawText(c, note.title, x + 12, y + 10, RED);
+    note.lines.forEach((text, index) => drawText(c, text, x + 12, y + 26 + index * (LINE_HEIGHT + 3), INK));
+    drawText(c, actions.length ? 'FORA: FECHAR' : 'CLIQUE PARA FECHAR', x + w - 8, y + h - 12, OCHRE, 'right');
+    this.noteButtons = [];
+    let bx = x + 10;
+    for (const action of actions) {
+      const bw = textWidth(action.label) + 14;
+      const button = { x: bx, y: y + h - 17, w: bw, h: 13, run: action.run };
+      rect(c, button.x, button.y, button.w, button.h, INK);
+      rect(c, button.x + 1, button.y + 1, button.w - 2, button.h - 2, '#ffd23f');
+      drawText(c, action.label, button.x + 7, button.y + 3, INK);
+      this.noteButtons.push(button);
+      bx += bw + 6;
+    }
+  }
+
+  /** Until the art loads (or with ?hud=codigo): walls, floor, and the places as boxes. */
+  private placeholder(c: Ctx): void {
+    rect(c, 0, 0, HANGAR_W, 230, '#6b4426');
+    rect(c, 0, 230, HANGAR_W, HANGAR_H - 230, '#857661');
+    for (const place of this.places()) {
+      rect(c, place.x, place.y, place.w, place.h, '#4a2f1b');
+      drawText(c, place.label, place.x + 3, place.y + 3, CREAM);
+    }
+  }
+}

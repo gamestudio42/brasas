@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BRasas</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="icon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #10161a;
+        --paper: #e9e3d2;
+        --accent: #d9a441;
+        --good: #7fc46a;
+        --bad: #e0705a;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #10161a;
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      }
+      #view {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        /* Locked, the pointer is hidden anyway; free (the elastic, Esc), it is the arrow. */
+        cursor: default;
+      }
+      #hud {
+        position: fixed;
+        /* Opened by the cockpit's ladybug or H; in the clipboard's wood. */
+        top: 14px;
+        left: 14px;
+        min-width: 268px;
+        padding: 10px 12px;
+        background: rgb(42 29 20 / 90%);
+        border: 2px solid #5a3e28;
+        box-shadow: 3px 4px 0 rgb(20 14 10 / 55%);
+        border-radius: 0;
+        color: var(--paper);
+        font-size: 12px;
+        line-height: 1.55;
+        letter-spacing: 0.02em;
+        white-space: pre;
+        pointer-events: none;
+        user-select: none;
+        display: none;
+        z-index: 6;
+      }
+      #hud .title {
+        color: var(--accent);
+        letter-spacing: 0.14em;
+      }
+      #hud .ok {
+        color: var(--good);
+      }
+      #hud .over {
+        color: var(--bad);
+      }
+      #hud .dim {
+        color: #8c9aa3;
+      }
+      #keys {
+        position: fixed;
+        display: none;
+        z-index: 6;
+        padding: 6px 10px;
+        background: rgb(16 22 26 / 82%);
+        bottom: 260px;
+        left: 14px;
+        color: rgb(233 227 210 / 62%);
+        font-size: 11px;
+        line-height: 1.6;
+        pointer-events: none;
+        user-select: none;
+      }
+      /* The aim: where the pilot points. Bright yellow with a dark rim, so it
+         reads over sky, crop, soil and water alike. */
+      #reticle {
+        position: fixed;
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+        border: 2px solid #ffd23f;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 70%), inset 0 0 0 1px rgb(0 0 0 / 70%);
+        pointer-events: none;
+        z-index: 4;
+      }
+      #reticle::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 4px;
+        height: 4px;
+        margin: -2px 0 0 -2px;
+        border-radius: 50%;
+        background: #ffd23f;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 70%);
+      }
+      /* The nose marker: where the aircraft is going. The instructor brings it
+         onto the aim. White, so it never reads as the aim. */
+      #zone {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+        pointer-events: none;
+        z-index: 4;
+      }
+      #zone::before,
+      #zone::after {
+        content: '';
+        position: absolute;
+        background: #ffffff;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 70%);
+      }
+      #zone::before {
+        left: 10px;
+        top: 0;
+        width: 2px;
+        height: 22px;
+      }
+      #zone::after {
+        top: 10px;
+        left: 0;
+        height: 2px;
+        width: 22px;
+      }
+      #zone.locked::before,
+      #zone.locked::after {
+        background: #7fc46a;
+      }
+      /* The pixel HUD: small canvases enlarged by a whole factor, pixel for pixel. */
+      .px {
+        position: fixed;
+        image-rendering: pixelated;
+        z-index: 3;
+        user-select: none;
+      }
+      /* Game Studio 42's opening (the studio's ident, as in Prestes): it plays over the loading on every launch. */
+      #ident {
+        position: fixed;
+        inset: 0;
+        z-index: 1001;
+        background: #050805;
+        cursor: pointer;
+        transition: opacity 0.45s ease;
+      }
+      #ident video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      /* The studio's addresses under the ident (owner, 13/12). */
+      #ident .ident-links {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6vh;
+        margin: 0;
+        text-align: center;
+        font-size: 15px;
+        letter-spacing: 0.12em;
+        color: #b9e0a8;
+        opacity: 0;
+        animation: ident-links 0.8s ease 0.6s forwards;
+      }
+      #ident .ident-links span {
+        margin: 0 0.9em;
+      }
+      @keyframes ident-links {
+        to {
+          opacity: 0.85;
+        }
+      }
+      #ident.ident-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud"></div>
+    <div id="keys"></div>
+    <div id="reticle"></div>
+    <div id="zone"></div>
+    <div id="ident" aria-hidden="true">
+      <video src="opening/gamestudio42.mp4" playsinline preload="auto" muted></video>
+      <p class="ident-links"><span>gamestudio42.com.br</span><span>github.com/gamestudio42</span></p>
+    </div>
+    <script>
+      // Game Studio 42's 4-second opening, before the game, every time it opens (as in Prestes).
+      // A click or a key skips it. It plays with sound unless the game is muted (?som=0, or the
+      // master volume at 0) or the browser refuses sound before a click. Automated browsers, reduced
+      // motion and ?abertura=0 skip it; so does ?titulo=0 or ?hangar=0, which the tests use.
+      (function () {
+        var ident = document.getElementById('ident');
+        var video = ident.querySelector('video');
+        var params = new URLSearchParams(location.search);
+        var still = false;
+        try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { /* old browser */ }
+        var gone = false;
+        function end() {
+          if (gone) return;
+          gone = true;
+          window.removeEventListener('keydown', skip, true);
+          ident.classList.add('ident-done');
+          try { video.pause(); } catch (error) { /* nothing playing */ }
+          window.setTimeout(function () { ident.remove(); }, 470);
+        }
+        function skip(event) {
+          if (event) { event.preventDefault(); event.stopPropagation(); }
+          end();
+        }
+        if (navigator.webdriver || still || params.get('abertura') === '0' || params.get('titulo') === '0' || params.get('hangar') === '0') {
+          ident.remove();
+          return;
+        }
+        var muted = params.get('som') === '0';
+        try {
+          var volume = JSON.parse(window.localStorage.getItem('brasas.volume') || 'null');
+          if (volume && volume.master === 0) muted = true;
+        } catch (error) { /* storage unavailable */ }
+        ident.addEventListener('pointerdown', skip);
+        window.addEventListener('keydown', skip, true);
+        video.addEventListener('ended', end);
+        video.addEventListener('error', end);
+        // A video that never starts does not hold the game.
+        window.setTimeout(function () { if (video.paused) end(); }, 4000);
+        function playMuted() {
+          video.muted = true;
+          var played = video.play();
+          if (played && played.catch) played.catch(end);
+        }
+        if (muted) playMuted();
+        else {
+          video.muted = false;
+          var withSound = video.play();
+          if (withSound && withSound.catch) withSound.catch(playMuted);
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

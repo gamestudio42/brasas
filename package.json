@@ -1,0 +1,27 @@
+{
+  "name": "brasas",
+  "private": true,
+  "version": "0.1.0-alpha",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @brasas/spike dev",
+    "build": "pnpm --filter @brasas/spike build",
+    "preview": "pnpm --filter @brasas/spike preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test \"apps/spike/test/*.test.ts\"",
+    "format": "prettier --write .",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "release": "node tools/release/release.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3"
+  },
+  "description": "BRasas: fly an old crop duster over the Brazilian Cerrado, in the browser."
+}

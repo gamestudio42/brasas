@@ -1,0 +1,19 @@
+node_modules/
+dist/
+dist-review/
+coverage/
+test-results/
+.vite/
+*.local
+.DS_Store
+Thumbs.db
+/release/
+scripts/__pycache__/
+
+# Local only: the owner's generated originals (~87 MB), the prompts kit, and other tools' folders.
+docs/arte/geracao/geradas/
+para-gerar-eventos/
+.claude-visual/
+.claude-tmp-hud/
+.claude-tmp-*
+.obsidian/
