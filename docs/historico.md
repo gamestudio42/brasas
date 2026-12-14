@@ -7,6 +7,19 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Travou depois do teste, online** (13/12 à noite, o dono no gamestudio42.com.br/brasas: "quando passei do teste
+  começou a dar pau nos textos e travou, nem quando aperto F5 destrava"). Causa achada no console do build publicado:
+  a fala da fotonovela (`syllable` em `game/audio.ts`) começava o vibrato até 0,2 s antes da sílaba; com o som recém
+  ligado (o relógio do áudio perto de 0) o horário dava negativo e o navegador lançava `RangeError`. O erro matava o
+  laço da fotonovela no meio da palavra ("AQU"), e como a fala não se pula enquanto digita, o clique não fazia mais
+  nada. A cena da carteira, logo depois do teste, é a primeira fala longa. Consertos: o vibrato nunca antes do relógio;
+  `murmur` e `speak` engolem erro de som (a letra segue muda); a fotonovela segue mesmo se o som falhar; o laço do jogo
+  pede o próximo quadro antes e só registra um erro, sem parar; save com campo faltando ou NaN vira slot vazio
+  (`isSave`, com teste); CONTINUAR com save que não carrega começa jogo novo em vez de travar; `?limpar=1` (no
+  `index.html`, funciona mesmo se o jogo não sobe) apaga saves, ajustes e o cache do mundo deste navegador.
+  Não consegui reproduzir a trava exata do dono (o save dele não estava neste PC); o erro, sim, apareceu no build publicado.
+
+
 - **Verificação completa e o final na manhã** (14/12, "jogue tudo... a campanha é jogada de ponta a ponta? o
   dinheiro está balanceado?"). Todos os lugares de todas as cenas abertos pelo jogo (hangar, vila, peças, bar,
   cooperativa, casa), as cartas 1 a 4, receber pagamento, fiado, reforma 2 para 3, parcela e PAGAR TUDO, prancheta,

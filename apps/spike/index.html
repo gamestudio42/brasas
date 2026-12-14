@@ -200,6 +200,34 @@
       <p class="ident-links"><span>gamestudio42.com.br</span><span>github.com/gamestudio42</span></p>
     </div>
     <script>
+      // ?limpar=1: the way out of a game that no longer opens (14/12). It forgets everything the game
+      // keeps in this browser (saves, settings and the world's cache) and opens the game clean.
+      // Here and not in main.ts, so it works even when the game itself fails to start.
+      (function () {
+        var params = new URLSearchParams(location.search);
+        if (params.get('limpar') !== '1') return;
+        try {
+          for (var index = localStorage.length - 1; index >= 0; index -= 1) {
+            var key = localStorage.key(index);
+            if (key && key.indexOf('brasas.') === 0) localStorage.removeItem(key);
+          }
+        } catch (error) { /* storage unavailable: nothing kept to forget */ }
+        params.delete('limpar');
+        var clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+        var gone = false;
+        function go() {
+          if (gone) return;
+          gone = true;
+          location.replace(clean);
+        }
+        try {
+          var request = indexedDB.deleteDatabase('brasas');
+          request.onsuccess = request.onerror = request.onblocked = go;
+        } catch (error) { /* no IndexedDB */ }
+        window.setTimeout(go, 1500);
+      })();
+    </script>
+    <script>
       // Game Studio 42's 4-second opening, before the game, every time it opens (as in Prestes).
       // A click or a key skips it. It plays with sound unless the game is muted (?som=0, or the
       // master volume at 0) or the browser refuses sound before a click. Automated browsers, reduced

@@ -575,7 +575,12 @@ export class GameAudio {
     if (ctx.currentTime - this.lastSyllable < voice.length * 1.2) return;
     this.lastSyllable = ctx.currentTime;
     const length = syllable.length * (0.85 + Math.random() * 0.3);
-    this.syllable({ ...syllable, length }, ctx.currentTime + Math.random() * 0.02, voice.wave, voice.bright, voice.nasal ?? false, voice.hoarse ?? 0, radio);
+    try {
+      this.syllable({ ...syllable, length }, ctx.currentTime + Math.random() * 0.02, voice.wave, voice.bright, voice.nasal ?? false, voice.hoarse ?? 0, radio);
+    } catch (error) {
+      // A sound is never worth the game: the letter goes on silent.
+      console.warn('murmur: a syllable failed', error);
+    }
   }
 
   /** Stops a line still being spoken (a screen came over the radio, a panel skipped). */
@@ -586,6 +591,15 @@ export class GameAudio {
 
   /** A whole line murmured at `rate` letters a second (the radio's lines). Cuts what was still speaking. */
   speak(who: string, text: string, rate: number, radio = true): void {
+    try {
+      this.speakLine(who, text, rate, radio);
+    } catch (error) {
+      // A sound is never worth the game: the line shows, silent.
+      console.warn('speak: the line\'s sound failed', error);
+    }
+  }
+
+  private speakLine(who: string, text: string, rate: number, radio: boolean): void {
     const ctx = this.ctx;
     if (!ctx) return;
     for (const node of this.speaking) node.stop();
@@ -698,7 +712,9 @@ export class GameAudio {
     depth.gain.value = pitch * (0.012 + Math.random() * 0.012);
     vibrato.connect(depth);
     depth.connect(osc.frequency);
-    vibrato.start(start - Math.random() * 0.2);
+    // Started a little before the buzz, but never before the context's clock: a time
+    // below zero throws (a context just made, or still suspended, reads 0), and it froze the game (14/12).
+    vibrato.start(Math.max(ctx.currentTime, start - Math.random() * 0.2));
     vibrato.stop(end + 0.02);
     osc.start(start);
     osc.stop(end + 0.02);

@@ -390,10 +390,21 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
 
 - **Branch:** `main` é **um commit só** (squash pedido pelo dono em 14/12), com o mesmo conteúdo do `mapa-mvp`. O
   histórico inteiro ficou em `historico-completo` (local, não sobe). Daqui em diante, trabalhar no `main`.
-  **Não há remoto**, nada enviado; subir só o `main`.
+  **Subido em 13/12 à tarde** (o dono mandou): `main` (fcc5db7) em https://github.com/gamestudio42/brasas, público.
+  Só o `main`; os branches antigos ficam locais. CI verde; o deploy do Pages espera o dono ligar Settings > Pages >
+  Source: GitHub Actions e rodar de novo o "Deploy to GitHub Pages".
 - **Último commit:** `[ADD] BRasas 0.1.0-alpha: the first public version` (o único do `main`).
 - **Testes:** 189 passam; typecheck e build de publicação (`BASE_PATH=/brasas/`) verdes num clone limpo.
 - **Jogo:** versão 0.1.0-alpha. Passos para publicar no fim do parecer e em `docs/PUBLICAR.md`.
+- **Trailer do Instagram (13/12, fora do git, não commitado):** `docs/arte/geracao/geradas/trailer/brasas-trailer-instagram.mp4`,
+  1080x1920, 76 s, -14 LUFS (2ª versão: voo alto, chuva e queimada; sem o fim indo reto nos eucaliptos). Piada: classificado de jornal "AERO BRASA PRECISA DE PILOTOS!" (`classificado.png`, GPT),
+  locução do ElevenLabs (`locucao.mp3`, cortada em `ferramentas/voz/`), música `manha-a` (Suno, post sem fins
+  comerciais), vinheta GS42 no começo e cartão GS42 no fim (como os trailers do Prestes). Para refazer:
+  `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
+  rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
+- **Conserto da trava depois do teste (14/12):** branch `fix-trava-fotonovela`, um commit. A fala da fotonovela
+  lançava erro com o som recém ligado e travava a cena (detalhe no topo de `docs/historico.md`). Espera o ok do dono
+  para o merge no `main` e o push, que publica no Pages. Para destravar um navegador: `?limpar=1` (depois do deploy).
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

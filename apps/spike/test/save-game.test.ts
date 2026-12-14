@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AUTO_KEY, SAVE_KEY, SAVE_VERSION, contractBox, cutCoverage, latestSave, pasteCoverage, polaroidDate, readAuto, readSlots, writeAuto, writeSlot, type SaveState } from '../src/game/save-game.ts';
+import { AUTO_KEY, SAVE_KEY, SAVE_VERSION, contractBox, cutCoverage, isSave, latestSave, pasteCoverage, polaroidDate, readAuto, readSlots, writeAuto, writeSlot, type SaveState } from '../src/game/save-game.ts';
 
 class MemoryStorage {
   readonly map = new Map<string, string>();
@@ -93,4 +93,18 @@ test('the game saved by itself comes back, and CONTINUAR takes the newest save',
   storage.setItem(AUTO_KEY, '{broken');
   assert.equal(readAuto(storage), null);
   assert.equal(readAuto(null), null);
+});
+
+test('a half-written save (NaN stored as null, a field missing) reads as empty, not as a world of NaN', () => {
+  const storage = new MemoryStorage();
+  const good = state(1, '2026-12-13T20:00:00Z');
+  const broken = { ...state(2, '2026-12-13T21:00:00Z'), aircraft: { x: null, y: 2, z: 3, heading: 0, onGround: true, speed: 0 } };
+  const noTanks: Partial<SaveState> = { ...state(0, '2026-12-13T22:00:00Z') };
+  delete noTanks.tanks;
+  storage.setItem(SAVE_KEY, JSON.stringify([good, broken, noTanks]));
+  storage.setItem(AUTO_KEY, JSON.stringify({ ...state(3, '2026-12-14T00:00:00Z'), day: { number: 'x', minutes: 360 } }));
+  assert.deepEqual(readSlots(storage).map((slot) => slot?.contract ?? null), [1, null, null]);
+  assert.equal(readAuto(storage), null);
+  assert.equal(latestSave(storage)?.contract, 1);
+  assert.equal(isSave(good), true);
 });

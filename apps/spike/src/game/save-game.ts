@@ -137,6 +137,30 @@ export function contractBox(
   return { ix0, iz0, w: to(x1 + margin) - ix0 + 1, h: to(z1 + margin) - iz0 + 1 };
 }
 
+/**
+ * Whether a stored value is a save this version can put back: the fields the load reads,
+ * numbers that are numbers. A broken or half-written save reads as empty instead of
+ * loading NaN into the world (14/12).
+ */
+export function isSave(value: unknown): value is SaveState {
+  if (!value || typeof value !== 'object') return false;
+  const s = value as Partial<SaveState>;
+  const finite = (n: unknown): boolean => typeof n === 'number' && Number.isFinite(n);
+  const a = s.aircraft;
+  const c = s.coverage;
+  return (
+    s.version === SAVE_VERSION &&
+    typeof s.savedAt === 'string' &&
+    finite(s.conservation) &&
+    finite(s.contract) &&
+    !!a && finite(a.x) && finite(a.y) && finite(a.z) && finite(a.heading) && finite(a.speed) &&
+    !!s.tanks && finite(s.tanks.fuel) && finite(s.tanks.calda) &&
+    !!c && finite(c.ix0) && finite(c.iz0) && finite(c.w) && finite(c.h) && typeof c.runs === 'string' &&
+    !!s.counts && finite(s.counts.inside) && finite(s.counts.outside) && finite(s.counts.sensitive) &&
+    (s.day === undefined || (finite(s.day.number) && finite(s.day.minutes)))
+  );
+}
+
 /** The three slots, as stored: an empty slot is null. A broken store reads as empty. */
 export function readSlots(storage: SlotStorage | null): (SaveState | null)[] {
   const empty = Array.from({ length: SAVE_SLOTS }, () => null);
@@ -148,7 +172,7 @@ export function readSlots(storage: SlotStorage | null): (SaveState | null)[] {
     if (!Array.isArray(parsed)) return empty;
     return empty.map((_, index) => {
       const slot = parsed[index] as SaveState | null | undefined;
-      return slot && typeof slot === 'object' && slot.version === SAVE_VERSION ? slot : null;
+      return isSave(slot) ? slot : null;
     });
   } catch {
     return empty;
@@ -196,8 +220,8 @@ export function eraseSlot(storage: SlotStorage | null, index: number): boolean {
 export function readAuto(storage: SlotStorage | null): SaveState | null {
   if (!storage) return null;
   try {
-    const parsed = JSON.parse(storage.getItem(AUTO_KEY) ?? 'null') as SaveState | null;
-    return parsed && typeof parsed === 'object' && parsed.version === SAVE_VERSION ? parsed : null;
+    const parsed = JSON.parse(storage.getItem(AUTO_KEY) ?? 'null') as unknown;
+    return isSave(parsed) ? parsed : null;
   } catch {
     return null;
   }

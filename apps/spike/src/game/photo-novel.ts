@@ -226,7 +226,15 @@ export class PhotoNovel {
     if (panel?.who && this.onLetter && !this.skipped) {
       const text = plainText(panel.lines.join(' '));
       const typed = Math.min(text.length, typedLetters(plainText(panel.lines.join('')), this.elapsed));
-      for (; this.spoken < typed; this.spoken += 1) this.onLetter(panel.who, text, this.spoken);
+      // The voice never stops the line: a sound that fails is skipped, the letters go on (14/12: a
+      // murmur that threw here froze the photo-novel half typed, and the game with it).
+      for (; this.spoken < typed; this.spoken += 1) {
+        try {
+          this.onLetter(panel.who, text, this.spoken);
+        } catch (error) {
+          console.warn('photo-novel: the letter\'s sound failed', error);
+        }
+      }
     }
     if (this.typing || this.slide > 0) this.frame = requestAnimationFrame(() => this.tick());
   }

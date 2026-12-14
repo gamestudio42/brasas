@@ -6,7 +6,7 @@ import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
 import { Clipboard, type ClipboardTab } from './game/clipboard';
-import { SAVE_VERSION, contractBox, cutCoverage, eraseSlot, latestSave, pasteCoverage, polaroidDate, readSlots, writeAuto, writeSlot, type SaveState } from './game/save-game';
+import { SAVE_VERSION, contractBox, cutCoverage, eraseSlot, isSave, latestSave, pasteCoverage, polaroidDate, readSlots, writeAuto, writeSlot, type SaveState } from './game/save-game';
 import { CONSERVATION_NAMES, defectsOf, toConservation, type Conservation } from './game/conservation';
 import { CabinSmoke, ExhaustSmoke, wear, wearFrame } from './game/aircraft-wear';
 import { shake, type Shake } from './game/vibration';
@@ -1393,7 +1393,7 @@ function resetDay(text: string, art?: string): void {
   }
   // A save that does not load is no reason to stay under the black: the aircraft goes back to the strip.
   try {
-    if (state && state.version === SAVE_VERSION) applyState(state);
+    if (isSave(state)) applyState(state);
   } catch (error) {
     console.warn('the morning save did not load: back on the strip', error);
   }
@@ -1758,9 +1758,14 @@ const title = new TitleScreen({
     if (startScenario(params.get('cenario'))) return;
     const state = latestSave(storage);
     if (continued && state) {
-      loadState(state);
-      if (aircraft.reading.onGround) enterHangar();
-      return;
+      // A save that does not load is no reason to freeze on the title: a new game instead (14/12).
+      try {
+        loadState(state);
+        if (aircraft.reading.onGround) enterHangar();
+        return;
+      } catch (error) {
+        console.error('the save did not load: a new game', error);
+      }
     }
     beginCampaign();
     // A new game is the newest save: CONTINUAR no longer goes back to an older one.
@@ -2876,7 +2881,7 @@ function updateBubble(dt: number): void {
   radioBubble.update(dt, hidden, anchor.x, anchor.bottom, anchor.scale);
 }
 
-function frame(): void {
+function frameStep(): void {
   const now = performance.now();
   const raw = Math.max(0.0001, (now - clock.last) / 1000);
   clock.last = now;
@@ -2909,8 +2914,25 @@ function frame(): void {
     lastHud = 0;
     hud.update(readState());
   }
+}
 
+/**
+ * The game's loop. The next frame is asked for first, and a frame that throws is
+ * reported, not fatal: one error used to end the loop and leave the game frozen (14/12).
+ */
+const frameErrors = new Set<string>();
+function frame(): void {
   requestAnimationFrame(frame);
+  try {
+    frameStep();
+  } catch (error) {
+    const key = String(error);
+    // Each kind once in the console, not sixty times a second.
+    if (!frameErrors.has(key)) {
+      frameErrors.add(key);
+      console.error('frame failed; the game goes on', error);
+    }
+  }
 }
 
 function readState(): HudState {
