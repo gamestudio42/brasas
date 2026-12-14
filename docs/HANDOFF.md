@@ -402,9 +402,9 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   comerciais), vinheta GS42 no começo e cartão GS42 no fim (como os trailers do Prestes). Para refazer:
   `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
   rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
-- **Conserto da trava depois do teste (14/12):** branch `fix-trava-fotonovela`, um commit. A fala da fotonovela
-  lançava erro com o som recém ligado e travava a cena (detalhe no topo de `docs/historico.md`). Espera o ok do dono
-  para o merge no `main` e o push, que publica no Pages. Para destravar um navegador: `?limpar=1` (depois do deploy).
+- **Conserto da trava depois do teste (14/12):** `317e7ea`, no `main` e **publicado** (o dono mandou,
+  14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
+  travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 
