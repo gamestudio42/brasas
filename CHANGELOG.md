@@ -24,7 +24,7 @@ O BRasas também em inglês, arcos no ar para quem está começando e esta carti
 
 **Assistência**
 - Em MENU > CONTROLES > ASSISTÊNCIA, ligada de saída: arcos no ar para passar por dentro, na aproximação do talhão, ao longo da faixa e na final da pista. A ida e as curvas ficam com você.
-- Perto dos arcos, a mira é puxada para eles. Acertou o primeiro, pode soltar o mouse: o avião segue a faixa, e é só segurar ESPAÇO para pulverizar.
+- Passou por dentro de dois arcos seguidos, pode soltar o mouse: o avião segue a faixa, e é só segurar ESPAÇO para pulverizar. Na primeira missão, o rádio ensina.
 
 **Rádio**
 - O balão do rádio ficou menor, com o retrato pela metade.

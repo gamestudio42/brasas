@@ -18,7 +18,7 @@ BRasas in English too, arches in the air for beginners and this letter.
 
 **Assist**
 - A new assist in the menu's controls, on from the start: arches in the air to fly through, on the approach to the field, along the swath and on the final to the strip. Getting there and the turns are up to you.
-- Near the arches, the aim is drawn to them. Hit the first one and let go of the mouse: the plane follows the swath, and you only hold SPACE to spray.
+- Fly through two arches in a row and let go of the mouse: the plane follows the swath, and you only hold SPACE to spray. On the first mission, the radio teaches it.
 
 **Radio**
 - The radio balloon is smaller, with a portrait half as wide.
