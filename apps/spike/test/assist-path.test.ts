@@ -124,3 +124,19 @@ test('the turns ask for no more than a beginner\'s mouse: the aim about 20° ahe
   const lead = 50 / TURN_RADIUS / 0.6;
   assert.ok(lead < (23 * Math.PI) / 180, `${((lead * 180) / Math.PI).toFixed(1)}°`);
 });
+
+test('the hand on the aim: a point ahead on the arches\' line, only when near it and heading its way', () => {
+  const route = new AssistPath();
+  const shown = new Set(['lead', 'line', 'final'] as const);
+  const me = { x: 60, z: -300, heading: 0.2 };
+  route.update({ me, swath: swath(0), land: false, strips: [] });
+  const c = route.lineCarrot(me, 160, 600, shown)!;
+  assert.ok(c, 'near and heading along: a carrot');
+  assert.ok(Math.abs(c.x) < 1e-6, 'on the line');
+  assert.ok(c.z > me.z, 'ahead');
+  // Turned away: none.
+  const away = { x: 60, z: -300, heading: Math.PI };
+  const back = new AssistPath();
+  back.update({ me: away, swath: swath(0), land: false, strips: [] });
+  assert.equal(back.lineCarrot(away, 160, 600, shown), null);
+});

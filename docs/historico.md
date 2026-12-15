@@ -35,6 +35,19 @@ sessão escreveu no topo do bloco em que estava.
     50 m/s pede a mira uns 21° à frente do nariz (uns 48° de inclinação), e 170 m pedia 28°, perto do limite de 60°.
     A gota entre faixas ficou com ~1,7 km (uns 34 s); o pedaço mostrado foi para 2,6 km. No chão as bolinhas aparecem
     só em cima de uma pista ou rolando. Testes: 9.
+  - **Arcos e mão na mira** (15/12, 17h, o dono voou: "ainda não consegue seguir as bolinhas"; "e se ficar só na
+    aproximação do campo?"; "como se fossem arcos para passar dentro?"; "acertar a primeira e soltar o mouse, é só
+    apertar o espaço para borrifar?"). As bolinhas viraram **arcos** quadrados de 16 × 10 m, um a cada 60 m, presos
+    no mundo (`PathPoint.s`), e só aparecem na aproximação (400 m alinhados com a faixa; branco e laranja), na faixa
+    (verde) e na final (creme); a ida, a curva em gota e a decolagem continuam planejadas, mas não aparecem
+    (`SHOWN`). A aproximação vem a 30 m, por cima dos eucaliptos de 20 m que ficam 60 m antes do T1, desce a 22 m na
+    borda e chega à altura da barra 100 m dentro da faixa. A **mão na mira** (`main.ts`, `ASSIST_*`): com o avião a até
+    600 m da linha dos arcos e rumando a menos de 75° dela, a mira vai a um ponto 160 m à frente na linha
+    (`AssistPath.lineCarrot`, perseguição pura, com o desvio do vento por `crabbed`), e a altura por um alcance de
+    70 m. Mexeu o mouse, ela espera 0,6 s e volta devagar; não age no chão nem baixo na final. A primeira versão
+    seguia a curva invisível de Dubins e, no teste, deu uma volta grande e bateu. Medido no Chrome headless, sem mouse,
+    com potência: de 550 m antes, 70 m ao lado e 20° fora, o avião passa a 31 m sobre os eucaliptos, mergulha e voa a
+    faixa inteira a 3–7 m de barra, a menos de 5 m da linha. Depois da faixa ele segue reto: a curva é do jogador.
   - **Testes:** `test/assist-path.test.ts` (7): Dubins chega no ponto e no rumo pedidos em 300 casos; ida, faixa e
     curva; a curva para a faixa vizinha; a faixa segura enquanto o croqui muda; a final; as marcas paradas no mundo.
     Conferido num clone limpo: typecheck, 197 testes, build `/brasas/` e capturas no Chrome headless (fora, cabine,

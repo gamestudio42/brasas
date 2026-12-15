@@ -407,15 +407,14 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
   travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.
 - **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, a partir do `main`; juntar
-  só com o ok do dono. MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica, então a missão de teste vem
-  toda assistida; vale em todas as missões. Bolinhas no ar, como as da rede elétrica, mostram o caminho até a próxima
-  faixa, a faixa na altura da barra (verde), a curva em gota no fim dela (branco e laranja, as cores das bandeirinhas)
-  e, com o serviço feito ou a calda no fim, a volta e a final da pista. Na pista, alinhado, começa pela decolagem: a
-  reta da pista e 600 m de subida reta até 40 m antes da primeira curva. A rota é um caminho de Dubins com raio de 230 m
-  (curva que se faz só com o mouse, a mira uns 21° à frente do nariz)
-  (`game/assist-path.ts`, puro, com testes; `world/assist-trail.ts` desenha). O balão do rádio ficou com metade do
-  tamanho (letra sem o pixel dobrado, retrato de 22 px). Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em
-  `docs/historico.md`.
+  só com o ok do dono. MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica (a missão de teste vem toda
+  assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do
+  campo (400 m alinhados com a próxima faixa, a 30 m por cima das árvores da borda, mergulhando na borda), na faixa (na
+  altura da barra) e na final da pista; a ida e a curva ficam com o jogador. Perto dos arcos e rumando para eles, a
+  **mão na mira** puxa a mira para a linha (corrigindo o vento): acertou o primeiro arco e soltou o mouse, o avião
+  segue a faixa e é só segurar ESPAÇO. Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
+  fica em `game/assist-path.ts`; arcos em `world/assist-trail.ts`; a mão em `main.ts` (`ASSIST_*`). O balão do rádio
+  ficou com metade do tamanho. Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em `docs/historico.md`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

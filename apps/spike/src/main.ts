@@ -46,7 +46,7 @@ import { buildRiver } from './world/river-mesh';
 import { buildTown, withGlow } from './world/town';
 import { buildWindbreaks } from './world/windbreaks';
 import { Flaggers } from './world/flaggers';
-import { AssistTrail } from './world/assist-trail';
+import { AssistTrail, SHOWN, markHeight } from './world/assist-trail';
 import { AssistPath } from './game/assist-path';
 import { wantMood, type Mood } from './game/music';
 import { DEV_TOOLS } from './env';
@@ -319,6 +319,19 @@ scene.add(flaggers.group);
 const assistPath = new AssistPath();
 const assistTrail = new AssistTrail();
 scene.add(assistTrail.mesh);
+/**
+ * The assistance's hand on the aim (owner, 15/12: "ainda não consegue seguir as bolinhas", for beginners with the
+ * mouse alone): in the air, with ASSISTÊNCIA on, once the ball ASSIST_AHEAD m ahead is one shown (the approach,
+ * the swath, the final), the aim drifts to it, so the aircraft lines up and holds the swath by itself. The mouse wins: moved, it steers as always, and the hand comes back softly a moment
+ * after it rests. Not on the wheels (the take-off is the player's), nor low on the final (the flare is too).
+ */
+const ASSIST_AHEAD = 160;
+/** How far off the arches' line (across, and before its start) the hand still takes it, m. */
+const ASSIST_NEAR = 600;
+/** Seconds the hand waits after the mouse moved, and how fast it then turns the aim (1/s). */
+const ASSIST_WAIT = 0.6;
+const ASSIST_RATE = 2.2;
+let mouseAt = -Infinity;
 let sprayTank = 1;
 /** The fuel, 0..1: it goes down slowly in flight; both tanks are filled on a strip. */
 let fuel = 1;
@@ -2037,6 +2050,7 @@ function mouseMoved(movementX: number, movementY: number): void {
   aircraft.autopilot = false;
   aircraft.releaseElastic();
   aircraft.steer(yaw, pitch);
+  mouseAt = elapsed;
 }
 
 window.addEventListener('keydown', (event) => {
@@ -2870,7 +2884,21 @@ function updateCockpit(dt: number): void {
   // On the ground only on a strip (the take-off's line down it) or rolling.
   const assisting = settings.assist && !inHangar && (!reading.onGround || reading.speed > 8 || onStrip(p.x, p.z));
   if (assisting) assistPath.update({ me: { x: p.x, z: p.z, heading: s.heading }, onGround: reading.onGround, height: s.height, swath: cockpit.swathGuide, land: contractDone || sprayTank <= 0.01, strips: STRIPS });
-  assistTrail.update(assisting ? assistPath.points : null, p, terrainHeightAt, (x, z) => terrainHeightAt(x, z) + cropTopAt(x, z), elapsed);
+  const floorAt = (x: number, z: number): number => terrainHeightAt(x, z) + cropTopAt(x, z);
+  assistTrail.update(assisting ? assistPath.points : null, p, terrainHeightAt, floorAt, elapsed);
+  // Onto the line of the arches (the approach and the swath, or the final), from up to ASSIST_NEAR m off it and
+  // heading its way; farther, or turned away, the way there is the player's.
+  const carrot = assisting && !reading.onGround && !aircraft.autopilot && !aircraft.elastic && !held.has('c') ? assistPath.lineCarrot({ x: p.x, z: p.z, heading: s.heading }, ASSIST_AHEAD, ASSIST_NEAR, SHOWN) : null;
+  if (carrot && !(carrot.kind === 'final' && s.height < 12)) {
+    // The aircraft's middle where the ball is: the boom under it at the ball's height.
+    const y = markHeight(carrot, p.y, terrainHeightAt, floorAt) + 1.2;
+    // Into the wind, as the test pilot does, or the aircraft drifts off the line.
+    const yaw = crabbed(Math.atan2(carrot.x - p.x, carrot.z - p.z), aircraft.wind, reading.speed);
+    // The height over a shorter reach than the way: it holds the arches' height firmly.
+    const pitch = Math.atan2(y - p.y, 70);
+    const hand = THREE.MathUtils.clamp((elapsed - mouseAt - ASSIST_WAIT) / 1.2, 0, 1) * Math.min(1, dt * ASSIST_RATE);
+    if (hand > 0) aircraft.steer(Math.atan2(Math.sin(yaw - aircraft.aim.yaw), Math.cos(yaw - aircraft.aim.yaw)) * hand, (pitch - aircraft.aim.pitch) * hand);
+  }
   paperMap.update(p.x, p.z, s.heading);
   clipboard.update(dt);
   // The elastic let go (a key on the stick, a crash): the prompt comes back.
@@ -3384,23 +3412,26 @@ if (DEV_TOOLS) Object.assign(window, {
       return { voice: cockpit.radioVoice, said: cockpit.radioSaid.text, bubble: radioBubble.open };
     },
     /** ASSISTÊNCIA (game/assist-path.ts): on or off (set it with `on`), the next swath and the way drawn in the air; `lineUp` puts the aircraft before the swath. */
-    assist: (on?: boolean, lineUp = false) => {
+    assist: (on?: boolean, lineUp: boolean | { before: number; side: number; height: number; turn: number } = false) => {
       if (on !== undefined) settings.assist = on;
-      // `lineUp`: the aircraft put 30 m before the next swath, along it, at the boom's height (the captures).
+      // `lineUp`: the aircraft put 30 m before the next swath, along it, at the boom's height (the captures); or
+      // `before` m before it, `side` m to its side, `height` m up, its nose `turn` rad off (a player nearly there).
       const guide = cockpit.swathGuide;
       if (lineUp && guide) {
         const [a, b] = guide.ends;
         const length = Math.hypot(b.x - a.x, b.z - a.z);
         const ux = (b.x - a.x) / length;
         const uz = (b.z - a.z) / length;
-        const x = a.x - ux * 30;
-        const z = a.z - uz * 30;
-        aircraft.placeAt(x, terrainHeightAt(x, z) + cropTopAt(x, z) + 5 + 1.2, z, Math.atan2(ux, uz), false, 52);
-        aircraft.aim.yaw = Math.atan2(ux, uz);
+        const near = lineUp === true ? { before: 30, side: 0, height: 5, turn: 0 } : lineUp;
+        const x = a.x - ux * near.before + uz * near.side;
+        const z = a.z - uz * near.before - ux * near.side;
+        const heading = Math.atan2(ux, uz) + near.turn;
+        aircraft.placeAt(x, terrainHeightAt(x, z) + cropTopAt(x, z) + near.height + 1.2, z, heading, false, 52);
+        aircraft.aim.yaw = heading;
         aircraft.aim.pitch = 0;
         rig.update(aircraft, cameraMode, 1);
       }
-      return { on: settings.assist, swath: cockpit.swathGuide, plans: assistPath.plans, shown: assistTrail.mesh.count, points: assistPath.points.map((q) => ({ x: Math.round(q.x), z: Math.round(q.z), kind: q.kind })) };
+      return { on: settings.assist, height: aircraft.position.y - terrainHeightAt(aircraft.position.x, aircraft.position.z), events: aircraft.events.slice(-3), swath: cockpit.swathGuide, plans: assistPath.plans, shown: assistTrail.mesh.count, points: assistPath.points.map((q) => ({ x: Math.round(q.x), z: Math.round(q.z), kind: q.kind })) };
     },
     /** The guided test flight: its step and the panel item it points at. */
     tutorial: () => ({ step: tutorial.step?.id ?? null, focus: cockpit.focus, contract: CONTRACTS[contractIndex]!.name }),

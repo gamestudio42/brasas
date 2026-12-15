@@ -31,6 +31,8 @@ export interface PathPoint extends P2 {
   t: number;
   /** The path's heading here. */
   heading: number;
+  /** On a straight stretch, m from its start: fixed in the world (the arches stand on every fourth mark). */
+  s?: number;
 }
 
 /**
@@ -42,8 +44,11 @@ export interface PathPoint extends P2 {
 export const TURN_RADIUS = 230;
 /** The take-off: straight on past the strip's end this far, climbing, before any turn, m. */
 export const CLIMB_OUT = 600;
-/** How far before a swath's edge the line starts, so the aircraft is settled when the boom opens, m. */
-export const LEAD = 150;
+/**
+ * How far before a swath's edge the line starts, m: the approach the balls show (owner, 15/12: "e se ficar só na
+ * aproximação do campo?"), long enough to line up on from wherever the player comes.
+ */
+export const LEAD = 400;
 /** The final's length before the threshold, m. */
 export const FINAL = 700;
 /** The spacing of the points, m, and how much of the path is shown. */
@@ -274,6 +279,29 @@ export class AssistPath {
     return this.points;
   }
 
+  /**
+   * Where the hand on the aim points (main.ts): the line of the arches (the approach and the swath, or the final),
+   * `ahead` m past the aircraft's foot on it, pure pursuit, as a pilot lines up by eye. Null when the aircraft is
+   * far off that line or heading away from it (more than 75°): then the way there is the player's.
+   */
+  lineCarrot(me: Pose, ahead: number, near: number, shown: ReadonlySet<PathKind>): PathPoint | null {
+    const first = this.points.findIndex((p) => shown.has(p.kind));
+    if (first < 0) return null;
+    let last = first;
+    while (last + 1 < this.points.length && shown.has(this.points[last + 1]!.kind) && Math.abs(wrap(this.points[last + 1]!.heading - this.points[first]!.heading)) < 0.01) last += 1;
+    const a = this.points[first]!;
+    const u = { x: Math.sin(a.heading), z: Math.cos(a.heading) };
+    const rel = sub(me, a);
+    const along = dot(rel, u);
+    const across = rel.x * u.z - rel.z * u.x;
+    if (Math.abs(across) > near || along < -near || Math.abs(wrap(me.heading - a.heading)) > 1.3) return null;
+    const at = along + ahead;
+    // The mark nearest that point, for its height and kind.
+    const index = Math.min(last, first + Math.max(0, Math.round(at / STEP)));
+    const mark = this.points[index]!;
+    return { ...mark, x: a.x + u.x * at, z: a.z + u.z * at };
+  }
+
   /** Which target the route goes to now; the pass is found or let go here. */
   private target(input: AssistInput): string {
     const me = input.me;
@@ -359,7 +387,7 @@ export class AssistPath {
       const end = Math.min(length, first + budget);
       for (let s = first; s <= end; s += STEP) {
         const k = s / length;
-        out.push({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, kind, t: k, heading });
+        out.push({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, kind, t: k, heading, s });
       }
       budget -= end - first;
     };

@@ -88,8 +88,10 @@ aceleração de hardware e como conferir em `chrome://gpu`. O jogo já pede a pl
 criar o WebGL (`powerPreference`). Quem decide se atende são o navegador e o sistema. Com placa fraca,
 a linha do MENU mostra JOGO LENTO?. No PC do dono, a página mostrou a placa dedicada.
 
-ASSISTÊNCIA: CAMINHO NO AR (MENU > CONTROLES, ligada de fábrica; pedido do dono a partir dos testadores, 15/12) põe
-no mundo uma fila de bolinhas, uma a cada 15 m, com o caminho a voar: até a próxima faixa (branco e laranja), a
+ASSISTÊNCIA: CAMINHO NO AR (MENU > CONTROLES, ligada de fábrica; pedido do dono a partir dos testadores, 15/12). Desde
+a tarde de 15/12: arcos para passar dentro (16 × 10 m, a cada 60 m) só na aproximação do campo (400 m alinhados com a
+faixa, a 30 m, mergulhando na borda), na faixa e na final da pista; perto deles, a mira é puxada para a linha dos
+arcos (mexer o mouse manda; ver `docs/historico.md`). A rota planejada continua a mesma: até a próxima faixa (branco e laranja), a
 faixa na altura da barra (verde), a curva em gota no fim dela e, com o serviço feito ou a calda no fim, a volta e a
 final da pista (creme). Na pista, alinhado, o caminho começa pela
 decolagem: o eixo da pista e 600 m de subida reta até 40 m. A rota sai de `game/assist-path.ts` (caminhos de
