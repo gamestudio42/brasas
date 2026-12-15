@@ -91,6 +91,12 @@ murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks 
 quadrinho com arquivo não murmura. Cada personagem precisa da sua referência (`referencia <who>.wav`, com o nome do
 código: juvenal, ozias, kaminski, bile, vidal, mulher); `--clonar` pula quem ainda não tem e diz quem faltou.
 
+**Fala que soa estranha:** cada gravação sai diferente. Escrever a fala como se diz (`SAY_INSTEAD` em
+`game/radio-voice.ts`: "heeein", "puxá", frases emendadas; a tela continua com o texto certo) e gravar várias
+tomadas, ficando com a de menor pausa no meio: `python scripts/voz-tomadas.py <ids> <pasta das referências>` e
+depois `--importar` da pasta `melhores`. Regra geral de pontuação não funciona: tirar as vírgulas dos vocativos
+deixou pior (dono, 15/12).
+
 - **Uma fala, um arquivo, sempre a frase inteira** (`game/radio-voice.ts`, puro e testado). A chave é o texto da
   fala; o nome do arquivo é um FNV-1a de idioma, voz e texto. As falas que mudam são ditas inteiras, sem o número:
   o vento ("Vento nordeste. Tá bom pra voar, vai.", 8 pontos × 3 conselhos), a ordem ("Ordem nova na prancheta.") e

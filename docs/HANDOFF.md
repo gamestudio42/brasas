@@ -437,6 +437,8 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   inteira de um arquivo, de cara (sem rádio), e não murmura; sem arquivo, murmura como antes. Os 8 personagens
   falam (38 quadrinhos), cada um clonado da sua `referencia <nome>.wav` (a da mulher é `mulher do juvenal.wav`,
   copiada com o nome do código). Só o quadrinho do Ozias com a peça consertada (`${fixed}`, muda) murmura.
+  Fala com pausa estranha: escrever como se fala em `SAY_INSTEAD` e regravar com `scripts/voz-tomadas.py` (3 tomadas,
+  fica a de menor pausa); 23 falas já passaram por isso (15/12).
 - **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, junto no `main` em 15/12.
   MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica (a missão de teste vem toda
   assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do

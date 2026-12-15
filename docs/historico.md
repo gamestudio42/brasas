@@ -43,6 +43,11 @@ sessão escreveu no topo do bloco em que estava.
   Chrome headless: o quadrinho com arquivo toca o arquivo; sem arquivo, murmura. 1 teste novo.
   Tentado e desfeito (15/12, 19h): tirar da fala a vírgula antes de quem é chamado ("deixa ele puxar Ozias") e
   regravar 22 falas. O dono ouviu: "ficou pior". Voltaram as gravações com a vírgula.
+  Depois (dono: "escrever de um jeito que a inteligencia leia mais parecido com o que a gente fala", "um
+  eeeiiinnn"): medidas as pausas dentro de cada arquivo (silencedetect), 23 falas com pausa longa. As piores
+  ganharam um jeito de falar em `SAY_INSTEAD` (heeein, pousooo, frases emendadas, puxá/descansá; a tela não muda) e
+  cada uma das 23 foi gravada 3 vezes (sementes 7, 3, 42), ficando a de pausa mais curta (`scripts/voz-tomadas.py`).
+  Amostra antes/depois em brasas-teste/voz-radio/antes-depois.wav.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).

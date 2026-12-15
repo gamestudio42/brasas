@@ -52,7 +52,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "QUE POUSO! NEM ACORDOU O GATO.",
-  "say": "Que pouso! Nem acordou o gato.",
+  "say": "Que pousooo! Nem acordou o gato.",
   "from": "main.ts (pouso)"
  },
  {
@@ -68,7 +68,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "POUSO FIRME, VIU? O TREM AGUENTA.",
-  "say": "Pouso firme, viu? O trem aguenta.",
+  "say": "Pouso firme, viu? O trem aguenta!",
   "from": "main.ts (pouso)"
  },
  {
@@ -84,7 +84,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "EITA! CHEGOU DE UMA VEZ SÓ, HEIN.",
-  "say": "Eita! Chegou de uma vez só, hein.",
+  "say": "Eita, chegou de uma vez só, heeein!",
   "from": "main.ts (pouso)"
  },
  {
@@ -276,7 +276,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "ASA NIVELADA NO HORIZONTE. SOBE UNS 50 METROS.",
-  "say": "Asa nivelada no horizonte. Sobe uns cinquenta metros.",
+  "say": "Asa nivelada no horizonte, e sobe uns cinquenta metros.",
   "from": "tutorial.ts"
  },
  {
@@ -292,7 +292,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "A ÁREA DE TESTE É A SOJA AO SUL DA PISTA. VAI LÁ.",
-  "say": "A área de teste é a soja ao sul da pista. Vai lá.",
+  "say": "A área de teste é a soja ao sul da pista, vai lá!",
   "from": "tutorial.ts"
  },
  {
@@ -356,7 +356,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "ISSO! VAI E VOLTA EM FAIXAS COLADAS, NO VERDE.",
-  "say": "Isso! Vai e volta em faixas coladas, no verde.",
+  "say": "Isso! Vai e volta em faixas coladas no verde.",
   "from": "tutorial.ts"
  },
  {
@@ -884,7 +884,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.",
-  "say": "Pode confiar, eu já fui o melhor do sul.",
+  "say": "Pode confiar, que eu já fui o melhor do sul!",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -932,7 +932,7 @@
   "lang": "pt",
   "who": "bile",
   "key": "ESSA VEIO DE AVIÃO DE DEPUTADO.",
-  "say": "Essa veio de avião de deputado.",
+  "say": "Essa aqui veio de avião de deputado!",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -964,7 +964,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.",
-  "say": "Boa noite, Brasa. Que cheirinho de mato, hein.",
+  "say": "Boa noite, Brasa! Que cheirinho de mato, heeein?",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1012,7 +1012,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.",
-  "say": "Esse vaso ainda vai te passar, capitão.",
+  "say": "Esse vaso ainda vai te passar, capitão!",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1156,7 +1156,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.",
-  "say": "Deixa ele puxar, Ozias. O peixe também tem direito de descansar.",
+  "say": "Deixa ele puxá, Ozias. O peixe também tem direito de descansá.",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1476,7 +1476,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "QUEIMADA LÁ NA SERRA. CÉU AMARELO DE FUMAÇA.",
-  "say": "Queimada lá na serra. Céu amarelo de fumaça.",
+  "say": "Queimada lá na serra, o céu tá amarelo de fumaça.",
   "from": "weather.ts (boletim)"
  },
  {

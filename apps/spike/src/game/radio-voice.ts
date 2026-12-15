@@ -37,6 +37,21 @@ const SAY_INSTEAD: Record<Lang, Record<string, string>> = {
   pt: {
     'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.',
     'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.': 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.',
+    // Written as it is said, where the voice read the grammar and paused where no one does (owner, 15/12:
+    // "escrever de um jeito que a inteligencia leia mais parecido com o que a gente fala", "um eeeiiinnn").
+    'QUE POUSO! NEM ACORDOU O GATO.': 'Que pousooo! Nem acordou o gato.',
+    'EITA! CHEGOU DE UMA VEZ SÓ, HEIN.': 'Eita, chegou de uma vez só, heeein!',
+    'BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.': 'Boa noite, Brasa! Que cheirinho de mato, heeein?',
+    'ASA NIVELADA NO HORIZONTE. SOBE UNS 50 METROS.': 'Asa nivelada no horizonte, e sobe uns cinquenta metros.',
+    'A ÁREA DE TESTE É A SOJA AO SUL DA PISTA. VAI LÁ.': 'A área de teste é a soja ao sul da pista, vai lá!',
+    'ISSO! VAI E VOLTA EM FAIXAS COLADAS, NO VERDE.': 'Isso! Vai e volta em faixas coladas no verde.',
+    'POUSO FIRME, VIU? O TREM AGUENTA.': 'Pouso firme, viu? O trem aguenta!',
+    'PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.': 'Pode confiar, que eu já fui o melhor do sul!',
+    'ESSA VEIO DE AVIÃO DE DEPUTADO.': 'Essa aqui veio de avião de deputado!',
+    'ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.': 'Esse vaso ainda vai te passar, capitão!',
+    'E O SERIEMA NOVO, FICA COMIGO?': 'E o Seriema novo, fica comigo?',
+    'DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.': 'Deixa ele puxá, Ozias. O peixe também tem direito de descansá.',
+    'QUEIMADA LÁ NA SERRA. CÉU AMARELO DE FUMAÇA.': 'Queimada lá na serra, o céu tá amarelo de fumaça.',
   },
   en: {
     'KEY THE ENGINE ON: {k:ignition}. LIGHTS ARE ON {k:lights}.': 'Key the engine on with the red key. The lights are on the other one.',
