@@ -53,7 +53,7 @@ sessão escreveu no topo do bloco em que estava.
   `apps/spike/ouvir-vozes.html`, só no servidor de teste (o build leva só o index.html).
   Lista do dono ouvindo a página (números dela): 2 "tróço" (O aberto); 3 e 12 mudam na tela também ("TÁ BOM,
   JUVENAL... A CARTEIRA", "DESCENDO RÁPIDO, BRASA... LEVANTA ESSE NARIZ!"); 5, 8 e 60 em tom de pergunta; 6 "einnn";
-  14, 15 e 22 dizem a tecla de fábrica (C, G e L, o espaço) em vez de "a tecla vermelha"; 38 "ôlho"; 73 e 74 como ele
+  14, 15 e 22 dizem a tecla de fábrica (C, G, "éle", o espaço) em vez de "a tecla vermelha"; 38 "ôlho"; 73 e 74 como ele
   falou; 82 "séca"; 44, 66 e 75 com barulho no fim, regravadas. 3 versões de cada em
   brasas-teste/voz-radio/escolher-versoes.wav; ele escolheu (2A 3C 5B 8A 12B 14B 15C 22C 38C 44C 60C 66B 73C 74B
   75B 82C; A, B, C = sementes 7, 3, 42). "Tem muito barulho estranho no final das frases": `scripts/voz-cortar-fim.py`

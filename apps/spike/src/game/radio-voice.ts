@@ -36,7 +36,7 @@ const RED_KEY: Record<Lang, string> = { pt: 'A TECLA VERMELHA', en: 'THE RED KEY
 const SAY_INSTEAD: Record<Lang, Record<string, string>> = {
   pt: {
     // The keys by their default name, as the owner says them (15/12); the display shows the player's own in red.
-    'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla G. As luzes são no L.',
+    'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla G. As luzes são no éle.',
     'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.': 'Antes de decolar, segura a tecla C e olha o avião em volta.',
     'EM CIMA DA SOJA, SEGURA {k:spray}: ABRE OS BICOS.': 'Em cima da soja, segura o espaço: abre os bicos.',
     'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.': 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.',
