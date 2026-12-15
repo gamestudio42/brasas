@@ -1075,7 +1075,7 @@ function skipTest(): void {
     enterHangar();
     return;
   }
-  cockpit.say([L('TÁ BOM, JUVENAL: A CARTEIRA', 'FINE, JUVENAL: YOUR LICENSE'), L('TE ESPERA NO HANGAR.', 'WAITS IN THE HANGAR.')], 20, 'dulce', 'alegre');
+  cockpit.say([L('TÁ BOM, JUVENAL... A CARTEIRA', 'FINE, JUVENAL... YOUR LICENSE'), L('TE ESPERA NO HANGAR.', 'WAITS IN THE HANGAR.')], 20, 'dulce', 'alegre');
 }
 
 /**
@@ -2897,7 +2897,7 @@ function updateCockpit(dt: number): void {
   // sink is on the radio altimeter's foot now).
   if (s.landing && s.landing.height < 30 && s.landing.sink > TOUCH.goodSink && elapsed - sinkWarnedAt > 5) {
     sinkWarnedAt = elapsed;
-    cockpit.say([L('DESCENDO RÁPIDO, BRASA!', 'SINKING FAST, BRASA!'), L('LEVANTA ESSE NARIZ!', 'GET THAT NOSE UP!')], 3, 'rosalia');
+    cockpit.say([L('DESCENDO RÁPIDO, BRASA...', 'SINKING FAST, BRASA...'), L('LEVANTA ESSE NARIZ!', 'GET THAT NOSE UP!')], 3, 'rosalia');
   }
   s.bearing = Math.atan2(TARGET.x - p.x, TARGET.z - p.z);
   s.distance = Math.hypot(TARGET.x - p.x, TARGET.z - p.z);

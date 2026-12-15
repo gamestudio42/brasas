@@ -8,8 +8,9 @@ test('a fixed line is its own clip, keyed by its own text', () => {
   assert.equal(clipKey('pt', 'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.'), 'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.');
 });
 
-test('a key is said as the red key, whichever the player has', () => {
-  assert.equal(speakable('pt', 'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.'), 'Antes de decolar, segura a tecla vermelha e olha o avião em volta.');
+test('a key is said by its default name where the owner wrote it, else as the red key', () => {
+  assert.equal(speakable('pt', 'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.'), 'Antes de decolar, segura a tecla C e olha o avião em volta.');
+  assert.equal(speakable('pt', 'SEGURA {k:look} DE NOVO.'), 'Segura a tecla vermelha de novo.');
   assert.equal(speakable('en', 'OVER THE SOY, HOLD {k:spray}: OPENS THE NOZZLES.'), 'Over the soy, hold the red key: opens the nozzles.');
 });
 

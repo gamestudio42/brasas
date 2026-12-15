@@ -51,6 +51,11 @@ sessão escreveu no topo do bloco em que estava.
   ("que pouso! nem acordou o gato") voltou para a primeira gravação, que ele achou melhor.
   Página para ouvir todas as falas (dono: "precisa caçar os barulhos estranhos, mas como eu vejo no jogo?"):
   `apps/spike/ouvir-vozes.html`, só no servidor de teste (o build leva só o index.html).
+  Lista do dono ouvindo a página (números dela): 2 "tróço" (O aberto); 3 e 12 mudam na tela também ("TÁ BOM,
+  JUVENAL... A CARTEIRA", "DESCENDO RÁPIDO, BRASA... LEVANTA ESSE NARIZ!"); 5, 8 e 60 em tom de pergunta; 6 "einnn";
+  14, 15 e 22 dizem a tecla de fábrica (C, G e L, o espaço) em vez de "a tecla vermelha"; 38 "ôlho"; 73 e 74 como ele
+  falou; 82 "séca"; 44, 66 e 75 com barulho no fim, regravadas. 3 versões de cada em
+  brasas-teste/voz-radio/escolher-versoes.wav para ele escolher; no jogo, a de menor pausa até ele escolher.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).

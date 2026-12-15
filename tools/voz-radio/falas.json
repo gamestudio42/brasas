@@ -20,7 +20,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "FUMACINHA NA CABINE? POUSA ESSE TROÇO, HOMEM!",
-  "say": "Fumacinha na cabine? Pousa esse troço, homem!",
+  "say": "Fumacinha na cabine? Pousa esse tróço, homem!",
   "from": "main.ts"
  },
  {
@@ -32,19 +32,19 @@
   "from": "main.ts"
  },
  {
-  "id": "1360b9e0",
+  "id": "6464c1dc",
   "lang": "pt",
   "who": "dulce",
-  "key": "TÁ BOM, JUVENAL: A CARTEIRA TE ESPERA NO HANGAR.",
-  "say": "Tá bom, Juvenal: a carteira te espera no hangar.",
+  "key": "TÁ BOM, JUVENAL... A CARTEIRA TE ESPERA NO HANGAR.",
+  "say": "Tá bom, Juvenal... a carteira te espera no hangar.",
   "from": "main.ts"
  },
  {
-  "id": "43aa9a23",
+  "id": "3abfccc3",
   "lang": "en",
   "who": "dulce",
-  "key": "FINE, JUVENAL: YOUR LICENSE WAITS IN THE HANGAR.",
-  "say": "Fine, Juvenal: your license waits in the hangar.",
+  "key": "FINE, JUVENAL... YOUR LICENSE WAITS IN THE HANGAR.",
+  "say": "Fine, Juvenal... Your license waits in the hangar.",
   "from": "main.ts"
  },
  {
@@ -68,7 +68,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "POUSO FIRME, VIU? O TREM AGUENTA.",
-  "say": "Pouso firme, viu? O trem aguenta!",
+  "say": "Pouso firme, viu?? O trem aguenta!",
   "from": "main.ts (pouso)"
  },
  {
@@ -84,7 +84,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "EITA! CHEGOU DE UMA VEZ SÓ, HEIN.",
-  "say": "Eita, chegou de uma vez só, heeein!",
+  "say": "Eita, chegou de uma vez só, eeinnn!",
   "from": "main.ts (pouso)"
  },
  {
@@ -116,7 +116,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "TÁ CHOVENDO AÍ? ESPERA PASSAR, MENINO.",
-  "say": "Tá chovendo aí? Espera passar, menino.",
+  "say": "Tá chovendo aí?? Espera passar, menino.",
   "from": "main.ts"
  },
  {
@@ -176,19 +176,19 @@
   "from": "main.ts"
  },
  {
-  "id": "2a552015",
+  "id": "41e2be2c",
   "lang": "pt",
   "who": "rosalia",
-  "key": "DESCENDO RÁPIDO, BRASA! LEVANTA ESSE NARIZ!",
-  "say": "Descendo rápido, Brasa! Levanta esse nariz!",
+  "key": "DESCENDO RÁPIDO, BRASA... LEVANTA ESSE NARIZ!",
+  "say": "Descendo rápido, Brasa... Levanta esse nariz!!!",
   "from": "main.ts"
  },
  {
-  "id": "df48b074",
+  "id": "72c24751",
   "lang": "en",
   "who": "rosalia",
-  "key": "SINKING FAST, BRASA! GET THAT NOSE UP!",
-  "say": "Sinking fast, Brasa! Get that nose up!",
+  "key": "SINKING FAST, BRASA... GET THAT NOSE UP!",
+  "say": "Sinking fast, Brasa... Get that nose up!",
   "from": "main.ts"
  },
  {
@@ -212,7 +212,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.",
-  "say": "Antes de decolar, segura a tecla vermelha e olha o avião em volta.",
+  "say": "Antes de decolar, segura a tecla C e olha o avião em volta.",
   "from": "tutorial.ts"
  },
  {
@@ -228,7 +228,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.",
-  "say": "Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.",
+  "say": "Liga o motor na chave, na tecla G. As luzes são no L.",
   "from": "tutorial.ts"
  },
  {
@@ -340,7 +340,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "EM CIMA DA SOJA, SEGURA {k:spray}: ABRE OS BICOS.",
-  "say": "Em cima da soja, segura a tecla vermelha: abre os bicos.",
+  "say": "Em cima da soja, segura o espaço: abre os bicos.",
   "from": "tutorial.ts"
  },
  {
@@ -596,7 +596,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "OLHO NA REDE ELÉTRICA PERTO DA CIDADE!",
-  "say": "Olho na rede elétrica perto da cidade!",
+  "say": "Ôlho na rede elétrica perto da cidade!",
   "from": "cockpit.ts (dicas)"
  },
  {
@@ -948,7 +948,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "E O DEPUTADO, CHEGOU INTEIRO?",
-  "say": "E o deputado, chegou inteiro?",
+  "say": "E o deputado... chegou inteiro??",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1156,7 +1156,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.",
-  "say": "Deixa ele puxá, Ozias. O peixe também tem direito de descansá.",
+  "say": "Deixa ele puxáa, Ozias... o peixe também tem direito de descansá.",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1172,7 +1172,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "VEM DANÇAR, JUVENAL! AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?",
-  "say": "Vem dançar, Juvenal! Avião você pilota, e um arrasta-pé, não?",
+  "say": "Vem dançar, Juvenalll! O avião você pilota... e um arrasta-pé?? Não???",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1300,7 +1300,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "DIA SECO E BONITO: A CALDA SECA LIGEIRO.",
-  "say": "Dia seco e bonito: a calda seca ligeiro.",
+  "say": "Dia seco e bonito: a calda séca ligeiro.",
   "from": "weather.ts (boletim)"
  },
  {

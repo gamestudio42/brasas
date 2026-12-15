@@ -35,21 +35,32 @@ const RED_KEY: Record<Lang, string> = { pt: 'A TECLA VERMELHA', en: 'THE RED KEY
 /** Lines better said another way than read off the display. */
 const SAY_INSTEAD: Record<Lang, Record<string, string>> = {
   pt: {
-    'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.',
+    // The keys by their default name, as the owner says them (15/12); the display shows the player's own in red.
+    'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla G. As luzes são no L.',
+    'ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.': 'Antes de decolar, segura a tecla C e olha o avião em volta.',
+    'EM CIMA DA SOJA, SEGURA {k:spray}: ABRE OS BICOS.': 'Em cima da soja, segura o espaço: abre os bicos.',
     'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.': 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.',
     // Written as it is said, where the voice read the grammar and paused where no one does (owner, 15/12:
     // "escrever de um jeito que a inteligencia leia mais parecido com o que a gente fala", "um eeeiiinnn").
-    'EITA! CHEGOU DE UMA VEZ SÓ, HEIN.': 'Eita, chegou de uma vez só, heeein!',
+    'EITA! CHEGOU DE UMA VEZ SÓ, HEIN.': 'Eita, chegou de uma vez só, eeinnn!',
     'BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.': 'Boa noite, Brasa! Que cheirinho de mato, heeein?',
     'ASA NIVELADA NO HORIZONTE. SOBE UNS 50 METROS.': 'Asa nivelada no horizonte, e sobe uns cinquenta metros.',
     'A ÁREA DE TESTE É A SOJA AO SUL DA PISTA. VAI LÁ.': 'A área de teste é a soja ao sul da pista, vai lá!',
     'ISSO! VAI E VOLTA EM FAIXAS COLADAS, NO VERDE.': 'Isso! Vai e volta em faixas coladas no verde.',
-    'POUSO FIRME, VIU? O TREM AGUENTA.': 'Pouso firme, viu? O trem aguenta!',
+    'POUSO FIRME, VIU? O TREM AGUENTA.': 'Pouso firme, viu?? O trem aguenta!',
+    'TÁ CHOVENDO AÍ? ESPERA PASSAR, MENINO.': 'Tá chovendo aí?? Espera passar, menino.',
+    'TÁ BOM, JUVENAL... A CARTEIRA TE ESPERA NO HANGAR.': 'Tá bom, Juvenal... a carteira te espera no hangar.',
+    'DESCENDO RÁPIDO, BRASA... LEVANTA ESSE NARIZ!': 'Descendo rápido, Brasa... Levanta esse nariz!!!',
     'PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.': 'Pode confiar, que eu já fui o melhor do sul!',
     'ESSA VEIO DE AVIÃO DE DEPUTADO.': 'Essa aqui veio de avião de deputado!',
     'ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.': 'Esse vaso ainda vai te passar, capitão!',
     'E O SERIEMA NOVO, FICA COMIGO?': 'E o Seriema novo, fica comigo?',
-    'DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.': 'Deixa ele puxá, Ozias. O peixe também tem direito de descansá.',
+    'DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.': 'Deixa ele puxáa, Ozias... o peixe também tem direito de descansá.',
+    'OLHO NA REDE ELÉTRICA PERTO DA CIDADE!': 'Ôlho na rede elétrica perto da cidade!',
+    'E O DEPUTADO, CHEGOU INTEIRO?': 'E o deputado... chegou inteiro??',
+    'VEM DANÇAR, JUVENAL! AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?': 'Vem dançar, Juvenalll! O avião você pilota... e um arrasta-pé?? Não???',
+    'DIA SECO E BONITO: A CALDA SECA LIGEIRO.': 'Dia seco e bonito: a calda séca ligeiro.',
+    'FUMACINHA NA CABINE? POUSA ESSE TROÇO, HOMEM!': 'Fumacinha na cabine? Pousa esse tróço, homem!',
     'QUEIMADA LÁ NA SERRA. CÉU AMARELO DE FUMAÇA.': 'Queimada lá na serra, o céu tá amarelo de fumaça.',
   },
   en: {
