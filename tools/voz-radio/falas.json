@@ -1,0 +1,1314 @@
+[
+ {
+  "id": "9fe9530c",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "JÁ SÃO 15:30. POUSA ANTES DAS 16:20, VIU?",
+  "say": "Já são quinze e trinta. Pousa antes das dezesseis e vinte, viu?",
+  "from": "main.ts"
+ },
+ {
+  "id": "90c5d919",
+  "lang": "en",
+  "who": "dulce",
+  "key": "IT'S 15:30 ALREADY. LAND BEFORE 16:20, HEAR?",
+  "say": "It's fifteen thirty already. Land before sixteen twenty, hear?",
+  "from": "main.ts"
+ },
+ {
+  "id": "2da6788d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "FUMACINHA NA CABINE? POUSA ESSE TROÇO, HOMEM!",
+  "say": "Fumacinha na cabine? Pousa esse troço, homem!",
+  "from": "main.ts"
+ },
+ {
+  "id": "26700273",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "SMOKE IN THE COCKPIT? LAND THAT THING, MAN!",
+  "say": "Smoke in the cockpit? Land that thing, man!",
+  "from": "main.ts"
+ },
+ {
+  "id": "1360b9e0",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "TÁ BOM, JUVENAL: A CARTEIRA TE ESPERA NO HANGAR.",
+  "say": "Tá bom, Juvenal: a carteira te espera no hangar.",
+  "from": "main.ts"
+ },
+ {
+  "id": "43aa9a23",
+  "lang": "en",
+  "who": "dulce",
+  "key": "FINE, JUVENAL: YOUR LICENSE WAITS IN THE HANGAR.",
+  "say": "Fine, Juvenal: your license waits in the hangar.",
+  "from": "main.ts"
+ },
+ {
+  "id": "d7149923",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "QUE POUSO! NEM ACORDOU O GATO.",
+  "say": "Que pouso! Nem acordou o gato.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "e977ba95",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WHAT A LANDING! DIDN'T EVEN WAKE THE CAT.",
+  "say": "What a landing! Didn't even wake the cat.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "1e43dd60",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "POUSO FIRME, VIU? O TREM AGUENTA.",
+  "say": "Pouso firme, viu? O trem aguenta.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "c8bbce8c",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "FIRM LANDING, HUH? THE GEAR CAN TAKE IT.",
+  "say": "Firm landing, huh? The gear can take it.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "80694d43",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "EITA! CHEGOU DE UMA VEZ SÓ, HEIN.",
+  "say": "Eita! Chegou de uma vez só, hein.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "6b314161",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WHOA! CAME DOWN ALL AT ONCE, HUH.",
+  "say": "Whoa! Came down all at once, huh.",
+  "from": "main.ts (pouso)"
+ },
+ {
+  "id": "ef2c94bb",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "TAXIA ATÉ O QUADRADO AMARELO DO HANGAR.",
+  "say": "Taxia até o quadrado amarelo do hangar.",
+  "from": "main.ts"
+ },
+ {
+  "id": "f1e8a56f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "TAXI TO THE HANGAR'S YELLOW SQUARE.",
+  "say": "Taxi to the hangar's yellow square.",
+  "from": "main.ts"
+ },
+ {
+  "id": "5280bcc8",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "TÁ CHOVENDO AÍ? ESPERA PASSAR, MENINO.",
+  "say": "Tá chovendo aí? Espera passar, menino.",
+  "from": "main.ts"
+ },
+ {
+  "id": "066d80fa",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "RAINING OUT THERE? WAIT IT OUT, KID.",
+  "say": "Raining out there? Wait it out, kid.",
+  "from": "main.ts"
+ },
+ {
+  "id": "2e87a6e0",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "MUITO ALTO! A CALDA VOA EMBORA. DESCE!",
+  "say": "Muito alto! A calda voa embora. Desce!",
+  "from": "main.ts"
+ },
+ {
+  "id": "cd88ff2f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "TOO HIGH! THE MIX BLOWS AWAY. GET DOWN!",
+  "say": "Too high! The mix blows away. Get down!",
+  "from": "main.ts"
+ },
+ {
+  "id": "e4ce45be",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "PASSOU! PODE VOLTAR, QUE A CARTEIRA É SUA.",
+  "say": "Passou! Pode voltar, que a carteira é sua.",
+  "from": "main.ts"
+ },
+ {
+  "id": "078b79c6",
+  "lang": "en",
+  "who": "dulce",
+  "key": "PASSED! COME ON BACK, THE LICENSE IS YOURS.",
+  "say": "Passed! Come on back, the license is yours.",
+  "from": "main.ts"
+ },
+ {
+  "id": "0be5a984",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "SERVIÇO DO DIA FEITO! POUSA E VEM PRO HANGAR",
+  "say": "Serviço do dia feito! Pousa e vem pro hangar.",
+  "from": "main.ts"
+ },
+ {
+  "id": "b4d5133b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "DAY'S JOB DONE! LAND, COME TO THE HANGAR",
+  "say": "Day's job done! Land, come to the hangar.",
+  "from": "main.ts"
+ },
+ {
+  "id": "2a552015",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "DESCENDO RÁPIDO, BRASA! LEVANTA ESSE NARIZ!",
+  "say": "Descendo rápido, Brasa! Levanta esse nariz!",
+  "from": "main.ts"
+ },
+ {
+  "id": "df48b074",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "SINKING FAST, BRASA! GET THAT NOSE UP!",
+  "say": "Sinking fast, Brasa! Get that nose up!",
+  "from": "main.ts"
+ },
+ {
+  "id": "41026bf1",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "TESTE RÁPIDO, JUVENAL: DECOLA, PULVERIZA E POUSA.",
+  "say": "Teste rápido, Juvenal: decola, pulveriza e pousa.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "f6a7fc64",
+  "lang": "en",
+  "who": "dulce",
+  "key": "QUICK TEST, JUVENAL: TAKE OFF, SPRAY AND LAND.",
+  "say": "Quick test, Juvenal: take off, spray and land.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "3334b734",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ANTES DE DECOLAR, SEGURA {k:look} E OLHA O AVIÃO EM VOLTA.",
+  "say": "Antes de decolar, segura a tecla vermelha e olha o avião em volta.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "5a3253fe",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BEFORE TAKEOFF, HOLD {k:look} AND LOOK THE PLANE OVER.",
+  "say": "Before takeoff, hold the red key and look the plane over.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "2e5cfa29",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.",
+  "say": "Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "8a3c29d2",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "KEY THE ENGINE ON: {k:ignition}. LIGHTS ARE ON {k:lights}.",
+  "say": "Key the engine on with the red key. The lights are on the other one.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "71f906b4",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "RODA DO MOUSE PRA FRENTE: POTÊNCIA TODA.",
+  "say": "Roda do mouse pra frente: potência toda.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "7bb7b011",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "MOUSE WHEEL FORWARD: FULL THROTTLE.",
+  "say": "Mouse wheel forward: full throttle.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "6902fca6",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "NA CORRIDA, MIRA UM POUCO ACIMA DO HORIZONTE.",
+  "say": "Na corrida, mira um pouco acima do horizonte.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "54a38323",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "ON THE ROLL, AIM A LITTLE ABOVE THE HORIZON.",
+  "say": "On the roll, aim a little above the horizon.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "3ca2247c",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ASA NIVELADA NO HORIZONTE. SOBE UNS 50 METROS.",
+  "say": "Asa nivelada no horizonte. Sobe uns cinquenta metros.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "c1665d49",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WINGS LEVEL WITH HORIZON. CLIMB ABOUT 50 METERS.",
+  "say": "Wings level with horizon. Climb about fifty meters.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "6836e8b5",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "A ÁREA DE TESTE É A SOJA AO SUL DA PISTA. VAI LÁ.",
+  "say": "A área de teste é a soja ao sul da pista. Vai lá.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "4e49ff56",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "THE TEST PLOT IS THE SOY SOUTH OF THE STRIP. GO.",
+  "say": "The test plot is the soy south of the strip. Go.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "77f2e67b",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "DESCE ATÉ O PONTEIRO DO RADIOALTÍMETRO NO VERDE.",
+  "say": "Desce até o ponteiro do radioaltímetro no verde.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "2896818f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "GO DOWN TILL THE RADIO ALTIMETER NEEDLE IS GREEN.",
+  "say": "Go down till the radio altimeter needle is green.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "61db8ec9",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "EM CIMA DA SOJA, SEGURA {k:spray}: ABRE OS BICOS.",
+  "say": "Em cima da soja, segura a tecla vermelha: abre os bicos.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "2e5ae46f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "OVER THE SOY, HOLD {k:spray}: OPENS THE NOZZLES.",
+  "say": "Over the soy, hold the red key: opens the nozzles.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "86a2e6b4",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ISSO! VAI E VOLTA EM FAIXAS COLADAS, NO VERDE.",
+  "say": "Isso! Vai e volta em faixas coladas, no verde.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "87bf4cbd",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "THAT'S IT! BACK AND FORTH, TIGHT SWATHS, ALL GREEN.",
+  "say": "That's it! Back and forth, tight swaths, all green.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "f2332ba0",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "METADE! SE A CALDA ACABAR, O CAMINHÃO ENCHE NA PISTA.",
+  "say": "Metade! Se a calda acabar, o caminhão enche na pista.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "877e310f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "HALFWAY! IF THE MIX ENDS, THE TRUCK REFILLS AT BASE.",
+  "say": "Halfway! If the mix ends, the truck refills at base.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "344bb747",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "PASSOU! AGORA POUSA NA PISTA, DEVAGAR E ALINHADO.",
+  "say": "Passou! Agora pousa na pista, devagar e alinhado.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "7040b754",
+  "lang": "en",
+  "who": "dulce",
+  "key": "PASSED! NOW LAND ON THE STRIP, SLOW AND LINED UP.",
+  "say": "Passed! Now land on the strip, slow and lined up.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "386aab95",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BEM POUSADO! TAXIA ATÉ O HANGAR: A DULCE TE ESPERA.",
+  "say": "Bem pousado! Taxia até o hangar: a Dulce te espera.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "6ebb4da1",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NICE LANDING! TAXI TO THE HANGAR: DULCE'S WAITING.",
+  "say": "Nice landing! Taxi to the hangar: Dulce's waiting.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "9f15e54b",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "META: 90% COBERTO E POUCA SOBREPOSIÇÃO",
+  "say": "Meta: noventa por cento coberto e pouca sobreposição.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "eba3581c",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "GOAL: 90% COVERED AND LITTLE OVERLAP",
+  "say": "Goal: ninety percent covered and little overlap.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "21400684",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VOA BAIXO, A 5 M, FECHA A BARRA NA CURVA",
+  "say": "Voa baixo, a cinco metros, fecha a barra na curva.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "76d730f6",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "FLY LOW, AT 5 M, BOOM OFF IN THE TURN",
+  "say": "Fly low, at five meters, boom off in the turn.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "00601a3e",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE N: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do norte: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "804373cb",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE NE: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do nordeste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "97af74f8",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE L: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do leste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "ea12aed6",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE SE: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do sudeste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "e2c70ee9",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE S: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do sul: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "5ee8aa68",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE SO: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do sudoeste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "8e05cd2d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE O: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do oeste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "7002bb01",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO DE NO: DESLOCA A FAIXA CONTRA O VENTO",
+  "say": "Vento do noroeste: desloca a faixa contra o vento.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "eb258aaa",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM N: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the north: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "44454d37",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM NE: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the northeast: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "20bcea3b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM E: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the east: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "c2d762be",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM SE: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the southeast: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "79961781",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM S: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the south: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "2182fbcc",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM SW: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the southwest: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "bb853d85",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM W: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the west: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "4b16b6f1",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND FROM NW: SHIFT THE SWATH UPWIND",
+  "say": "Wind from the northwest: shift the swath upwind.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "09645d47",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "NADA DE CALDA NO RIO NEM NA MATA DA BEIRA",
+  "say": "Nada de calda no rio nem na mata da beira.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "19b0233a",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NO MIX IN THE RIVER OR THE WOODS BY IT",
+  "say": "No mix in the river or the woods by it.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "2c05968f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "OLHO NA REDE ELÉTRICA PERTO DA CIDADE!",
+  "say": "Olho na rede elétrica perto da cidade!",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "956d2e33",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WATCH THE POWER LINE NEAR TOWN!",
+  "say": "Watch the power line near town!",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "79ec3d99",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BOLA LARANJA NO FIO É REDE: PASSA POR CIMA",
+  "say": "Bola laranja no fio é rede: passa por cima.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "f2935e89",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "ORANGE BALL ON A WIRE IS A LINE: GO OVER IT",
+  "say": "Orange ball on a wire is a line: go over it.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "f137fdbf",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "EUCALIPTO NA PONTA? SOBE ANTES, NÃO DEPOIS",
+  "say": "Eucalipto na ponta? Sobe antes, não depois.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "c1c735fd",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "EUCALYPTUS AT THE END? CLIMB BEFORE, NOT AFTER",
+  "say": "Eucalyptus at the end? Climb before, not after.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "d13ccc92",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "CALDA NO AR É DINHEIRO JOGADO FORA, JUVENAL",
+  "say": "Calda no ar é dinheiro jogado fora, Juvenal.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "2ec7c489",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "MIX IN THE AIR IS CASH THROWN AWAY, JUVENAL",
+  "say": "Mix in the air is cash thrown away, Juvenal.",
+  "from": "cockpit.ts (dicas)"
+ },
+ {
+  "id": "a131034a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "CÉU LIMPINHO HOJE, NEM UMA NUVEM.",
+  "say": "Céu limpinho hoje, nem uma nuvem.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "6963dd94",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "SKY'S CLEAR TODAY, NOT ONE CLOUD.",
+  "say": "Sky's clear today, not one cloud.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "27e47a83",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "DIA SECO E BONITO: A CALDA SECA LIGEIRO.",
+  "say": "Dia seco e bonito: a calda seca ligeiro.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "2d8ee33b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "DRY, PRETTY DAY: THE MIX DRIES QUICK.",
+  "say": "Dry, pretty day: the mix dries quick.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "66e920ba",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "UMAS NUVENZINHAS, DIA BOM DE SERVIÇO.",
+  "say": "Umas nuvenzinhas, dia bom de serviço.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "271db4af",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "A FEW LITTLE CLOUDS, GOOD DAY FOR WORK.",
+  "say": "A few little clouds, good day for work.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "3f206d5f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "TEMPO FIRME HOJE. SE CHOVER, É POUCO.",
+  "say": "Tempo firme hoje. Se chover, é pouco.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "aa2956ab",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "STEADY WEATHER TODAY. IF IT RAINS, NOT MUCH.",
+  "say": "Steady weather today. If it rains, not much.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "2d01fa0a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO FORTE HOJE! OLHA A BIRUTA, VIU?",
+  "say": "Vento forte hoje! Olha a biruta, viu?",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "7cd0bbfc",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "STRONG WIND TODAY! MIND THE WINDSOCK, OK?",
+  "say": "Strong wind today! Mind the windsock, ok?",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "9f1f0644",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "TÁ VENTANDO MUITO. A DERIVA VAI LONGE.",
+  "say": "Tá ventando muito. A deriva vai longe.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "f376f8ee",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "IT'S BLOWING HARD. THE DRIFT GOES FAR.",
+  "say": "It's blowing hard. The drift goes far.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "30a29de9",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ABAFADO, CALOR DANADO. DE TARDE VEM TEMPORAL.",
+  "say": "Abafado, calor danado. De tarde vem temporal.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "f38b4cd2",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "MUGGY, DAMN HOT. STORM COMING THIS PM.",
+  "say": "Muggy, damn hot. Storm coming this afternoon.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "a058fead",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "MORMAÇO DESDE CEDO. TRABALHA DE MANHÃ.",
+  "say": "Mormaço desde cedo. Trabalha de manhã.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "7c2e1c72",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "STICKY SINCE DAWN. WORK THE MORNING.",
+  "say": "Sticky since dawn. Work the morning.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "92bc034a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "MANHÃ BOA, TARDE COM PANCADA. DESVIA DELAS.",
+  "say": "Manhã boa, tarde com pancada. Desvia delas.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "dcabfc00",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "GOOD MORNING, SHOWERS LATER. GO AROUND THEM.",
+  "say": "Good morning, showers later. Go around them.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "0fc5f1a5",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "O RÁDIO FALOU EM PANCADA À TARDE.",
+  "say": "O rádio falou em pancada à tarde.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "bfc6b2b2",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "THE RADIO SAID SHOWERS LATER ON.",
+  "say": "The radio said showers later on.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "19550ff8",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "CÉU FECHADO, ORVALHO. A NÉVOA DEMORA HOJE.",
+  "say": "Céu fechado, orvalho. A névoa demora hoje.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "863f1a7f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "SKY SHUT, DEW DOWN. THE MIST WILL LINGER.",
+  "say": "Sky shut, dew down. The mist will linger.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "5746e405",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "NUBLADO E FRESQUINHO. NEBLINA NAS GROTAS.",
+  "say": "Nublado e fresquinho. Neblina nas grotas.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "31b7341c",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "OVERCAST AND COOL. FOG IN THE HOLLOWS.",
+  "say": "Overcast and cool. Fog in the hollows.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "394d56a7",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "QUEIMADA LÁ NA SERRA. CÉU AMARELO DE FUMAÇA.",
+  "say": "Queimada lá na serra. Céu amarelo de fumaça.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "fdab6a9d",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "FIRE UP ON THE RIDGE. SKY YELLOW WITH SMOKE.",
+  "say": "Fire up on the ridge. Sky yellow with smoke.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "f6fdf463",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ENTROU FRIAGEM! DEZ GRAUS CEDO. VENTO SUL.",
+  "say": "Entrou friagem! Dez graus cedo. Vento sul.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "03f383f4",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "COLD SNAP! 10° AT SIX, WIND FROM THE SOUTH.",
+  "say": "Cold snap! Ten degrees at six, wind from the south.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "eeb5283d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "CHEIRO DE CHUVA, VIU? HOJE CAI A PRIMEIRA!",
+  "say": "Cheiro de chuva, viu? Hoje cai a primeira!",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "f850ed5a",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "SMELLS LIKE RAIN, HUH? FIRST ONE FALLS TODAY!",
+  "say": "Smells like rain, huh? First one falls today!",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "0471d03e",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VERANICO, SOL QUENTE. O POVO REZA POR CHUVA.",
+  "say": "Veranico, sol quente. O povo reza por chuva.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "732408bb",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "DRY SPELL, HOT SUN. FOLKS PRAY FOR RAIN.",
+  "say": "Dry spell, hot sun. Folks pray for rain.",
+  "from": "weather.ts (boletim)"
+ },
+ {
+  "id": "49ad05d9",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO N: MELHOR ESPERAR",
+  "say": "Vento norte. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "45648fe0",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO N: CUIDADO COM A DERIVA",
+  "say": "Vento norte. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "bdc31e69",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO N: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento norte. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "d7012f12",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NE: MELHOR ESPERAR",
+  "say": "Vento nordeste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "dacd1a33",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NE: CUIDADO COM A DERIVA",
+  "say": "Vento nordeste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "3bbf8428",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NE: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento nordeste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "0bfbc02f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO L: MELHOR ESPERAR",
+  "say": "Vento leste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "c305f3c2",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO L: CUIDADO COM A DERIVA",
+  "say": "Vento leste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "3252a77f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO L: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento leste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "c09696cf",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SE: MELHOR ESPERAR",
+  "say": "Vento sudeste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "206817e2",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SE: CUIDADO COM A DERIVA",
+  "say": "Vento sudeste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "7a6da75f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SE: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento sudeste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "a9084d4a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO S: MELHOR ESPERAR",
+  "say": "Vento sul. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "2cbaab5b",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO S: CUIDADO COM A DERIVA",
+  "say": "Vento sul. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "65ba54c0",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO S: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento sul. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "dfb05381",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SO: MELHOR ESPERAR",
+  "say": "Vento sudoeste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "593683b8",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SO: CUIDADO COM A DERIVA",
+  "say": "Vento sudoeste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "5e41f1f1",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO SO: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento sudoeste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "810ba5a6",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO O: MELHOR ESPERAR",
+  "say": "Vento oeste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "ad9b072f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO O: CUIDADO COM A DERIVA",
+  "say": "Vento oeste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "4d04183c",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO O: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento oeste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "a5678598",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NO: MELHOR ESPERAR",
+  "say": "Vento noroeste. Melhor esperar.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "b014e72d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NO: CUIDADO COM A DERIVA",
+  "say": "Vento noroeste. Cuidado com a deriva.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "2f1f9ffe",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "VENTO NO: TÁ BOM PRA VOAR, VAI",
+  "say": "Vento noroeste. Tá bom pra voar, vai.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "d6026b73",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ORDEM NOVA NA PRANCHETA. FAIXA DE 15 M.",
+  "say": "Ordem nova na prancheta. Faixa de quinze metros.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "e215e144",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "COOPERATIVA: PAGAMENTO LIBERADO!",
+  "say": "Cooperativa: pagamento liberado!",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "212621d8",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND N: BETTER WAIT",
+  "say": "Wind from the north. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "9162ab31",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND N: MIND THE DRIFT",
+  "say": "Wind from the north. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "3dcc6957",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND N: GOOD TO FLY, GO ON",
+  "say": "Wind from the north. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "475f413f",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NE: BETTER WAIT",
+  "say": "Wind from the northeast. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "672b0ab4",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NE: MIND THE DRIFT",
+  "say": "Wind from the northeast. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "a0df0012",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NE: GOOD TO FLY, GO ON",
+  "say": "Wind from the northeast. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "eddabd23",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND E: BETTER WAIT",
+  "say": "Wind from the east. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "c9125800",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND E: MIND THE DRIFT",
+  "say": "Wind from the east. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "49be33f6",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND E: GOOD TO FLY, GO ON",
+  "say": "Wind from the east. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "881450e0",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SE: BETTER WAIT",
+  "say": "Wind from the southeast. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "0e4d0f29",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SE: MIND THE DRIFT",
+  "say": "Wind from the southeast. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "c58fcbef",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SE: GOOD TO FLY, GO ON",
+  "say": "Wind from the southeast. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "08734ab5",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND S: BETTER WAIT",
+  "say": "Wind from the south. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "0b3c79de",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND S: MIND THE DRIFT",
+  "say": "Wind from the south. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "d2f8076c",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND S: GOOD TO FLY, GO ON",
+  "say": "Wind from the south. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "179d27b2",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SW: BETTER WAIT",
+  "say": "Wind from the southwest. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "68005d57",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SW: MIND THE DRIFT",
+  "say": "Wind from the southwest. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "0807cadd",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND SW: GOOD TO FLY, GO ON",
+  "say": "Wind from the southwest. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "e9ef6109",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND W: BETTER WAIT",
+  "say": "Wind from the west. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "fb402f3a",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND W: MIND THE DRIFT",
+  "say": "Wind from the west. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "a9067480",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND W: GOOD TO FLY, GO ON",
+  "say": "Wind from the west. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "ef12a645",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NW: BETTER WAIT",
+  "say": "Wind from the northwest. Better wait.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "b4557ece",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NW: MIND THE DRIFT",
+  "say": "Wind from the northwest. Mind the drift.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "f9114f3c",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WIND NW: GOOD TO FLY, GO ON",
+  "say": "Wind from the northwest. Good to fly, go on.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "ae355cb6",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NEW ORDER ON THE CLIPBOARD. 15-METER SWATH.",
+  "say": "New order on the clipboard. Fifteen-meter swath.",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ },
+ {
+  "id": "9c76ac8b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "CO-OP: PAYMENT RELEASED!",
+  "say": "Co-op: payment released!",
+  "from": "cockpit.ts (vento, ordem, pagamento)"
+ }
+]

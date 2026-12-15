@@ -82,6 +82,12 @@ faz os loops (o fim cruzado com o começo) e os golpes (silêncio do começo cor
 | Logo do jogo (`apps/spike/art-hud/logo-original.png`) | gerado pelo dono com o ChatGPT (gerador de imagem); uso do dono | `scripts/hud-logo.py` reduz para `public/hud/logo.png` e faz os ícones `public/icon-*.png` só com o avião |
 | Cabine: canopi, lateral com janela, mão no manche (`apps/spike/art-hud/cabine-*-original.png`) | geradas pelo dono com o ChatGPT (gerador de imagem); uso do dono | `scripts/hud-cabine.py` (Pillow) recorta, abre o vidro, reduz e prende na paleta; escreve `public/hud/cabine-canopi.png`, `cabine-lateral.png`, `cabine-mao.png` |
 
+## Voz do rádio (15/12/2026)
+
+Nenhum arquivo de voz no repositório ainda. O dono vai gravar as falas num serviço de voz (`docs/jogo/voz-radio.md`);
+quando entrarem, registrar aqui o serviço e a licença. O `scripts/voz-radio.py` pode gravar com o Kokoro-82M
+(Apache-2.0, pelo `kokoro-onnx`, MIT; modelo de github.com/thewh1teagle/kokoro-onnx), que fica fora do repositório.
+
 ## Fonte: Pixelify Sans (SIL OFL 1.1)
 
 - Origem: repositório google/fonts no GitHub, `ofl/pixelifysans/` (autores: The Pixelify Sans Project

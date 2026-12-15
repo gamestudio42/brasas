@@ -7,6 +7,8 @@ export const DASH_RADIO_DUCK = 10 ** (-2.5 / 20);
 export const ENGINE_LIFT = 10 ** (4.4 / 20);
 import { plan, syllableOf, voiceOf, type Syllable } from './murmur';
 import { BASE_URL } from '../env';
+import { lang } from './lang';
+import { clipId, clipKey } from './radio-voice';
 
 /**
  * The sound. Made here with WebAudio: the piston engine
@@ -136,6 +138,17 @@ export class GameAudio {
   /** The murmur's last syllable, ctx time: syllables closer than the voice allows are skipped. */
   private lastSyllable = 0;
   private speaking: AudioScheduledSourceNode[] = [];
+  /**
+   * The radio's spoken voice (game/radio-voice.ts, owner 15/12): the clips there for the
+   * game's language, id to length, once public/audio/radio/<lang>/index.json loads; null
+   * until then, or with `?voz=0`, and the radio murmurs.
+   */
+  private radioClips: Record<string, number> | null = null;
+  private readonly radioClipBuffers = new Map<string, Promise<AudioBuffer | null>>();
+  /** Counts the radio's lines asked to be said: a line whose clips come in after a newer one stays quiet. */
+  private radioTurn = 0;
+  /** A recorded clip's level into the radio's chain: under its grit, about the murmur's. */
+  private static readonly CLIP_LEVEL = 0.55;
   /** The voices' glottal buzz, one per oscillator kind (built on first use). */
   private glottal = new Map<OscillatorType, PeriodicWave>();
   private readonly loops = new Map<Loop, { source: AudioBufferSourceNode; gain: GainNode }>();
@@ -493,6 +506,16 @@ export class GameAudio {
       }
     };
     await Promise.all([
+      // The radio's voice: only its index now; each clip comes when it is first said.
+      (async () => {
+        if (new URLSearchParams(location.search).get('voz') === '0') return;
+        try {
+          const response = await fetch(`${BASE_URL}audio/radio/${lang()}/index.json`);
+          if (response.ok) this.radioClips = (await response.json()) as Record<string, number>;
+        } catch {
+          // No voice: the radio murmurs.
+        }
+      })(),
       // The soundtrack, as it comes: a missing track is silence (public/audio/music/<mood>-<a|b>.ogg, from scripts/musica.py).
       ...MOODS.flatMap((mood) => VERSIONS.map((version) => `${mood}-${version}`)).map(async (name) => {
         const buffer = await load(`music/${name}`, 'ogg');
@@ -585,8 +608,85 @@ export class GameAudio {
 
   /** Stops a line still being spoken (a screen came over the radio, a panel skipped). */
   hush(): void {
+    this.radioTurn += 1;
     for (const node of this.speaking) node.stop();
     this.speaking = [];
+  }
+
+  /**
+   * A radio line said in words, from its recorded clip (game/radio-voice.ts): `text` with
+   * its key marks still in, `plain` the line as it reads. A line with no clip is murmured
+   * at `rate` instead. Cuts what was still speaking.
+   */
+  sayOnRadio(who: string, text: string, plain: string, rate: number): void {
+    const turn = ++this.radioTurn;
+    const clips = this.radioClips;
+    const id = clipId(lang(), who, clipKey(lang(), text));
+    if (!clips || !(id in clips)) {
+      this.speak(who, plain, rate);
+      return;
+    }
+    void this.radioClip(id).then((buffer) => {
+      if (turn !== this.radioTurn) return;
+      if (!buffer) {
+        this.speak(who, plain, rate);
+        return;
+      }
+      try {
+        this.playClip(buffer);
+      } catch (error) {
+        console.warn('sayOnRadio: the line\'s sound failed', error);
+      }
+    });
+  }
+
+  /** Whether the radio speaks in words now (the index loaded; the tests). */
+  get radioSpeaks(): boolean {
+    return this.radioClips !== null;
+  }
+
+  private radioClip(id: string): Promise<AudioBuffer | null> {
+    let loading = this.radioClipBuffers.get(id);
+    if (!loading) {
+      const ctx = this.ctx;
+      loading = (async () => {
+        try {
+          const response = await fetch(`${BASE_URL}audio/radio/${lang()}/${id}.ogg`);
+          if (!response.ok || !ctx) return null;
+          return await ctx.decodeAudioData(await response.arrayBuffer());
+        } catch {
+          return null;
+        }
+      })();
+      this.radioClipBuffers.set(id, loading);
+    }
+    return loading;
+  }
+
+  /** A clip over the radio: the key's squelch, the hiss under it, the squelch again. */
+  private playClip(buffer: AudioBuffer): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.radioVoice) return;
+    for (const node of this.speaking) node.stop();
+    this.speaking = [];
+    const begin = ctx.currentTime + 0.16;
+    const level = ctx.createGain();
+    level.gain.value = GameAudio.CLIP_LEVEL;
+    level.connect(this.radioVoice);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(level);
+    source.start(begin);
+    this.speaking.push(source);
+    const at = begin + buffer.duration;
+    if (this.radioBed) {
+      this.squelch(ctx.currentTime, 0.14, 0.09);
+      const bed = this.radioBed.gain;
+      bed.cancelScheduledValues(ctx.currentTime);
+      bed.setTargetAtTime(0.024, begin - 0.05, 0.03);
+      bed.setTargetAtTime(0, at + 0.05, 0.04);
+      this.squelch(at + 0.08, 0.12, 0.07);
+    }
   }
 
   /** A whole line murmured at `rate` letters a second (the radio's lines). Cuts what was still speaking. */

@@ -71,6 +71,32 @@ Cada personagem tem um timbre:
 
 No rádio a voz passa por uma banda de AM, no volume do rádio. Tudo respeita o volume do MENU, e `?som=0` desliga.
 
+## A voz falada do rádio
+
+Desde 15/12 o rádio em voo **pode falar de verdade** (dono: "to achando complicado o pessoal ler"). Cada fala da
+Rosália e da Dulce tem um arquivo em `public/audio/radio/<pt|en>/<id>.ogg` (Opus 24 kbps) e o `index.json` ao lado
+lista os que existem. O jogo toca o arquivo no lugar do murmúrio, pela mesma banda AM, com o squelch e o chiado;
+uma fala sem arquivo continua murmurada. `?voz=0` volta ao murmúrio. O volume do clipe (0,55 na entrada do rádio)
+foi medido igual ao do murmúrio (OfflineAudioContext).
+
+**Quem grava:** o dono, num serviço de voz, pelo roteiro `docs/jogo/voz-radio.md` (um bloco por fala, com o nome
+do arquivo, e a descrição de cada voz). A primeira tentativa foi o Kokoro, offline: o dono achou a entonação
+"desconexa, como esses audiobooks de YouTube" e preferiu gravar fora. Por isso o jogo **ainda não tem** arquivos de
+voz; o `scripts/voz-radio.py` ainda grava com o Kokoro se precisar de um tapa-buraco.
+
+- **Uma fala, um arquivo, sempre a frase inteira** (`game/radio-voice.ts`, puro e testado). A chave é o texto da
+  fala; o nome do arquivo é um FNV-1a de idioma, voz e texto. As falas que mudam são ditas inteiras, sem o número:
+  o vento ("Vento nordeste. Tá bom pra voar, vai.", 8 pontos × 3 conselhos), a ordem ("Ordem nova na prancheta.") e
+  o pagamento ("Cooperativa: pagamento liberado!"); o número fica no display. Uma tecla `{k:…}` é dita "a tecla
+  vermelha" (o display mostra qual).
+- **Roteiro:** `node tools/voz-radio/falas.ts > tools/voz-radio/falas.json` lê as falas do código (os `cockpit.say`
+  do `main.ts`, o voo de teste, as dicas do painel e o boletim do tempo) e escreve quem fala, o texto e como se lê
+  (números por extenso, 15:30 vira "quinze e trinta"). O `docs/jogo/voz-radio.md` sai desse JSON.
+- **Pôr as gravações no jogo:** `python scripts/voz-radio.py --importar para-gerar-eventos/voz-radio/gravadas`
+  (só precisa do ffmpeg). Cada arquivo com o nome do id entra cortado nas pontas e com o volume igualado.
+- **Fala nova no código:** rodar o roteiro de novo e pedir ao dono só as falas novas. Sem arquivo, a fala sai
+  murmurada, sem quebrar nada. Mudar o texto de uma fala muda o id: a gravação antiga deixa de valer.
+
 ## Trilha
 
 Dez faixas instrumentais do Suno (exceção à regra das marcas, aprovada pelo dono): cinco momentos,

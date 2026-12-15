@@ -7,6 +7,25 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Voz falada no rádio** (15/12, "consegue gerar uma voz para o radio? com o que temos aqui local? to achando
+  complicado o pessoal ler"; o dono ouviu as amostras e escolheu a voz local mais o roteiro para gerar fora). Kokoro
+  (Apache-2.0, offline) gravou 434 clipes, pt e en, Rosália e Dulce: as falas fixas do rádio (avisos do `main.ts`,
+  pouso, voo de teste, dicas do painel, boletim do tempo) e os pedaços das que mudam (números de 0 a 99, teclas,
+  pontos cardeais, conselhos do vento, ordem, pagamento). `game/radio-voice.ts` diz que clipes uma fala usa;
+  `GameAudio.sayOnRadio` carrega o índice do idioma no começo e cada clipe na primeira vez, toca em sequência
+  pela banda AM com squelch e chiado, e murmura o que não tem clipe. `?voz=0` volta ao murmúrio. Nível do clipe
+  (0,55 na entrada do rádio) medido igual ao do murmúrio numa OfflineAudioContext. Conferido no Chrome headless:
+  pt e en, vento em três pedaços, tecla, pagamento e uma fala desconhecida (murmurada). 6 testes novos
+  (`test/radio-voice.test.ts`). Roteiro para gravar em outro serviço: `docs/jogo/voz-radio.md`.
+  Primeira escuta do dono: "ta muito sem pontuação". O Kokoro corria a frase inteira; agora cada frase e oração é
+  dita à parte e emendada com pausa do tamanho da pontuação, a fala ficou mais lenta (Rosália 0,95, Dulce 0,88) e
+  os pedaços se emendam com 0,12 s. Tudo regravado.
+  Segunda escuta: "ta errada a entonação, fica desconexo como esses audiobooks safados de youtube". O dono vai
+  gravar num serviço de voz: os clipes do Kokoro saíram do jogo, cada fala virou um arquivo só com a frase inteira
+  (o vento, a ordem e o pagamento sem o número; a tecla como "a tecla vermelha"), 82 falas por idioma, e
+  `docs/jogo/voz-radio.md` é o roteiro com um bloco por fala. `scripts/voz-radio.py --importar <pasta>` põe as
+  gravações no jogo.
+
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
   `game/lang.ts`: `lang()`, `L(pt, en)`, `pick(pt, en)`, `switchLang()`. O idioma fica em `brasas.idioma`; sem nada

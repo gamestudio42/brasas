@@ -2650,7 +2650,7 @@ function updateWorld(dt: number): void {
         // The line shows on the next draw: the murmur speaks it then.
         window.setTimeout(() => {
           const said = cockpit.radioSaid;
-          if (cockpit.radioOn && !cockpit.radioHeld && said.text) audio?.speak(said.who, plainText(said.text), RADIO_SPEAK_RATE);
+          if (cockpit.radioOn && !cockpit.radioHeld && said.text) audio?.sayOnRadio(said.who, said.text, plainText(said.text), RADIO_SPEAK_RATE);
         }, 200);
       }
     }
