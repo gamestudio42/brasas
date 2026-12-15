@@ -39,7 +39,6 @@ const SAY_INSTEAD: Record<Lang, Record<string, string>> = {
     'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.': 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.',
     // Written as it is said, where the voice read the grammar and paused where no one does (owner, 15/12:
     // "escrever de um jeito que a inteligencia leia mais parecido com o que a gente fala", "um eeeiiinnn").
-    'QUE POUSO! NEM ACORDOU O GATO.': 'Que pousooo! Nem acordou o gato.',
     'EITA! CHEGOU DE UMA VEZ SÓ, HEIN.': 'Eita, chegou de uma vez só, heeein!',
     'BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.': 'Boa noite, Brasa! Que cheirinho de mato, heeein?',
     'ASA NIVELADA NO HORIZONTE. SOBE UNS 50 METROS.': 'Asa nivelada no horizonte, e sobe uns cinquenta metros.',

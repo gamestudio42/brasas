@@ -47,7 +47,8 @@ sessão escreveu no topo do bloco em que estava.
   eeeiiinnn"): medidas as pausas dentro de cada arquivo (silencedetect), 23 falas com pausa longa. As piores
   ganharam um jeito de falar em `SAY_INSTEAD` (heeein, pousooo, frases emendadas, puxá/descansá; a tela não muda) e
   cada uma das 23 foi gravada 3 vezes (sementes 7, 3, 42), ficando a de pausa mais curta (`scripts/voz-tomadas.py`).
-  Amostra antes/depois em brasas-teste/voz-radio/antes-depois.wav.
+  Amostra antes/depois em brasas-teste/voz-radio/antes-depois.wav. Dono: "ficou bom demais"; só a do gato
+  ("que pouso! nem acordou o gato") voltou para a primeira gravação, que ele achou melhor.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
