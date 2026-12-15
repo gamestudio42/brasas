@@ -7,6 +7,32 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Assistência e rádio menor** (15/12, feedback dos testadores do dono: "tela muito grande do rádio na missão de
+  teste"; "faltam indicadores no ar, para mostrar o caminho, a curva, e a primeira missão toda assistida"; o dono
+  propôs o botão no MENU, para todas as missões). Branch `assistencia`.
+  - **Rádio:** o balão (`game/radio-bubble.ts`) desenhava a fonte 5 × 7 com cada pixel dobrado; numa tela 1080p cada
+    letra tinha 42 px e a linha chegava a ~900 px. Agora a letra tem o tamanho da prancheta (21 px a 1080p), o retrato
+    22 px em vez de 32, a linha no máximo 200 px de arte e o rabicho menor. O balão ficou com metade da largura.
+  - **ASSISTÊNCIA: CAMINHO NO AR** (MENU > CONTROLES, primeira linha; `settings.assist`, ligada de fábrica e também
+    para quem já tinha `brasas.config`). No ar e na corrida de decolagem, uma fila de bolinhas low poly a cada 15 m
+    mostra para onde voar. Bolinha, e não seta: a seta deitada sumia de perfil vista da cabine. As cores: branco e
+    laranja (as bandeiras do Tião e do Neném) no caminho e na curva, verde na faixa (o verde do radioaltímetro) e creme
+    na final. Um brilho corre pela fila no sentido do voo. A próxima faixa, depois da curva, vem mais pálida e menor.
+    Alturas: 5 m sobre a lavoura na faixa, 25 m na curva, descendo até a faixa na entrada; na final, ~3° até a
+    cabeceira. Nenhuma a menos de 30 m do avião. Não é HUD na tela: fica no mundo e some com a opção desligada.
+  - **A rota** (`game/assist-path.ts`, puro): caminhos de Dubins (o mais curto com curva de raio mínimo, 170 m, uns 50°
+    de inclinação a 50 m/s), então é uma curva que o avião faz. Fora da faixa: até 150 m antes da ponta mais curta da
+    próxima faixa (`cockpit.swathGuide`), e a faixa inteira. Em cima da faixa: o resto dela e a curva em gota até a
+    vizinha, no outro sentido (para faixas a 19 m, Dubins dá o "bulbo" de ir, contornar e voltar). A faixa em voo fica
+    a mesma até a ponta, mesmo com o croqui já mostrando a próxima. Com o contrato pronto (`contractDone`) ou a calda
+    seca: a volta até a final (700 m) da cabeceira mais perto, em qualquer pista. A rota fica parada no mundo e só é
+    refeita quando o avião se afasta 45 m dela, o alvo muda ou ela acaba.
+  - **Testes:** `test/assist-path.test.ts` (7): Dubins chega no ponto e no rumo pedidos em 300 casos; ida, faixa e
+    curva; a curva para a faixa vizinha; a faixa segura enquanto o croqui muda; a final; as marcas paradas no mundo.
+    Conferido num clone limpo: typecheck, 197 testes, build `/brasas/` e capturas no Chrome headless (fora, cabine,
+    de cima, o MENU e o balão), sem erro no console. Gancho: `__brasas.assist(on?, lineUp?)`; `lineUp` põe o avião
+    30 m antes da próxima faixa, para as capturas.
+
 - **Travou depois do teste, online** (13/12 à noite, o dono no gamestudio42.com.br/brasas: "quando passei do teste
   começou a dar pau nos textos e travou, nem quando aperto F5 destrava"). Causa achada no console do build publicado:
   a fala da fotonovela (`syllable` em `game/audio.ts`) começava o vibrato até 0,2 s antes da sílaba; com o som recém

@@ -88,6 +88,13 @@ aceleração de hardware e como conferir em `chrome://gpu`. O jogo já pede a pl
 criar o WebGL (`powerPreference`). Quem decide se atende são o navegador e o sistema. Com placa fraca,
 a linha do MENU mostra JOGO LENTO?. No PC do dono, a página mostrou a placa dedicada.
 
+ASSISTÊNCIA: CAMINHO NO AR (MENU > CONTROLES, ligada de fábrica; pedido do dono a partir dos testadores, 15/12) põe
+no mundo uma fila de bolinhas, uma a cada 15 m, com o caminho a voar: até a próxima faixa (branco e laranja), a
+faixa na altura da barra (verde), a curva em gota no fim dela e, com o serviço feito ou a calda no fim, a volta e a
+final da pista (creme). A rota sai de `game/assist-path.ts` (caminhos de Dubins, raio de 170 m, então o avião faz a
+curva) e o desenho de `world/assist-trail.ts`. Vale em todas as missões; desligada, nada aparece. Gancho:
+`__brasas.assist(on?, lineUp?)`.
+
 ## Saves (`game/save-game.ts`)
 
 Três espaços no `localStorage`. Cada um guarda: conservação, contrato, cobertura dos talhões
@@ -96,4 +103,4 @@ dívida e a data. Dinheiro e comida têm campo, vazio (📋).
 
 ## Balão de rádio
 
-Quando alguém fala no rádio, um balão de quadrinho aparece um pouco acima do painel, com o retrato, a boca no ritmo do murmúrio e a fala inteira. O rabicho é um raio que desce até o visor. O visor mostra só as duas linhas que cabem. O balão some uns segundos depois da fala e não aparece com a prancheta, a pausa ou outra tela por cima (`game/radio-bubble.ts`). A letra do balão é a fonte pequena do jogo (5 × 7) com cada pixel dobrado: a Pixelify Sans ficou difícil de ler (dono, 13/12). `?balao=pixelify` traz a antiga de volta, para comparar.
+Quando alguém fala no rádio, um balão de quadrinho aparece um pouco acima do painel, com o retrato, a boca no ritmo do murmúrio e a fala inteira. O rabicho é um raio que desce até o visor. O visor mostra só as duas linhas que cabem. O balão some uns segundos depois da fala e não aparece com a prancheta, a pausa ou outra tela por cima (`game/radio-bubble.ts`). A letra do balão é a fonte pequena do jogo (5 × 7): a Pixelify Sans ficou difícil de ler (dono, 13/12). Até 15/12 cada pixel vinha dobrado; os testadores acharam o balão grande demais, e ele ficou com a letra do tamanho da prancheta e o retrato de 22 px. `?balao=pixelify` traz a antiga de volta, para comparar.

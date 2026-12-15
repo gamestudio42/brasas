@@ -104,6 +104,9 @@ export interface ClipboardDeps {
     /** The old guides in the middle of the screen, on or off (off by default). */
     guides(): boolean;
     toggleGuides(): void;
+    /** ASSISTÊNCIA: the way to fly drawn in the air (on by default). */
+    assist(): boolean;
+    toggleAssist(): void;
     /** The mouse's up and down flipped (pulls the nose down when moved down). */
     invertPitch(): boolean;
     toggleInvertPitch(): void;
@@ -556,6 +559,7 @@ export class Clipboard {
       menu.look(),
       menu.engine(),
       menu.guides() ? 1 : 0,
+      menu.assist() ? 1 : 0,
       menu.invertPitch() ? 1 : 0,
       menu.invertRoll() ? 1 : 0,
       this.menuPage,
@@ -897,7 +901,9 @@ export class Clipboard {
       }
       return;
     }
-    // CONTROLES.
+    // CONTROLES. First the assistance (owner, 15/12): the way to fly drawn in the air.
+    const assistY = row('ASSISTÊNCIA: CAMINHO NO AR', 'controles');
+    this.toggle(c, control + 60, assistY + 3, menu.assist(), () => menu.toggleAssist());
     const pitchY = row('MOUSE: CIMA/BAIXO INVERTIDO', 'mouse');
     this.toggle(c, control + 60, pitchY + 3, menu.invertPitch(), () => menu.toggleInvertPitch());
     const rollY = row('MOUSE: LADOS INVERTIDOS', 'mouse');

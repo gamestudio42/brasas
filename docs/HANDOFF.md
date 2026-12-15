@@ -194,6 +194,7 @@ da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá prec
 | Voo | `game/aircraft.ts`, `game/flight-physics.ts` | física arcade e Mouse Aim |
 | Chão | `game/ground.ts` | taxi, freio, excursão de pista |
 | Instrutor | `game/instructor.ts`, `game/strip-pilot.ts`, `game/pass-pilot.ts` | piloto automático dos testes e das demonstrações |
+| Assistência | `game/assist-path.ts`, `world/assist-trail.ts` | o caminho no ar do MENU > CONTROLES > ASSISTÊNCIA |
 | Pulverização | `game/drift.ts`, `game/spray-effects.ts`, `world/spray.ts` | deriva, cobertura, névoa |
 | Avião | `game/conservation.ts`, `game/aircraft-model.ts`, `game/aircraft-wear.ts`, `game/aircraft-shadow.ts` | estágios, modelo, desgaste, sombra |
 | Dia | `game/day.ts`, `game/campaign.ts`, `game/save-game.ts` | relógio, calendário, saves |
@@ -405,6 +406,14 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
 - **Conserto da trava depois do teste (14/12):** `317e7ea`, no `main` e **publicado** (o dono mandou,
   14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
   travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.
+- **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, a partir do `main`; juntar
+  só com o ok do dono. MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica, então a missão de teste vem
+  toda assistida; vale em todas as missões. Bolinhas no ar, como as da rede elétrica, mostram o caminho até a próxima
+  faixa, a faixa na altura da barra (verde), a curva em gota no fim dela (branco e laranja, as cores das bandeirinhas)
+  e, com o serviço feito ou a calda no fim, a volta e a final da pista. A rota é um caminho de Dubins com raio de 170 m
+  (`game/assist-path.ts`, puro, com testes; `world/assist-trail.ts` desenha). O balão do rádio ficou com metade do
+  tamanho (letra sem o pixel dobrado, retrato de 22 px). Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em
+  `docs/historico.md`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

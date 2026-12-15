@@ -46,6 +46,8 @@ import { buildRiver } from './world/river-mesh';
 import { buildTown, withGlow } from './world/town';
 import { buildWindbreaks } from './world/windbreaks';
 import { Flaggers } from './world/flaggers';
+import { AssistTrail } from './world/assist-trail';
+import { AssistPath } from './game/assist-path';
 import { wantMood, type Mood } from './game/music';
 import { DEV_TOOLS } from './env';
 import { buildAirport } from './world/airport';
@@ -221,12 +223,14 @@ const shadowForward = new THREE.Vector3();
 scene.add(plane);
 /** The crops' tops for the shadow: it lies on them, not under them (the tallest of each kind). */
 const CROP_TOPS: Record<number, number> = { [FIELD_CORN]: 2.05, [FIELD_CANE]: 2.55, [FIELD_SOY]: 0.95, [FIELD_SOY_CONTOUR]: 0.95, [FIELD_RICE]: 0.9 };
-const shadow = new AircraftShadow(terrainHeightAt, (x, z) => {
+/** The crop's top over the ground here, m (0 off the crops and on a strip). */
+function cropTopAt(x: number, z: number): number {
   if (onStrip(x, z)) return 0;
   const ix = Math.floor((x + FIELD_MAP_HALF) / ((2 * FIELD_MAP_HALF) / fieldMap.size));
   const iz = Math.floor((z + FIELD_MAP_HALF) / ((2 * FIELD_MAP_HALF) / fieldMap.size));
   return CROP_TOPS[fieldMap.kinds[iz * fieldMap.size + ix] ?? 0] ?? 0;
-});
+}
+const shadow = new AircraftShadow(terrainHeightAt, cropTopAt);
 scene.add(shadow.mesh);
 
 /**
@@ -311,6 +315,10 @@ scene.add(windbreaks.group);
 // Tião and Neném with their flags at the ends of the next swath, until the GPS of chapter 4.
 const flaggers = new Flaggers();
 scene.add(flaggers.group);
+/** ASSISTÊNCIA (owner, 15/12): the way to fly drawn in the air, in every mission (MENU > CONTROLES). */
+const assistPath = new AssistPath();
+const assistTrail = new AssistTrail();
+scene.add(assistTrail.mesh);
 let sprayTank = 1;
 /** The fuel, 0..1: it goes down slowly in flight; both tanks are filled on a strip. */
 let fuel = 1;
@@ -663,6 +671,11 @@ const clipboard = new Clipboard({
     resetKeys: () => {
       keyBindings = {};
       writeBindings(storage, keyBindings);
+    },
+    assist: () => settings.assist,
+    toggleAssist: () => {
+      settings.assist = !settings.assist;
+      writeSettings(storage, settings);
     },
     guides: () => settings.guides,
     toggleGuides: () => {
@@ -2852,6 +2865,11 @@ function updateCockpit(dt: number): void {
   cockpit.gps = chapterOf(storyFacts()).n >= 4;
   cockpit.update(dt, s);
   flaggers.update(dt, cockpit.swathEnds, !inHangar && !cockpit.gps, aircraft.position);
+  // ASSISTÊNCIA: the way to fly in the air, in the air and on the take-off roll; with the work done or
+  // the tank dry, onto the strip's final.
+  const assisting = settings.assist && !inHangar && (!reading.onGround || reading.speed > 8);
+  if (assisting) assistPath.update({ me: { x: p.x, z: p.z, heading: s.heading }, swath: cockpit.swathGuide, land: contractDone || sprayTank <= 0.01, strips: STRIPS });
+  assistTrail.update(assisting ? assistPath.points : null, p, terrainHeightAt, (x, z) => terrainHeightAt(x, z) + cropTopAt(x, z), elapsed);
   paperMap.update(p.x, p.z, s.heading);
   clipboard.update(dt);
   // The elastic let go (a key on the stick, a crash): the prompt comes back.
@@ -3363,6 +3381,25 @@ if (DEV_TOOLS) Object.assign(window, {
     radio: (lines?: [string, string], who: 'dulce' | 'rosalia' = 'rosalia') => {
       if (lines) cockpit.say(lines, 12, who);
       return { voice: cockpit.radioVoice, said: cockpit.radioSaid.text, bubble: radioBubble.open };
+    },
+    /** ASSISTÊNCIA (game/assist-path.ts): on or off (set it with `on`), the next swath and the way drawn in the air; `lineUp` puts the aircraft before the swath. */
+    assist: (on?: boolean, lineUp = false) => {
+      if (on !== undefined) settings.assist = on;
+      // `lineUp`: the aircraft put 30 m before the next swath, along it, at the boom's height (the captures).
+      const guide = cockpit.swathGuide;
+      if (lineUp && guide) {
+        const [a, b] = guide.ends;
+        const length = Math.hypot(b.x - a.x, b.z - a.z);
+        const ux = (b.x - a.x) / length;
+        const uz = (b.z - a.z) / length;
+        const x = a.x - ux * 30;
+        const z = a.z - uz * 30;
+        aircraft.placeAt(x, terrainHeightAt(x, z) + cropTopAt(x, z) + 5 + 1.2, z, Math.atan2(ux, uz), false, 52);
+        aircraft.aim.yaw = Math.atan2(ux, uz);
+        aircraft.aim.pitch = 0;
+        rig.update(aircraft, cameraMode, 1);
+      }
+      return { on: settings.assist, swath: cockpit.swathGuide, plans: assistPath.plans, shown: assistTrail.mesh.count, points: assistPath.points.map((q) => ({ x: Math.round(q.x), z: Math.round(q.z), kind: q.kind })) };
     },
     /** The guided test flight: its step and the panel item it points at. */
     tutorial: () => ({ step: tutorial.step?.id ?? null, focus: cockpit.focus, contract: CONTRACTS[contractIndex]!.name }),
