@@ -7,6 +7,11 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Dubladores no sonho do autor** (15/12, "precisamos de dubladores reais... pode por na carta de entrada junto com
+  devs e ilustradores"). Na confissão do autor (`authorNote`, a segunda folha do aviso): "O SONHO? CONTRATAR DEVS,
+  ILUSTRADORES E DUBLADORES." / "THE DREAM? TO HIRE DEVS, ILLUSTRATORS AND VOICE ACTORS." (55 letras, dentro das 56
+  da folha; testes de story e lang-en passam).
+
 - **Voz falada no rádio** (15/12, "consegue gerar uma voz para o radio? com o que temos aqui local? to achando
   complicado o pessoal ler"; o dono ouviu as amostras e escolheu a voz local mais o roteiro para gerar fora). Kokoro
   (Apache-2.0, offline) gravou 434 clipes, pt e en, Rosália e Dulce: as falas fixas do rádio (avisos do `main.ts`,

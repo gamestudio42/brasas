@@ -411,6 +411,8 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   merge só (os quatro branches abaixo ficam como estão). **Não subido**: push só quando o dono mandar. Tradução da
   assistência: `ASSIST: PATH IN THE AIR` e o passo dos arcos `FLY THROUGH TWO ARCHES / THEN LET GO OF THE MOUSE.`; a
   fala dos arcos já tem voz em português. Versão no `package.json`: 0.2.0-alpha (a cartinha já conta tudo isso).
+- **Dubladores na confissão do autor (15/12, pedido do dono):** a segunda folha do aviso de entrada
+  (`authorNote` em `game/story.ts`) agora sonha com "DEVS, ILUSTRADORES E DUBLADORES" (em inglês, "VOICE ACTORS").
 - **Cartinha de novidades (15/12, pedido do dono, como no Prestes):** branch `novidades`, a partir do `main`. Um
   envelope no canto de baixo à direita da tela de título abre uma folha com todas as versões, lidas de
   `CHANGELOG.md` e `CHANGELOG.en.md` (raiz) no build. Versão não lida põe lacre vermelho e NOVO! no envelope
