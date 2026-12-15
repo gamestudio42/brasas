@@ -38,9 +38,9 @@ sessão escreveu no topo do bloco em que estava.
   que começa; `GameAudio.sayPanel` toca o arquivo do quadrinho inteiro, limpo, junto das outras vozes, e o murmúrio
   daquele quadrinho fica quieto. O `falas.ts` agora lê também os quadrinhos com `who` de `story.ts`, `off-days.ts`
   e `main.ts` (38 quadrinhos, 8 personagens; `${name}`/`${first}` viram JUVENAL, a matrícula é lida letra a letra).
-  O `--clonar` pula quem não tem referência. Clonados: Dulce, Rosália e Juvenal (referência nova do dono). Faltam
-  Ozias, Kaminski, Bilé, Vidal e a mulher. Conferido no Chrome headless: Dulce e Juvenal tocam o arquivo, Kaminski
-  murmura. 1 teste novo.
+  O `--clonar` pula quem não tem referência. Clonados primeiro Dulce, Rosália e Juvenal; minutos depois o dono
+  mandou as referências de Ozias, Kaminski, Bilé, Vidal e da mulher, e os 38 quadrinhos ficaram com voz. Conferido no
+  Chrome headless: o quadrinho com arquivo toca o arquivo; sem arquivo, murmura. 1 teste novo.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
