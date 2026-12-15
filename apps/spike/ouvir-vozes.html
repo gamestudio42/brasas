@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BRasas: ouvir as vozes</title>
+<!--
+  Only in the dev server (http://localhost:5199/ouvir-vozes.html); the build has only index.html.
+  Every recorded line, to hunt the odd sounds (owner, 15/12: "como eu vejo no jogo?"):
+  play one, or all in a row, and tell the number of the bad one.
+-->
+<style>
+  body { font: 15px system-ui, sans-serif; background: #21160e; color: #f3e6cf; margin: 20px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  .bar { position: sticky; top: 0; background: #21160e; padding: 8px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select { font: inherit; background: #5a3a22; color: #f3e6cf; border: 1px solid #8a5a32; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: 5px 8px; border-bottom: 1px solid #4a3020; text-align: left; vertical-align: top; }
+  th { color: #d9a861; }
+  tr.tocando { background: #6b4320; }
+  .n { color: #d9a861; font-weight: bold; }
+  .tela { color: #a89070; font-size: 13px; }
+  .de { color: #a89070; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Vozes do BRasas</h1>
+<div class="bar">
+  <label>Quem: <select id="quem"><option value="">todos</option></select></label>
+  <label>De onde: <select id="de"><option value="">tudo</option></select></label>
+  <button id="todas">▶ Tocar em sequência</button>
+  <button id="parar">■ Parar</button>
+  <span id="info"></span>
+</div>
+<table>
+  <thead><tr><th>#</th><th></th><th>Quem</th><th>O que a voz lê <div class="tela">o que a tela mostra</div></th><th>De onde</th><th>Arquivo</th></tr></thead>
+  <tbody id="linhas"></tbody>
+</table>
+<script type="module">
+  import falas from '../../tools/voz-radio/falas.json';
+  const all = falas.filter((f) => f.lang === 'pt').map((f, i) => ({ ...f, n: i + 1 }));
+  const index = await (await fetch('/audio/radio/pt/index.json')).json();
+  const body = document.getElementById('linhas');
+  const quem = document.getElementById('quem');
+  const de = document.getElementById('de');
+  const info = document.getElementById('info');
+  for (const w of [...new Set(all.map((f) => f.who))].sort()) quem.add(new Option(w, w));
+  for (const w of [...new Set(all.map((f) => f.from))].sort()) de.add(new Option(w, w));
+  const audio = new Audio();
+  let queue = [];
+  let row = null;
+  const shown = () => all.filter((f) => (!quem.value || f.who === quem.value) && (!de.value || f.from === de.value));
+  function play(f) {
+    row?.classList.remove('tocando');
+    row = document.getElementById(`f${f.n}`);
+    row.classList.add('tocando');
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    info.textContent = `#${f.n} ${f.who}: ${f.say}`;
+    audio.src = `/audio/radio/pt/${f.id}.ogg`;
+    void audio.play();
+  }
+  audio.onended = () => {
+    const next = queue.shift();
+    if (next) setTimeout(() => play(next), 600);
+    else row?.classList.remove('tocando');
+  };
+  function draw() {
+    body.innerHTML = '';
+    for (const f of shown()) {
+      const tr = document.createElement('tr');
+      tr.id = `f${f.n}`;
+      const has = f.id in index;
+      tr.innerHTML = `<td class="n">${f.n}</td><td>${has ? '<button>▶</button>' : '(sem arquivo)'}</td><td>${f.who}</td><td>${f.say}<div class="tela">${f.key}</div></td><td class="de">${f.from}</td><td class="de">${f.id}</td>`;
+      tr.querySelector('button')?.addEventListener('click', () => { queue = []; play(f); });
+      body.appendChild(tr);
+    }
+  }
+  quem.onchange = de.onchange = draw;
+  document.getElementById('todas').onclick = () => { queue = shown().filter((f) => f.id in index); const first = queue.shift(); if (first) play(first); };
+  document.getElementById('parar').onclick = () => { queue = []; audio.pause(); row?.classList.remove('tocando'); info.textContent = ''; };
+  draw();
+</script>
+</body>
+</html>

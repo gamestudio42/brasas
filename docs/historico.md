@@ -49,6 +49,8 @@ sessão escreveu no topo do bloco em que estava.
   cada uma das 23 foi gravada 3 vezes (sementes 7, 3, 42), ficando a de pausa mais curta (`scripts/voz-tomadas.py`).
   Amostra antes/depois em brasas-teste/voz-radio/antes-depois.wav. Dono: "ficou bom demais"; só a do gato
   ("que pouso! nem acordou o gato") voltou para a primeira gravação, que ele achou melhor.
+  Página para ouvir todas as falas (dono: "precisa caçar os barulhos estranhos, mas como eu vejo no jogo?"):
+  `apps/spike/ouvir-vozes.html`, só no servidor de teste (o build leva só o index.html).
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
