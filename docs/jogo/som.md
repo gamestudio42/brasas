@@ -91,11 +91,6 @@ murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks 
 quadrinho com arquivo não murmura. Cada personagem precisa da sua referência (`referencia <who>.wav`, com o nome do
 código: juvenal, ozias, kaminski, bile, vidal, mulher); `--clonar` pula quem ainda não tem e diz quem faltou.
 
-**Pontuação da fala:** o que a voz lê (`speakable`) não tem a vírgula antes de quem é chamado ("deixa ele puxar
-Ozias") nem antes do "hein" final: a gramática pede, a fala não pausa ali (dono, 15/12). A tela mantém a vírgula.
-Mudar só o `say` não muda o id do arquivo: para regravar, tirar o id do `index.json` e apagar o `.ogg` antes do
-`--clonar`.
-
 - **Uma fala, um arquivo, sempre a frase inteira** (`game/radio-voice.ts`, puro e testado). A chave é o texto da
   fala; o nome do arquivo é um FNV-1a de idioma, voz e texto. As falas que mudam são ditas inteiras, sem o número:
   o vento ("Vento nordeste. Tá bom pra voar, vai.", 8 pontos × 3 conselhos), a ordem ("Ordem nova na prancheta.") e

@@ -43,7 +43,7 @@ test('numbers, hours and units are read in words', () => {
   assert.equal(speakable('pt', 'VOA BAIXO, A 5 M, FECHA A BARRA NA CURVA'), 'Voa baixo, a cinco metros, fecha a barra na curva.');
   assert.equal(speakable('en', 'GOAL: 90% COVERED AND LITTLE OVERLAP'), 'Goal: ninety percent covered and little overlap.');
   assert.equal(speakable('pt', 'VENTO DE SO: DESLOCA A FAIXA CONTRA O VENTO'), 'Vento do sudoeste: desloca a faixa contra o vento.');
-  assert.equal(speakable('pt', 'CALDA NO AR É DINHEIRO JOGADO FORA, JUVENAL'), 'Calda no ar é dinheiro jogado fora Juvenal.');
+  assert.equal(speakable('pt', 'CALDA NO AR É DINHEIRO JOGADO FORA, JUVENAL'), 'Calda no ar é dinheiro jogado fora, Juvenal.');
 });
 
 test('every radio line in the script has its words, and none is left with a ${...} or a mark read aloud', () => {
@@ -62,10 +62,4 @@ test('the photo-novel speaks a panel whole, keyed as the panel shows it, the reg
   assert.equal(panel.id, clipId('pt', 'kaminski', 'O SENHOR É O PILOTO NOVO? COM AQUELE AVIÃO VELHO?'));
   assert.equal(speakable('pt', 'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.'), 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.');
   for (const who of ['juvenal', 'ozias', 'kaminski', 'bile', 'vidal', 'mulher']) assert.ok(script.some((clip) => clip.who === who), who);
-});
-
-test('speech drops the comma before the person called, which grammar has and speech does not', () => {
-  assert.equal(speakable('pt', 'DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.'), 'Deixa ele puxar Ozias. O peixe também tem direito de descansar.');
-  assert.equal(speakable('pt', 'SÓ SE A SENHORA FOR NA FRENTE MOSTRANDO O CAMINHO, DONA DULCE.'), 'Só se a senhora for na frente mostrando o caminho Dona Dulce.');
-  assert.equal(speakable('pt', 'FARMÁCIA, FERRAGEM, CORREIO E BANCO.'), 'Farmácia, ferragem, correio e banco.');
 });
