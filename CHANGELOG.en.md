@@ -11,14 +11,14 @@ Write without double quotes or semicolons: the game's lettering has no such sign
 
 ## Alpha 0.2.0 (December 15, 2026)
 
-BRasas in English too, a way drawn in the air for beginners and this letter.
+BRasas in English too, arches in the air for beginners and this letter.
 
 **Language**
 - The game is now in English too. Pick the language with the little flags on the title screen.
 
 **Assist**
-- A new assist in the menu's controls, on from the start: a row of little balls in the air shows the way from the take-off to the next swath, down the swath at the boom's height, round the turn and back to the strip.
-- The turns along the way are wide enough to fly with the mouse alone.
+- A new assist in the menu's controls, on from the start: arches in the air to fly through, on the approach to the field, along the swath and on the final to the strip. Getting there and the turns are up to you.
+- Near the arches, the aim is drawn to them. Hit the first one and let go of the mouse: the plane follows the swath, and you only hold SPACE to spray.
 
 **Radio**
 - The radio balloon is smaller, with a portrait half as wide.

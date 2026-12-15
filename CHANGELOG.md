@@ -17,14 +17,14 @@ Escreva sem aspas duplas nem ponto e vírgula: a letra do jogo não tem esses si
 
 ## Alfa 0.2.0 (15 de dezembro de 2026)
 
-O BRasas também em inglês, um caminho desenhado no ar para quem está começando e esta cartinha.
+O BRasas também em inglês, arcos no ar para quem está começando e esta cartinha.
 
 **Idioma**
 - O jogo agora também está em inglês. A língua se escolhe nas bandeirinhas da tela de título.
 
 **Assistência**
-- Em MENU > CONTROLES > ASSISTÊNCIA, o CAMINHO NO AR, ligado de saída: uma fila de bolinhas no ar mostra o caminho da decolagem até a próxima faixa, a faixa na altura da barra, a curva e a volta para a pista.
-- As curvas do caminho são abertas o bastante para fazer só com o mouse.
+- Em MENU > CONTROLES > ASSISTÊNCIA, ligada de saída: arcos no ar para passar por dentro, na aproximação do talhão, ao longo da faixa e na final da pista. A ida e as curvas ficam com você.
+- Perto dos arcos, a mira é puxada para eles. Acertou o primeiro, pode soltar o mouse: o avião segue a faixa, e é só segurar ESPAÇO para pulverizar.
 
 **Rádio**
 - O balão do rádio ficou menor, com o retrato pela metade.
