@@ -410,7 +410,9 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   só com o ok do dono. MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica, então a missão de teste vem
   toda assistida; vale em todas as missões. Bolinhas no ar, como as da rede elétrica, mostram o caminho até a próxima
   faixa, a faixa na altura da barra (verde), a curva em gota no fim dela (branco e laranja, as cores das bandeirinhas)
-  e, com o serviço feito ou a calda no fim, a volta e a final da pista. A rota é um caminho de Dubins com raio de 170 m
+  e, com o serviço feito ou a calda no fim, a volta e a final da pista. Na pista, alinhado, começa pela decolagem: a
+  reta da pista e 600 m de subida reta até 40 m antes da primeira curva. A rota é um caminho de Dubins com raio de 230 m
+  (curva que se faz só com o mouse, a mira uns 21° à frente do nariz)
   (`game/assist-path.ts`, puro, com testes; `world/assist-trail.ts` desenha). O balão do rádio ficou com metade do
   tamanho (letra sem o pixel dobrado, retrato de 22 px). Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em
   `docs/historico.md`.

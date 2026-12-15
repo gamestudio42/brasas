@@ -91,8 +91,9 @@ a linha do MENU mostra JOGO LENTO?. No PC do dono, a página mostrou a placa ded
 ASSISTÊNCIA: CAMINHO NO AR (MENU > CONTROLES, ligada de fábrica; pedido do dono a partir dos testadores, 15/12) põe
 no mundo uma fila de bolinhas, uma a cada 15 m, com o caminho a voar: até a próxima faixa (branco e laranja), a
 faixa na altura da barra (verde), a curva em gota no fim dela e, com o serviço feito ou a calda no fim, a volta e a
-final da pista (creme). A rota sai de `game/assist-path.ts` (caminhos de Dubins, raio de 170 m, então o avião faz a
-curva) e o desenho de `world/assist-trail.ts`. Vale em todas as missões; desligada, nada aparece. Gancho:
+final da pista (creme). Na pista, alinhado, o caminho começa pela
+decolagem: o eixo da pista e 600 m de subida reta até 40 m. A rota sai de `game/assist-path.ts` (caminhos de
+Dubins, raio de 230 m: a curva sai só com o mouse, a mira uns 21° à frente) e o desenho de `world/assist-trail.ts`. Vale em todas as missões; desligada, nada aparece. Gancho:
 `__brasas.assist(on?, lineUp?)`.
 
 ## Saves (`game/save-game.ts`)

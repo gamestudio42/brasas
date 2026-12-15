@@ -22,8 +22,8 @@ export interface Pose extends P2 {
   heading: number;
 }
 
-/** Each point's part of the path: to the work, the work, the turn, the lead onto a line, the final. */
-export type PathKind = 'ferry' | 'lead' | 'line' | 'turn' | 'final';
+/** Each point's part of the path: the take-off roll and climb, to the work, the work, the turn, the lead onto a line, the final. */
+export type PathKind = 'roll' | 'climb' | 'ferry' | 'lead' | 'line' | 'turn' | 'final';
 
 export interface PathPoint extends P2 {
   kind: PathKind;
@@ -33,15 +33,22 @@ export interface PathPoint extends P2 {
   heading: number;
 }
 
-/** The tightest turn drawn, m: about 50° of bank at the working speed. */
-export const TURN_RADIUS = 170;
+/**
+ * The tightest turn drawn, m. The owner (15/12): the curve must be one a beginner flies with the mouse alone.
+ * The instructor asks a turn rate of 0.6 × the aim's lead on the nose (game/instructor.ts), so a 230 m curve at
+ * 50 m/s wants the aim held about 21° ahead (some 48° of bank): following the balls with the mouse does it.
+ * 170 m, the first try, wanted 28°, close to the 60° bank limit.
+ */
+export const TURN_RADIUS = 230;
+/** The take-off: straight on past the strip's end this far, climbing, before any turn, m. */
+export const CLIMB_OUT = 600;
 /** How far before a swath's edge the line starts, so the aircraft is settled when the boom opens, m. */
 export const LEAD = 150;
 /** The final's length before the threshold, m. */
 export const FINAL = 700;
 /** The spacing of the points, m, and how much of the path is shown. */
 export const STEP = 15;
-export const REACH = 2000;
+export const REACH = 2600;
 
 type Turn = 'L' | 'S' | 'R';
 interface Dubins {
@@ -178,6 +185,9 @@ export interface Strip {
 
 export interface AssistInput {
   me: Pose;
+  /** On the wheels, and the height over the ground, m: on a strip, lined up, the way starts with the take-off. */
+  onGround?: boolean;
+  height?: number;
   /** The next swath to fly, or null: no work left. */
   swath: SwathGuide | null;
   /** Go and land: the work is done, the tank is dry, or there is nothing to spray. */
@@ -198,7 +208,7 @@ interface Pass {
 }
 
 /** How far the planned route goes, m: the shown part (REACH) is cut from it. */
-const PLAN = 4000;
+const PLAN = 4500;
 /** Off the planned route by more than this (m, or rad of heading), it is planned again from here. */
 const OFF_ROUTE = 45;
 const OFF_HEADING = 0.9;
@@ -212,6 +222,8 @@ const OFF_HEADING = 0.9;
  */
 export class AssistPath {
   private pass: Pass | null = null;
+  /** The take-off being flown: the strip's run from where the roll starts, and its end. */
+  private takeoff: { from: P2; to: P2 } | null = null;
   private entry: { key: string; end: number } | null = null;
   private route: PathPoint[] = [];
   private routeKey = '';
@@ -223,6 +235,7 @@ export class AssistPath {
 
   reset(): void {
     this.pass = null;
+    this.takeoff = null;
     this.entry = null;
     this.route = [];
     this.routeKey = '';
@@ -263,6 +276,37 @@ export class AssistPath {
 
   /** Which target the route goes to now; the pass is found or let go here. */
   private target(input: AssistInput): string {
+    const me = input.me;
+    const rest = this.workTarget(input);
+    // The take-off (owner, 15/12: the balls "não consideram a decolagem"): on a strip, lined up, the way runs
+    // down the strip and climbs straight out before it turns. It holds until the climb-out's end or 40 m up.
+    if (this.takeoff) {
+      const { from, to } = this.takeoff;
+      const along = sub(to, from);
+      const length = Math.hypot(along.x, along.z);
+      const u = { x: along.x / length, z: along.z / length };
+      const s = dot(sub(me, from), u);
+      if (s > length + CLIMB_OUT - 2 * STEP || (!input.onGround && (input.height ?? 0) > 40) || Math.abs(wrap(me.heading - headingOf(u))) > 0.8) this.takeoff = null;
+    }
+    if (!this.takeoff && input.onGround && !input.land) {
+      for (const strip of input.strips) {
+        for (const [a, b] of [[strip.from, strip.to], [strip.to, strip.from]] as const) {
+          const along = sub(b, a);
+          const length = Math.hypot(along.x, along.z);
+          const u = { x: along.x / length, z: along.z / length };
+          const rel = sub(me, a);
+          const s = dot(rel, u);
+          const across = Math.abs(rel.x * u.z - rel.z * u.x);
+          if (across < 25 && s > -60 && s < length - 100 && Math.abs(wrap(me.heading - headingOf(u))) < 0.5) this.takeoff = { from: a, to: b };
+        }
+      }
+    }
+    if (this.takeoff) return `takeoff:${Math.round(this.takeoff.to.x)},${Math.round(this.takeoff.to.z)}|${rest}`;
+    return rest;
+  }
+
+  /** The target past the take-off: the strip to land on, the pass being flown or the swath to fly. */
+  private workTarget(input: AssistInput): string {
     const me = input.me;
     if (input.land || !input.swath) {
       this.pass = null;
@@ -305,7 +349,7 @@ export class AssistPath {
   private plan(input: AssistInput): PathPoint[] {
     const out: PathPoint[] = [];
     let budget = PLAN;
-    const me = input.me;
+    let me = input.me;
     // The line from a to b, from `from` m on: `kind` marks every STEP from a (so they stay put in the world).
     const straight = (a: P2, b: P2, kind: PathKind, from = 0): void => {
       const length = Math.hypot(b.x - a.x, b.z - a.z);
@@ -320,6 +364,7 @@ export class AssistPath {
       budget -= end - first;
     };
     const curve = (path: Dubins, kind: PathKind): void => {
+      if (dubinsLength(path) < 1) return;
       const length = dubinsLength(path);
       if (budget <= 0) return;
       const end = Math.min(length, budget);
@@ -329,6 +374,19 @@ export class AssistPath {
       }
       budget -= end;
     };
+
+    if (this.takeoff) {
+      // Down the strip from the aircraft, then straight out, climbing; the rest of the way from there.
+      const { from, to } = this.takeoff;
+      const along = sub(to, from);
+      const length = Math.hypot(along.x, along.z);
+      const u = { x: along.x / length, z: along.z / length };
+      const s = dot(sub(me, from), u);
+      straight(from, to, 'roll', Math.max(0, s));
+      const out0 = { x: to.x + u.x * CLIMB_OUT, z: to.z + u.z * CLIMB_OUT };
+      straight(to, out0, 'climb', STEP);
+      me = { x: out0.x, z: out0.z, heading: headingOf(u) };
+    }
 
     if (input.land || !input.swath) {
       // Round onto the final of the strip's end that is nearest to fly to.

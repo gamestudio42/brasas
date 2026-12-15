@@ -97,3 +97,30 @@ test('the marks stay put in the world as the aircraft flies along them', () => {
   route.update({ me: { x: 2000, z: 2000, heading: 0 }, swath: swath(0), land: false, strips: [] });
   assert.equal(route.plans, 2);
 });
+
+test('on a strip, lined up: down the strip and straight out, climbing, before the first turn', () => {
+  const route = new AssistPath();
+  const strips = [{ from: { x: 450, z: -1400 }, to: { x: -200, z: -1400 } }];
+  const me = { x: 420, z: -1400, heading: Math.atan2(-1, 0) };
+  const points = route.update({ me, onGround: true, height: 0, swath: swath(0), land: false, strips });
+  const kinds = points.map((p) => p.kind);
+  assert.equal(kinds[0], 'roll');
+  const climb = points.filter((p) => p.kind === 'climb');
+  assert.ok(climb.length > 30, 'a climb-out');
+  for (const p of [...points.filter((q) => q.kind === 'roll'), ...climb]) assert.ok(Math.abs(p.z + 1400) < 1e-6, 'straight along the strip');
+  // Then the way to the work starts where the climb ends.
+  const first = kinds.indexOf('ferry');
+  assert.ok(first > kinds.lastIndexOf('climb'));
+  // Landing on the strip with the work done is no take-off.
+  const back = new AssistPath();
+  assert.notEqual(back.update({ me, onGround: true, height: 0, swath: null, land: true, strips })[0]!.kind, 'roll');
+  // Up and away, the take-off lets go.
+  const up = route.update({ me: { x: -900, z: -1400, heading: me.heading }, onGround: false, height: 60, swath: swath(0), land: false, strips });
+  assert.ok(!up.some((p) => p.kind === 'roll' || p.kind === 'climb'));
+});
+
+test('the turns ask for no more than a beginner\'s mouse: the aim about 20° ahead of the nose at 50 m/s', () => {
+  // The instructor turns at 0.6 × the aim's lead (game/instructor.ts, headingGain).
+  const lead = 50 / TURN_RADIUS / 0.6;
+  assert.ok(lead < (23 * Math.PI) / 180, `${((lead * 180) / Math.PI).toFixed(1)}°`);
+});

@@ -2865,10 +2865,11 @@ function updateCockpit(dt: number): void {
   cockpit.gps = chapterOf(storyFacts()).n >= 4;
   cockpit.update(dt, s);
   flaggers.update(dt, cockpit.swathEnds, !inHangar && !cockpit.gps, aircraft.position);
-  // ASSISTÊNCIA: the way to fly in the air, in the air and on the take-off roll; with the work done or
+  // ASSISTÊNCIA: the way to fly, from the take-off down the strip on; with the work done or
   // the tank dry, onto the strip's final.
-  const assisting = settings.assist && !inHangar && (!reading.onGround || reading.speed > 8);
-  if (assisting) assistPath.update({ me: { x: p.x, z: p.z, heading: s.heading }, swath: cockpit.swathGuide, land: contractDone || sprayTank <= 0.01, strips: STRIPS });
+  // On the ground only on a strip (the take-off's line down it) or rolling.
+  const assisting = settings.assist && !inHangar && (!reading.onGround || reading.speed > 8 || onStrip(p.x, p.z));
+  if (assisting) assistPath.update({ me: { x: p.x, z: p.z, heading: s.heading }, onGround: reading.onGround, height: s.height, swath: cockpit.swathGuide, land: contractDone || sprayTank <= 0.01, strips: STRIPS });
   assistTrail.update(assisting ? assistPath.points : null, p, terrainHeightAt, (x, z) => terrainHeightAt(x, z) + cropTopAt(x, z), elapsed);
   paperMap.update(p.x, p.z, s.heading);
   clipboard.update(dt);

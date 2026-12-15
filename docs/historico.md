@@ -27,6 +27,14 @@ sessão escreveu no topo do bloco em que estava.
     a mesma até a ponta, mesmo com o croqui já mostrando a próxima. Com o contrato pronto (`contractDone`) ou a calda
     seca: a volta até a final (700 m) da cabeceira mais perto, em qualquer pista. A rota fica parada no mundo e só é
     refeita quando o avião se afasta 45 m dela, o alvo muda ou ela acaba.
+  - **Ajuste do dono, no mesmo dia** ("as bolinhas não consideram a decolagem, então você já tá devendo, e a curva
+    tem que prever só o uso do mouse, é para jogadores iniciantes"): no chão, numa pista e alinhado, o caminho começa
+    pela decolagem (`roll`, bolinhas a 1,5 m no eixo da pista, e `climb`, 600 m retos subindo até 40 m) e só depois
+    vira para o serviço; vale até passar a subida ou os 40 m de altura, e não na corrida de um pouso com o serviço
+    feito. O raio das curvas foi de 170 para 230 m: o instrutor pede 0,6 × o desvio da mira em giro, então 230 m a
+    50 m/s pede a mira uns 21° à frente do nariz (uns 48° de inclinação), e 170 m pedia 28°, perto do limite de 60°.
+    A gota entre faixas ficou com ~1,7 km (uns 34 s); o pedaço mostrado foi para 2,6 km. No chão as bolinhas aparecem
+    só em cima de uma pista ou rolando. Testes: 9.
   - **Testes:** `test/assist-path.test.ts` (7): Dubins chega no ponto e no rumo pedidos em 300 casos; ida, faixa e
     curva; a curva para a faixa vizinha; a faixa segura enquanto o croqui muda; a final; as marcas paradas no mundo.
     Conferido num clone limpo: typecheck, 197 testes, build `/brasas/` e capturas no Chrome headless (fora, cabine,
