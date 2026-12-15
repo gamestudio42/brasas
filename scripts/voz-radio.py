@@ -14,6 +14,16 @@ Two ways in:
   Each comes in trimmed of the silence at its ends and evened out, as below; a file
   whose id the script does not have is reported and left out.
 
+- **Cloned voices** (what the game has, 15/12): Chatterbox Multilingual (Resemble AI,
+  MIT, `pip install chatterbox-tts "setuptools<81"`; the model comes from Hugging Face)
+  says the Portuguese lines in the voices of the owner's two references,
+  `referencia rosalia.wav` and `referencia dulce.wav` (made in Google AI Studio, about
+  35 s each), then they come in as above. On a CPU, about 25 s a line:
+
+      python scripts/voz-radio.py --clonar para-gerar-eventos/voz-radio/gravadas [--todas]
+
+  English stays on the display, murmured (owner, 15/12: "ingles é so texto").
+
 - **Kokoro**, offline, as the first try was made (kept for a quick stand-in): Reads the script that tools/voz-radio/falas.ts makes
 and says each clip with Kokoro (Kokoro-82M, Apache-2.0, offline), into
 apps/spike/public/audio/radio/<lang>/<id>.ogg: mono Opus at 24 kbps, 24 kHz,
@@ -144,7 +154,31 @@ def import_folder(folder: Path) -> None:
         print(lang, len(index), 'falas no jogo,', len(missing), 'faltando')
 
 
+def clone(folder: Path) -> None:
+    """The Portuguese lines said in the voices of `folder`'s two references, then brought in."""
+    import torch
+    import torchaudio
+    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+
+    model = ChatterboxMultilingualTTS.from_pretrained(device='cuda' if torch.cuda.is_available() else 'cpu')
+    index_path = PUBLIC / 'pt' / 'index.json'
+    have = {} if '--todas' in sys.argv or not index_path.exists() else json.loads(index_path.read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        for clip in json.loads(SCRIPT.read_text(encoding='utf-8')):
+            if clip['lang'] != 'pt' or clip['id'] in have:
+                continue
+            # The same seed for every line: the same take of the voice, line after line.
+            torch.manual_seed(7)
+            wav = model.generate(clip['say'], language_id='pt', audio_prompt_path=str(folder / f"referencia {clip['who']}.wav"))
+            torchaudio.save(str(Path(tmp) / f"{clip['id']}.wav"), wav, model.sr)
+            print(f"{clip['who']}: {clip['say']}")
+        import_folder(Path(tmp))
+
+
 def main() -> None:
+    if '--clonar' in sys.argv:
+        clone(Path(sys.argv[sys.argv.index('--clonar') + 1]))
+        return
     if '--importar' in sys.argv:
         import_folder(Path(sys.argv[sys.argv.index('--importar') + 1]))
         return

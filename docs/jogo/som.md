@@ -79,10 +79,12 @@ lista os que existem. O jogo toca o arquivo no lugar do murmúrio, pela mesma ba
 uma fala sem arquivo continua murmurada. `?voz=0` volta ao murmúrio. O volume do clipe (0,55 na entrada do rádio)
 foi medido igual ao do murmúrio (OfflineAudioContext).
 
-**Quem grava:** o dono, num serviço de voz, pelo roteiro `docs/jogo/voz-radio.md` (um bloco por fala, com o nome
-do arquivo, e a descrição de cada voz). A primeira tentativa foi o Kokoro, offline: o dono achou a entonação
-"desconexa, como esses audiobooks de YouTube" e preferiu gravar fora. Por isso o jogo **ainda não tem** arquivos de
-voz; o `scripts/voz-radio.py` ainda grava com o Kokoro se precisar de um tapa-buraco.
+**Quem fala:** vozes clonadas (15/12). O dono gerou no Google AI Studio uma referência de uns 35 s para cada uma
+(`para-gerar-eventos/voz-radio/gravadas/referencia rosalia.wav` e `referencia dulce.wav`, fora do git), e o
+Chatterbox Multilingual (Resemble AI, MIT) disse as 82 falas em português com essas vozes (`scripts/voz-radio.py
+--clonar`; o dono ouviu as amostras: "gostei"). **Inglês só no texto** (dono: "ingles é so texto"): sem arquivos,
+murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks de YouTube"). O roteiro
+`docs/jogo/voz-radio.md` continua valendo para gravar num serviço de voz, se um dia mudar.
 
 - **Uma fala, um arquivo, sempre a frase inteira** (`game/radio-voice.ts`, puro e testado). A chave é o texto da
   fala; o nome do arquivo é um FNV-1a de idioma, voz e texto. As falas que mudam são ditas inteiras, sem o número:
@@ -94,7 +96,8 @@ voz; o `scripts/voz-radio.py` ainda grava com o Kokoro se precisar de um tapa-bu
   (números por extenso, 15:30 vira "quinze e trinta"). O `docs/jogo/voz-radio.md` sai desse JSON.
 - **Pôr as gravações no jogo:** `python scripts/voz-radio.py --importar para-gerar-eventos/voz-radio/gravadas`
   (só precisa do ffmpeg). Cada arquivo com o nome do id entra cortado nas pontas e com o volume igualado.
-- **Fala nova no código:** rodar o roteiro de novo e pedir ao dono só as falas novas. Sem arquivo, a fala sai
+- **Fala nova no código:** rodar o roteiro de novo e `python scripts/voz-radio.py --clonar para-gerar-eventos/voz-radio/gravadas`
+  (grava só as que faltam; precisa do Hugging Face liberado no ambiente para baixar o modelo). Sem arquivo, a fala sai
   murmurada, sem quebrar nada. Mudar o texto de uma fala muda o id: a gravação antiga deixa de valer.
 
 ## Trilha

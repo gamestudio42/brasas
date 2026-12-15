@@ -379,7 +379,6 @@ O teste completo está em `docs/historico.md` ("Teste completo da jogabilidade")
   em `para-gerar-eventos/` na raiz (cópias, fora do git; pode apagar depois).
 - Aprovar o segredo da Dulce (`docs/jogo/dulce.md`), já nas cartas e na tela 10.
 - Jogar para medir o equilíbrio do dinheiro.
-- Gravar as falas do rádio pelo roteiro `docs/jogo/voz-radio.md` e salvar em `para-gerar-eventos\voz-radio\gravadas\`.
 - Ouvir o boxer novo (o estouro com a fumaça, o murmúrio mais alto) e conferir a caixa de conversa.
 
 ## Estado atual
@@ -421,13 +420,12 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   porque `L` lá é o layout). Nomes e R$ não se traduzem. Palavras que também são chave (pontos do tutorial, faixa do
   vento, avarias, motivo da batida) passam por `L` dos dois lados. Ficam em português: o painel de depuração (H) e
   as artes com palavras pintadas. `test/lang-en.test.ts` confere que o inglês cabe no rádio e nas folhas.
-- **Voz falada no rádio (15/12, pedido do dono):** branch `voz`, por cima do `idioma`. O jogo toca um arquivo por
-  fala do rádio (`public/audio/radio/<pt|en>/`) no lugar do murmúrio; sem arquivo, murmura. A voz do Kokoro foi
-  recusada pelo dono ("desconexo"): ele vai gravar num serviço de voz pelo roteiro `docs/jogo/voz-radio.md`
-  (82 falas por idioma, um bloco por fala, o nome do arquivo em cima) e salvar em
-  `para-gerar-eventos\voz-radio\gravadas\`. Para pôr no jogo: `python scripts/voz-radio.py --importar
-  para-gerar-eventos/voz-radio/gravadas`. **Fala nova do rádio no código:** `node tools/voz-radio/falas.ts >
-  tools/voz-radio/falas.json`, gerar o roteiro de novo e pedir ao dono só as novas (detalhe em `docs/jogo/som.md`).
+- **Voz falada no rádio (15/12, pedido do dono):** branch `voz`, por cima do `idioma`. As 82 falas do rádio em
+  português saem faladas, com as vozes da Rosália e da Dulce clonadas (Chatterbox, MIT) de referências que o dono
+  gerou no Google AI Studio (`para-gerar-eventos\voz-radio\gravadas\referencia *.wav`). Inglês só no texto
+  (murmúrio). Sem arquivo, a fala murmura; `?voz=0` volta ao murmúrio. **Fala nova do rádio no código:**
+  `node tools/voz-radio/falas.ts > tools/voz-radio/falas.json` e `python scripts/voz-radio.py --clonar
+  para-gerar-eventos/voz-radio/gravadas` (detalhe em `docs/jogo/som.md`).
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

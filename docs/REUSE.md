@@ -84,9 +84,9 @@ faz os loops (o fim cruzado com o começo) e os golpes (silêncio do começo cor
 
 ## Voz do rádio (15/12/2026)
 
-Nenhum arquivo de voz no repositório ainda. O dono vai gravar as falas num serviço de voz (`docs/jogo/voz-radio.md`);
-quando entrarem, registrar aqui o serviço e a licença. O `scripts/voz-radio.py` pode gravar com o Kokoro-82M
-(Apache-2.0, pelo `kokoro-onnx`, MIT; modelo de github.com/thewh1teagle/kokoro-onnx), que fica fora do repositório.
+| Peça | Origem | Estado aqui |
+| --- | --- | --- |
+| Falas do rádio em português, `apps/spike/public/audio/radio/pt/*.ogg` (82) | geradas em 2026-12-15 com o Chatterbox Multilingual ([resemble-ai/chatterbox](https://github.com/resemble-ai/chatterbox), MIT; modelo `ResembleAI/chatterbox` no Hugging Face), clonando as vozes de duas referências que o dono gerou no Google AI Studio. O Chatterbox põe uma marca d'água inaudível (Perth) em tudo o que gera | `scripts/voz-radio.py --clonar`; as referências ficam fora do git, em `para-gerar-eventos/voz-radio/gravadas/` |
 
 ## Fonte: Pixelify Sans (SIL OFL 1.1)
 

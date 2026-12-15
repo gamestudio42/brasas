@@ -25,6 +25,10 @@ sessão escreveu no topo do bloco em que estava.
   (o vento, a ordem e o pagamento sem o número; a tecla como "a tecla vermelha"), 82 falas por idioma, e
   `docs/jogo/voz-radio.md` é o roteiro com um bloco por fala. `scripts/voz-radio.py --importar <pasta>` põe as
   gravações no jogo.
+  Por fim: o dono gerou no Google AI Studio uma referência de cada voz (~35 s) e o Chatterbox Multilingual (MIT)
+  clonou as duas e disse as 82 falas em português, uns 25 s por fala na CPU do container ("gostei viu"). O modelo
+  veio do Hugging Face (o dono liberou huggingface.co e os servidores de arquivos dele no ambiente). Inglês só no
+  texto. Conferido no Chrome headless: o vento, a tecla e o pagamento tocam o arquivo; fala fora do roteiro murmura.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
