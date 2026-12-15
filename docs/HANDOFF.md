@@ -441,7 +441,8 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   fica a de menor pausa); 23 falas já passaram por isso (15/12).
   Para ouvir e caçar fala ruim: `http://localhost:5199/ouvir-vozes.html` (só no servidor de teste; lista as 122 falas
   com número, filtro por personagem e tocar em sequência). As teclas na voz são as de fábrica (C, G, L, espaço):
-  quem trocar a tecla ouve a de fábrica e vê a sua em vermelho.
+  quem trocar a tecla ouve a de fábrica e vê a sua em vermelho. Fala nova gravada: rodar também
+  `python scripts/voz-cortar-fim.py <id>` (corta o ruído depois da última palavra; `pip install faster-whisper`).
 - **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, junto no `main` em 15/12.
   MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica (a missão de teste vem toda
   assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do

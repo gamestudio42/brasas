@@ -55,7 +55,11 @@ sessão escreveu no topo do bloco em que estava.
   JUVENAL... A CARTEIRA", "DESCENDO RÁPIDO, BRASA... LEVANTA ESSE NARIZ!"); 5, 8 e 60 em tom de pergunta; 6 "einnn";
   14, 15 e 22 dizem a tecla de fábrica (C, G e L, o espaço) em vez de "a tecla vermelha"; 38 "ôlho"; 73 e 74 como ele
   falou; 82 "séca"; 44, 66 e 75 com barulho no fim, regravadas. 3 versões de cada em
-  brasas-teste/voz-radio/escolher-versoes.wav para ele escolher; no jogo, a de menor pausa até ele escolher.
+  brasas-teste/voz-radio/escolher-versoes.wav; ele escolheu (2A 3C 5B 8A 12B 14B 15C 22C 38C 44C 60C 66B 73C 74B
+  75B 82C; A, B, C = sementes 7, 3, 42). "Tem muito barulho estranho no final das frases": `scripts/voz-cortar-fim.py`
+  acha, com um reconhecedor de fala (faster-whisper small), o menor começo do arquivo em que a última palavra ainda
+  é ouvida e corta o resto com um fade. 34 das 122 falas cortadas (até 2 s de ruído); a transcrição antes e depois
+  conferiu cada uma (a 87268155 perdia o fim de "prestações" e ficou como estava).
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
