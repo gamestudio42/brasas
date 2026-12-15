@@ -81,7 +81,7 @@ foi medido igual ao do murmúrio (OfflineAudioContext).
 
 **Quem fala:** vozes clonadas (15/12). O dono gerou no Google AI Studio uma referência de uns 35 s para cada uma
 (`para-gerar-eventos/voz-radio/gravadas/referencia rosalia.wav` e `referencia dulce.wav`, fora do git), e o
-Chatterbox Multilingual (Resemble AI, MIT) disse as 82 falas em português com essas vozes (`scripts/voz-radio.py
+Chatterbox Multilingual (Resemble AI, MIT) disse as falas em português (83 com a dos arcos) com essas vozes (`scripts/voz-radio.py
 --clonar`; o dono ouviu as amostras: "gostei"). **Inglês só no texto** (dono: "ingles é so texto"): sem arquivos,
 murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks de YouTube"). O roteiro
 `docs/jogo/voz-radio.md` continua valendo para gravar num serviço de voz, se um dia mudar.

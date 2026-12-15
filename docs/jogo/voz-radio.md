@@ -1,7 +1,7 @@
 # Vozes do rádio: roteiro para gerar
 
 As falas do rádio do BRasas para gravar num serviço de voz (ElevenLabs ou outro). São duas
-personagens, em português e em inglês: **4 vozes e 164 falas** (82 em cada idioma).
+personagens, em português e em inglês: **4 vozes e 166 falas** (83 em cada idioma).
 
 ## Como fazer
 
@@ -28,7 +28,7 @@ personagens, em português e em inglês: **4 vozes e 164 falas** (82 em cada idi
   com as novas.
 
 
-## Português: Dona Rosália (77 falas)
+## Português: Dona Rosália (78 falas)
 
 **1. Criar a voz** (uma vez só; cole na descrição da voz):
 
@@ -132,6 +132,12 @@ Asa nivelada no horizonte. Sobe uns cinquenta metros.
 
 ```text
 A área de teste é a soja ao sul da pista. Vai lá.
+```
+
+**5bb186fd**
+
+```text
+Passa dentro de dois arcos e solta o mouse, Brasa.
 ```
 
 **77f2e67b**
@@ -554,7 +560,7 @@ Passou! Agora pousa na pista, devagar e alinhado.
 ```
 
 
-## Inglês: Dona Rosália (77 falas)
+## Inglês: Dona Rosália (78 falas)
 
 **1. Criar a voz** (uma vez só; cole na descrição da voz):
 
@@ -658,6 +664,12 @@ Wings level with horizon. Climb about fifty meters.
 
 ```text
 The test plot is the soy south of the strip. Go.
+```
+
+**8c3a62d8**
+
+```text
+Fly through two arches then let go of the mouse.
 ```
 
 **2896818f**

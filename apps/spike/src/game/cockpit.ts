@@ -425,6 +425,12 @@ export class Cockpit {
   get swathEnds(): readonly [{ x: number; z: number }, { x: number; z: number }] | null {
     return this.nextSwath?.ends ?? null;
   }
+
+  /** The next swath for the assistance's path (game/assist-path.ts): its ends, the way the one after lies, the spacing. */
+  get swathGuide(): { ends: readonly [{ x: number; z: number }, { x: number; z: number }]; normal: { x: number; z: number }; spacing: number } | null {
+    const next = this.nextSwath;
+    return next ? { ends: next.ends, normal: next.line.n, spacing: SWATH } : null;
+  }
   private sketchView = { e0: 0, n1: 0, s: 1, ox: 0, oy: 0 };
   private radioTime = 0;
   private radioIndex = 0;

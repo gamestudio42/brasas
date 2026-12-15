@@ -304,6 +304,22 @@
   "from": "tutorial.ts"
  },
  {
+  "id": "5bb186fd",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "PASSA DENTRO DE DOIS ARCOS E SOLTA O MOUSE, BRASA.",
+  "say": "Passa dentro de dois arcos e solta o mouse, Brasa.",
+  "from": "tutorial.ts"
+ },
+ {
+  "id": "8c3a62d8",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "FLY THROUGH TWO ARCHES THEN LET GO OF THE MOUSE.",
+  "say": "Fly through two arches then let go of the mouse.",
+  "from": "tutorial.ts"
+ },
+ {
   "id": "77f2e67b",
   "lang": "pt",
   "who": "rosalia",

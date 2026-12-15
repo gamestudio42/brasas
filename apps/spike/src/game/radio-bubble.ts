@@ -18,21 +18,22 @@ import { plainText } from './key-marks';
 import { BUBBLE_RATE, bubbleSeconds, spokenLetter, wrapWords } from './radio-line';
 import { MOUTHS, MOUTH_BOX, mouthOf, mouthPlace, portraitFile, type Character, type Expression, type Mouth } from './portraits';
 
-/** The text's widest line, art px. */
-const TEXT_W = 290;
+/** The text's widest line, art px (owner's testers, 15/12: the balloon was too big; it was 290 at double size). */
+const TEXT_W = 200;
 /**
  * The balloon's letters: the game's own 5 x 7 font, each pixel doubled (owner, 13/12: the Pixelify
  * Sans "está difícil de ler"); `?balao=pixelify` brings that one back, to compare.
  */
 const BALLOON_FONT: 'big' | 'small' = new URLSearchParams(location.search).get('balao') === 'pixelify' ? 'big' : 'small';
-const SMALL_ZOOM = 2;
+/** Was 2 (each pixel doubled): at 1080p a letter stood 42 px tall. Now the font's own size, as the clipboard's. */
+const SMALL_ZOOM = 1;
 /** `text` in the small font, doubled (pixel-font.ts). */
 function drawZoomed(c: CanvasRenderingContext2D, text: string, x: number, y: number): void {
   drawTextZoomed(c, text, x, y, INK, SMALL_ZOOM);
 }
-const FACE = 32;
-const PAD = 5;
-const TAIL = 16;
+const FACE = 22;
+const PAD = 4;
+const TAIL = 12;
 const INK = '#2a1d14';
 const PAPER = '#f3e6c4';
 const PAPER_SHADE = '#dccaa0';
@@ -173,9 +174,9 @@ export class RadioBubble {
     const rows = TAIL;
     const centre = (y: number): number => {
       // Three legs: right, back left, right again, ending on the radio.
-      if (y < 6) return tx - 5 + y;
-      if (y < 11) return tx + 1 - (y - 6) * 1.6;
-      return tx - 7 + (y - 11) * 2.4;
+      if (y < 4) return tx - 3 + y;
+      if (y < 8) return tx + 1 - (y - 4) * 1.6;
+      return tx - 5 + (y - 8) * 2;
     };
     for (let y = 0; y < rows; y += 1) {
       const cx = Math.round(centre(y));
@@ -183,7 +184,7 @@ export class RadioBubble {
       rect(c, cx - half - 1, boxH - 1 + y, half * 2 + 3, 1, INK);
       if (half > 0 || y === 0) rect(c, cx - half, boxH - 1 + y, half * 2 + 1, 1, PAPER);
     }
-    rect(c, tx - 9, boxH - 2, 10, 1, PAPER_SHADE);
+    rect(c, tx - 7, boxH - 2, 8, 1, PAPER_SHADE);
     // The portrait, framed, on the left.
     const fx = PAD;
     const fy = Math.floor((boxH - FACE) / 2);

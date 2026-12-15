@@ -194,6 +194,7 @@ da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá prec
 | Voo | `game/aircraft.ts`, `game/flight-physics.ts` | física arcade e Mouse Aim |
 | Chão | `game/ground.ts` | taxi, freio, excursão de pista |
 | Instrutor | `game/instructor.ts`, `game/strip-pilot.ts`, `game/pass-pilot.ts` | piloto automático dos testes e das demonstrações |
+| Assistência | `game/assist-path.ts`, `world/assist-trail.ts` | o caminho no ar do MENU > CONTROLES > ASSISTÊNCIA |
 | Pulverização | `game/drift.ts`, `game/spray-effects.ts`, `world/spray.ts` | deriva, cobertura, névoa |
 | Avião | `game/conservation.ts`, `game/aircraft-model.ts`, `game/aircraft-wear.ts`, `game/aircraft-shadow.ts` | estágios, modelo, desgaste, sombra |
 | Dia | `game/day.ts`, `game/campaign.ts`, `game/save-game.ts` | relógio, calendário, saves |
@@ -406,6 +407,10 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
 - **Conserto da trava depois do teste (14/12):** `317e7ea`, no `main` e **publicado** (o dono mandou,
   14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
   travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.
+- **Main local de 15/12 (o dono mandou juntar tudo):** `main` = `novidades` + `idioma` + `voz` + `assistencia`, num
+  merge só (os quatro branches abaixo ficam como estão). **Não subido**: push só quando o dono mandar. Tradução da
+  assistência: `ASSIST: PATH IN THE AIR` e o passo dos arcos `FLY THROUGH TWO ARCHES / THEN LET GO OF THE MOUSE.`; a
+  fala dos arcos já tem voz em português. Versão no `package.json`: 0.2.0-alpha (a cartinha já conta tudo isso).
 - **Cartinha de novidades (15/12, pedido do dono, como no Prestes):** branch `novidades`, a partir do `main`. Um
   envelope no canto de baixo à direita da tela de título abre uma folha com todas as versões, lidas de
   `CHANGELOG.md` e `CHANGELOG.en.md` (raiz) no build. Versão não lida põe lacre vermelho e NOVO! no envelope
@@ -426,6 +431,16 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   (murmúrio). Sem arquivo, a fala murmura; `?voz=0` volta ao murmúrio. **Fala nova do rádio no código:**
   `node tools/voz-radio/falas.ts > tools/voz-radio/falas.json` e `python scripts/voz-radio.py --clonar
   para-gerar-eventos/voz-radio/gravadas` (detalhe em `docs/jogo/som.md`).
+- **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, junto no `main` em 15/12.
+  MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica (a missão de teste vem toda
+  assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do
+  campo (400 m alinhados com a próxima faixa, a 30 m por cima das árvores da borda, mergulhando na borda), na faixa (na
+  altura da barra) e na final da pista; a ida e a curva ficam com o jogador. Perto dos arcos e rumando para eles, a
+  **mão na mira** puxa a mira para a linha (corrigindo o vento), mas só depois de o avião passar **por dentro de
+  dois arcos seguidos** (passou do lado, a conta zera; assim ele não vem na diagonal); aí é soltar o mouse, o avião
+  segue a faixa e é só segurar ESPAÇO. Na primeira missão o rádio ensina ("PASSA DENTRO DE DOIS ARCOS"). Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
+  fica em `game/assist-path.ts`; arcos em `world/assist-trail.ts`; a mão em `main.ts` (`ASSIST_*`). O balão do rádio
+  ficou com metade do tamanho. Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em `docs/historico.md`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

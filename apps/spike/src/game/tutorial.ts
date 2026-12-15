@@ -29,6 +29,9 @@ export interface TutorialState {
   looked?: boolean;
   /** The ignition key on. Left out: on. */
   engineOn?: boolean;
+  /** The MENU's ASSISTÊNCIA on, and the aircraft flown through an arch onto its line (the hand took it). Left out: off. */
+  assist?: boolean;
+  onArches?: boolean;
 }
 
 export interface TutorialStep {
@@ -40,6 +43,8 @@ export interface TutorialStep {
   spot: string | null;
   /** Done: the next step comes. `time` is the seconds in this step. */
   done: (state: TutorialState, time: number) => boolean;
+  /** Only with the ASSISTÊNCIA on: skipped without it. */
+  assist?: true;
 }
 
 /** In order. Each line at most 26 letters, as the radio shows them. */
@@ -92,6 +97,15 @@ export const TUTORIAL: readonly TutorialStep[] = [
     lines: [L('A ÁREA DE TESTE É A SOJA', 'THE TEST PLOT IS THE SOY'), L('AO SUL DA PISTA. VAI LÁ.', 'SOUTH OF THE STRIP. GO.')],
     spot: L('BÚSSOLA', 'COMPASS'),
     done: (s) => s.toPlot < 450,
+  },
+  {
+    // The arches (owner, 15/12: "o rádio precisa ensinar isso na primeira partida").
+    id: 'arcos',
+    who: 'rosalia',
+    lines: [L('PASSA DENTRO DE DOIS ARCOS', 'FLY THROUGH TWO ARCHES'), L('E SOLTA O MOUSE, BRASA.', 'THEN LET GO OF THE MOUSE.')],
+    spot: null,
+    assist: true,
+    done: (s, time) => s.onArches === true || time > 45,
   },
   {
     id: 'descer',
@@ -178,7 +192,10 @@ export class Tutorial {
     // The plot passed before its steps were through: straight to the landing.
     if (state.passed && this.index < LANDING) return this.go(LANDING);
     if (!step.done(state, this.time)) return null;
-    return this.go(this.index + 1);
+    let next = this.index + 1;
+    // Without the ASSISTÊNCIA its steps are not said.
+    while (TUTORIAL[next]?.assist && !state.assist) next += 1;
+    return this.go(next);
   }
 
   private go(index: number): TutorialStep | null {

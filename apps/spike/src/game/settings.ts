@@ -24,6 +24,12 @@ export interface Settings {
   /** The mouse's axes flipped: up and down (pitch), right and left (roll). The MENU and the keys I and O. */
   invertPitch: boolean;
   invertRoll: boolean;
+  /**
+   * ASSISTÊNCIA (owner, 15/12): the way to fly drawn in the air (world/assist-trail.ts), to the swath,
+   * down it and round the turn, and onto the final. On by default, so a new game's test flight is
+   * guided all the way; the MENU turns it off, for every mission.
+   */
+  assist: boolean;
 }
 
 export const QUALITIES: readonly Quality[] = ['baixa', 'media', 'alta'];
@@ -37,7 +43,7 @@ export const QUALITY: Record<Quality, { pixel: number; reach: number; shadow: bo
 };
 
 const KEY = 'brasas.config';
-export const DEFAULT_SETTINGS: Settings = { quality: 'media', look: 'pixel', engine: 'boxer', guides: false, diorama: true, music: true, invertPitch: false, invertRoll: false };
+export const DEFAULT_SETTINGS: Settings = { quality: 'media', look: 'pixel', engine: 'boxer', guides: false, diorama: true, music: true, invertPitch: false, invertRoll: false, assist: true };
 
 export function readSettings(storage: Pick<Storage, 'getItem'> | null): Settings {
   try {
@@ -51,6 +57,7 @@ export function readSettings(storage: Pick<Storage, 'getItem'> | null): Settings
       music: raw?.music !== false,
       invertPitch: raw?.invertPitch === true,
       invertRoll: raw?.invertRoll === true,
+      assist: raw?.assist !== false,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

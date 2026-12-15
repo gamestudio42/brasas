@@ -58,6 +58,61 @@ sessão escreveu no topo do bloco em que estava.
   igual à do título, toda letra desenhável pela fonte do HUD (sem aspas duplas nem ponto e vírgula), a quebra de linha
   e o lacre. Conferido num clone limpo: typecheck, 195 testes, build `/brasas/`, e capturas no Chrome headless em
   português e em inglês, sem erro no console.
+- **Assistência e rádio menor** (15/12, feedback dos testadores do dono: "tela muito grande do rádio na missão de
+  teste"; "faltam indicadores no ar, para mostrar o caminho, a curva, e a primeira missão toda assistida"; o dono
+  propôs o botão no MENU, para todas as missões). Branch `assistencia`.
+  - **Rádio:** o balão (`game/radio-bubble.ts`) desenhava a fonte 5 × 7 com cada pixel dobrado; numa tela 1080p cada
+    letra tinha 42 px e a linha chegava a ~900 px. Agora a letra tem o tamanho da prancheta (21 px a 1080p), o retrato
+    22 px em vez de 32, a linha no máximo 200 px de arte e o rabicho menor. O balão ficou com metade da largura.
+  - **ASSISTÊNCIA: CAMINHO NO AR** (MENU > CONTROLES, primeira linha; `settings.assist`, ligada de fábrica e também
+    para quem já tinha `brasas.config`). No ar e na corrida de decolagem, uma fila de bolinhas low poly a cada 15 m
+    mostra para onde voar. Bolinha, e não seta: a seta deitada sumia de perfil vista da cabine. As cores: branco e
+    laranja (as bandeiras do Tião e do Neném) no caminho e na curva, verde na faixa (o verde do radioaltímetro) e creme
+    na final. Um brilho corre pela fila no sentido do voo. A próxima faixa, depois da curva, vem mais pálida e menor.
+    Alturas: 5 m sobre a lavoura na faixa, 25 m na curva, descendo até a faixa na entrada; na final, ~3° até a
+    cabeceira. Nenhuma a menos de 30 m do avião. Não é HUD na tela: fica no mundo e some com a opção desligada.
+  - **A rota** (`game/assist-path.ts`, puro): caminhos de Dubins (o mais curto com curva de raio mínimo, 170 m, uns 50°
+    de inclinação a 50 m/s), então é uma curva que o avião faz. Fora da faixa: até 150 m antes da ponta mais curta da
+    próxima faixa (`cockpit.swathGuide`), e a faixa inteira. Em cima da faixa: o resto dela e a curva em gota até a
+    vizinha, no outro sentido (para faixas a 19 m, Dubins dá o "bulbo" de ir, contornar e voltar). A faixa em voo fica
+    a mesma até a ponta, mesmo com o croqui já mostrando a próxima. Com o contrato pronto (`contractDone`) ou a calda
+    seca: a volta até a final (700 m) da cabeceira mais perto, em qualquer pista. A rota fica parada no mundo e só é
+    refeita quando o avião se afasta 45 m dela, o alvo muda ou ela acaba.
+  - **Ajuste do dono, no mesmo dia** ("as bolinhas não consideram a decolagem, então você já tá devendo, e a curva
+    tem que prever só o uso do mouse, é para jogadores iniciantes"): no chão, numa pista e alinhado, o caminho começa
+    pela decolagem (`roll`, bolinhas a 1,5 m no eixo da pista, e `climb`, 600 m retos subindo até 40 m) e só depois
+    vira para o serviço; vale até passar a subida ou os 40 m de altura, e não na corrida de um pouso com o serviço
+    feito. O raio das curvas foi de 170 para 230 m: o instrutor pede 0,6 × o desvio da mira em giro, então 230 m a
+    50 m/s pede a mira uns 21° à frente do nariz (uns 48° de inclinação), e 170 m pedia 28°, perto do limite de 60°.
+    A gota entre faixas ficou com ~1,7 km (uns 34 s); o pedaço mostrado foi para 2,6 km. No chão as bolinhas aparecem
+    só em cima de uma pista ou rolando. Testes: 9.
+  - **Arcos e mão na mira** (15/12, 17h, o dono voou: "ainda não consegue seguir as bolinhas"; "e se ficar só na
+    aproximação do campo?"; "como se fossem arcos para passar dentro?"; "acertar a primeira e soltar o mouse, é só
+    apertar o espaço para borrifar?"). As bolinhas viraram **arcos** quadrados de 16 × 10 m, um a cada 60 m, presos
+    no mundo (`PathPoint.s`), e só aparecem na aproximação (400 m alinhados com a faixa; branco e laranja), na faixa
+    (verde) e na final (creme); a ida, a curva em gota e a decolagem continuam planejadas, mas não aparecem
+    (`SHOWN`). A aproximação vem a 30 m, por cima dos eucaliptos de 20 m que ficam 60 m antes do T1, desce a 22 m na
+    borda e chega à altura da barra 100 m dentro da faixa. A **mão na mira** (`main.ts`, `ASSIST_*`): com o avião a até
+    600 m da linha dos arcos e rumando a menos de 75° dela, a mira vai a um ponto 160 m à frente na linha
+    (`AssistPath.lineCarrot`, perseguição pura, com o desvio do vento por `crabbed`), e a altura por um alcance de
+    70 m. Mexeu o mouse, ela espera 0,6 s e volta devagar; não age no chão nem baixo na final. A primeira versão
+    seguia a curva invisível de Dubins e, no teste, deu uma volta grande e bateu. Medido no Chrome headless, sem mouse,
+    com potência: de 550 m antes, 70 m ao lado e 20° fora, o avião passa a 31 m sobre os eucaliptos, mergulha e voa a
+    faixa inteira a 3–7 m de barra, a menos de 5 m da linha. Depois da faixa ele segue reto: a curva é do jogador.
+  - **Dois arcos por dentro** (15/12, noite; o dono: "garanta que precisa realmente passar dentro do retângulo para
+    ele assumir"; "ele deveria acertar os dois primeiros, pq aí garantimos que o avião não está vindo numa
+    diagonal"). A mão só pega a linha depois de o avião cruzar **dois arcos seguidos** dela por dentro
+    (`AssistTrail.through`: o plano do arco cruzado entre um quadro e o outro, dentro de 16 × 10 m; cruzou do lado,
+    por cima ou por baixo, a conta volta a zero; `ASSIST_GATES` em `main.ts`). Antes disso a passagem nunca era vista:
+    o arco a menos de 8 m do avião saía da lista junto com o desenho, bem no quadro em que ele passava. Na primeira
+    missão, um passo novo do rádio depois do rumo (`arcos`, só com a assistência ligada): "PASSA DENTRO DE DOIS ARCOS /
+    E SOLTA O MOUSE, BRASA."; passa quando a mão pegou ou em 45 s. Medido no Chrome headless: alinhado, a mão pega no
+    segundo arco; 25 m ao lado, nada até o avião entrar nos arcos.
+  - **Testes:** `test/assist-path.test.ts` (7): Dubins chega no ponto e no rumo pedidos em 300 casos; ida, faixa e
+    curva; a curva para a faixa vizinha; a faixa segura enquanto o croqui muda; a final; as marcas paradas no mundo.
+    Conferido num clone limpo: typecheck, 197 testes, build `/brasas/` e capturas no Chrome headless (fora, cabine,
+    de cima, o MENU e o balão), sem erro no console. Gancho: `__brasas.assist(on?, lineUp?)`; `lineUp` põe o avião
+    30 m antes da próxima faixa, para as capturas.
 
 - **Travou depois do teste, online** (13/12 à noite, o dono no gamestudio42.com.br/brasas: "quando passei do teste
   começou a dar pau nos textos e travou, nem quando aperto F5 destrava"). Causa achada no console do build publicado:
