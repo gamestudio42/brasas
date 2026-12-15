@@ -64,6 +64,8 @@ import {
   stampRotated,
   type Ctx,
 } from './pixel-draw';
+// T, not L: L is the panel's layout here.
+import { L as T, pick } from './lang.ts';
 
 export interface CockpitState {
   /** m/s. */
@@ -265,22 +267,23 @@ const SINK_DIAL = 7;
 const kmh = (ms: number): number => ms * 3.6;
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const percent = (value: number): string => `${Math.round(clamp(value, 0, 1) * 100)}%`;
-const COMPASS_POINTS = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+const CARDINALS = pick(['N', 'L', 'S', 'O'], ['N', 'E', 'S', 'W']);
+const COMPASS_POINTS = pick(['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']);
 const pointOf = (degrees: number): string => COMPASS_POINTS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8]!;
 
 export function cropOf(kind: number): { crop: string; product: string } {
-  if (kind === FIELD_CORN) return { crop: 'MILHO', product: 'INSETICIDA' };
-  if (kind === FIELD_CANE) return { crop: 'CANA', product: 'MATURADOR' };
-  if (kind === FIELD_PASTURE) return { crop: 'PASTO', product: 'HERBICIDA' };
-  if (kind === FIELD_RICE) return { crop: 'ARROZ', product: 'FUNGICIDA' };
-  return { crop: 'SOJA', product: 'FUNGICIDA' };
+  if (kind === FIELD_CORN) return { crop: T('MILHO', 'CORN'), product: T('INSETICIDA', 'INSECTICIDE') };
+  if (kind === FIELD_CANE) return { crop: T('CANA', 'CANE'), product: T('MATURADOR', 'RIPENER') };
+  if (kind === FIELD_PASTURE) return { crop: T('PASTO', 'PASTURE'), product: T('HERBICIDA', 'HERBICIDE') };
+  if (kind === FIELD_RICE) return { crop: T('ARROZ', 'RICE'), product: T('FUNGICIDA', 'FUNGICIDE') };
+  return { crop: T('SOJA', 'SOY'), product: T('FUNGICIDA', 'FUNGICIDE') };
 }
 
 /** The wind band a pilot reads off the sock. */
 function windBand(speedKmh: number): { label: string; fill: string; ink: string } {
-  if (speedKmh < 12) return { label: 'BOM P/ VOAR', fill: GREEN, ink: INK };
-  if (speedKmh < 20) return { label: 'ATENÇÃO', fill: YELLOW, ink: INK };
-  return { label: 'PARAR', fill: RED, ink: CREAM };
+  if (speedKmh < 12) return { label: T('BOM P/ VOAR', 'GOOD TO FLY'), fill: GREEN, ink: INK };
+  if (speedKmh < 20) return { label: T('ATENÇÃO', 'CAUTION'), fill: YELLOW, ink: INK };
+  return { label: T('PARAR', 'STOP'), fill: RED, ink: CREAM };
 }
 
 /** A canvas piece of the HUD at its own resolution. */
@@ -526,7 +529,7 @@ export class Cockpit {
     stickArt.src = 'hud/manche.png';
     const hand = handCursor();
     this.tapePiece.canvas.style.cursor = hand;
-    this.tapePiece.canvas.title = 'MÚSICA';
+    this.tapePiece.canvas.title = T('MÚSICA', 'MUSIC');
     this.tapePiece.canvas.addEventListener('pointerdown', (event) => {
       event.stopPropagation();
       this.actions.toggleMusic?.();
@@ -725,26 +728,26 @@ export class Cockpit {
     const at = (x: number, y: number): { x: number; y: number } => ({ x: bx + x, y: top + y });
     const panel = (x: number, y: number, name: string, key: string, text: string): HelpSpot => ({ ...at(x, y), name, key, text, place: 'panel' });
     return [
-      panel(L.dials[0], L.dialY - 14, 'VELOCÍMETRO', '', 'KM/H NO AR'),
-      panel(L.dials[1], L.dialY - 14, 'HORIZONTE', '', 'ASAS E NARIZ'),
-      panel(L.dials[2], L.dialY - 14, 'RADIOALTÍMETRO', '', 'BARRA SOBRE A LAVOURA'),
-      panel(Math.round(width / 2) - bx, -7, 'BARRA DE LUZ', '', 'VIRE PARA A LUZ ATÉ O VERDE'),
-      panel(L.stick.x + 13, L.stick.y + 8, 'MANCHE', 'WASD', 'O PEDIDO'),
-      panel(L.gauges[0].x, L.gauges[0].y, 'COMB.', '', 'ENCHE NA PISTA'),
-      panel(L.gauges[1].x, L.gauges[1].y, 'CALDA', '', 'O PRODUTO'),
-      panel(L.rail.x + 7, L.rail.top + 4, 'POTÊNCIA', 'RODA', 'VELOCIDADE'),
-      panel(L.slot.x + 5, L.slot.y + 4, 'BARRA', '{k:spray}', 'ABRE OS BICOS'),
-      panel(L.elasticLamp.x, L.elasticLamp.y, 'ELÁSTICO', '{k:p}', 'VOA RETO'),
-      panel(L.heightLamp.x, L.heightLamp.y, 'ALTURA DA BARRA', '', 'VERDE: 3 A 7 M, BICOS ABERTOS'),
-      panel(L.lights.x + 6, L.lights.y + 3, 'LUZES', '{k:l}', 'FAROL'),
-      panel(L.ignition.x, L.ignition.y, 'MOTOR', '{k:g}', 'A CHAVE: LIGA E DESLIGA'),
-      panel(L.map.x + 6, L.map.y + 5, 'MAPA', '{k:m}', 'DE PAPEL'),
-      panel(L.lcd.x + 40, L.lcd.y + 4, 'RÁDIO', '', 'AS DICAS'),
-      panel(L.next.x + 16, L.next.y + 4, 'TROCA', '{k:t}', 'PRÓXIMA DICA'),
-      panel(L.mute.x + 16, L.mute.y + 4, this.radioOn ? 'MUDO' : 'LIGA', '{k:n}', this.radioOn ? 'CALA O RÁDIO' : 'LIGA O RÁDIO'),
-      { x: 4 + ORDER_W + 12, y: 4 + 56, name: 'PRANCHETA', key: '{k:m}', text: 'O.S., MAPA, MENU, SALVAR', place: 'right' },
-      { x: width - 4 - Math.round(WIND_W / 2), y: 4 + WIND_H + 10, name: 'BIRUTA', key: '', text: 'O VENTO', place: 'below' },
-      { x: Math.round((width + COMPASS_W) / 2) + 12, y: 4 + 14, name: 'BÚSSOLA', key: '', text: 'RUMO DO TALHÃO', place: 'right' },
+      panel(L.dials[0], L.dialY - 14, T('VELOCÍMETRO', 'AIRSPEED'), '', T('KM/H NO AR', 'KM/H IN THE AIR')),
+      panel(L.dials[1], L.dialY - 14, T('HORIZONTE', 'HORIZON'), '', T('ASAS E NARIZ', 'WINGS AND NOSE')),
+      panel(L.dials[2], L.dialY - 14, T('RADIOALTÍMETRO', 'RADIO ALT.'), '', T('BARRA SOBRE A LAVOURA', 'BOOM OVER THE CROP')),
+      panel(Math.round(width / 2) - bx, -7, T('BARRA DE LUZ', 'LIGHTBAR'), '', T('VIRE PARA A LUZ ATÉ O VERDE', 'TURN TOWARD THE LIGHT TILL GREEN')),
+      panel(L.stick.x + 13, L.stick.y + 8, T('MANCHE', 'STICK'), 'WASD', T('O PEDIDO', 'WHAT YOU ASK')),
+      panel(L.gauges[0].x, L.gauges[0].y, T('COMB.', 'FUEL'), '', T('ENCHE NA PISTA', 'REFILLS AT THE STRIP')),
+      panel(L.gauges[1].x, L.gauges[1].y, T('CALDA', 'MIX'), '', T('O PRODUTO', 'THE CHEMICAL')),
+      panel(L.rail.x + 7, L.rail.top + 4, T('POTÊNCIA', 'THROTTLE'), T('RODA', 'WHEEL'), T('VELOCIDADE', 'SPEED')),
+      panel(L.slot.x + 5, L.slot.y + 4, T('BARRA', 'BOOM'), '{k:spray}', T('ABRE OS BICOS', 'OPENS THE NOZZLES')),
+      panel(L.elasticLamp.x, L.elasticLamp.y, T('ELÁSTICO', 'BUNGEE'), '{k:p}', T('VOA RETO', 'FLIES STRAIGHT')),
+      panel(L.heightLamp.x, L.heightLamp.y, T('ALTURA DA BARRA', 'BOOM HEIGHT'), '', T('VERDE: 3 A 7 M, BICOS ABERTOS', 'GREEN: 3 TO 7 M, NOZZLES OPEN')),
+      panel(L.lights.x + 6, L.lights.y + 3, T('LUZES', 'LIGHTS'), '{k:l}', T('FAROL', 'LANDING LIGHT')),
+      panel(L.ignition.x, L.ignition.y, T('MOTOR', 'ENGINE'), '{k:g}', T('A CHAVE: LIGA E DESLIGA', 'THE KEY: ON AND OFF')),
+      panel(L.map.x + 6, L.map.y + 5, T('MAPA', 'MAP'), '{k:m}', T('DE PAPEL', 'ON PAPER')),
+      panel(L.lcd.x + 40, L.lcd.y + 4, T('RÁDIO', 'RADIO'), '', T('AS DICAS', 'THE TIPS')),
+      panel(L.next.x + 16, L.next.y + 4, T('TROCA', 'NEXT'), '{k:t}', T('PRÓXIMA DICA', 'NEXT TIP')),
+      panel(L.mute.x + 16, L.mute.y + 4, this.radioOn ? T('MUDO', 'MUTE') : T('LIGA', 'ON'), '{k:n}', this.radioOn ? T('CALA O RÁDIO', 'MUTES THE RADIO') : T('LIGA O RÁDIO', 'TURNS THE RADIO ON')),
+      { x: 4 + ORDER_W + 12, y: 4 + 56, name: T('PRANCHETA', 'CLIPBOARD'), key: '{k:m}', text: T('O.S., MAPA, MENU, SALVAR', 'JOBS, MAP, MENU, SAVE'), place: 'right' },
+      { x: width - 4 - Math.round(WIND_W / 2), y: 4 + WIND_H + 10, name: T('BIRUTA', 'WINDSOCK'), key: '', text: T('O VENTO', 'THE WIND'), place: 'below' },
+      { x: Math.round((width + COMPASS_W) / 2) + 12, y: 4 + 14, name: T('BÚSSOLA', 'COMPASS'), key: '', text: T('RUMO DO TALHÃO', 'HEADING TO THE FIELD'), place: 'right' },
     ];
   }
 
@@ -800,7 +803,7 @@ export class Cockpit {
   /** The elastic would not hold: its lamp blinks a moment. */
   refuseElastic(): void {
     this.blink = 2;
-    this.toast('BAIXO DEMAIS PARA O ELÁSTICO');
+    this.toast(T('BAIXO DEMAIS PARA O ELÁSTICO', 'TOO LOW FOR THE BUNGEE'));
   }
 
   update(dt: number, state: CockpitState): void {
@@ -1066,7 +1069,7 @@ export class Cockpit {
     this.drawSketch(c, state);
     // The coverage against its goal, and the boom's height: the rest is on the open clipboard.
     const y = SKETCH.y + SKETCH.h + 4;
-    drawText(c, 'COB.', paper.x + 3, y, INK);
+    drawText(c, T('COB.', 'COV.'), paper.x + 3, y, INK);
     const bx = paper.x + 30;
     const bw = 62;
     rect(c, bx, y - 1, bw + 2, 9, INK);
@@ -1139,9 +1142,9 @@ export class Cockpit {
    * where it overdoses low or thins out high, red where it is all drift.
    */
   drawBoomHeight(c: CanvasRenderingContext2D, height: number, y: number, x = 7, width = ORDER_W - 14, short = false, onGround = false): void {
-    drawText(c, short ? 'BARRA' : 'ALTURA DA BARRA', x, y, INK);
+    drawText(c, short ? T('BARRA', 'BOOM') : T('ALTURA DA BARRA', 'BOOM HEIGHT'), x, y, INK);
     const shown = clamp(height, 0, BOOM_SCALE);
-    drawText(c, onGround ? 'CHÃO' : height > BOOM_SCALE ? '+20 M' : `${Math.round(shown)} M`, x + width, y, INK, 'right');
+    drawText(c, onGround ? T('CHÃO', 'GROUND') : height > BOOM_SCALE ? '+20 M' : `${Math.round(shown)} M`, x + width, y, INK, 'right');
     const bx = x;
     const bw = width;
     const by = y + 10;
@@ -1183,7 +1186,7 @@ export class Cockpit {
     const c = this.wind.c;
     c.clearRect(0, 0, WIND_W, WIND_H);
     card(c, 0, 0, WIND_W, WIND_H);
-    drawText(c, 'VENTO', 6, 5, INK);
+    drawText(c, T('VENTO', 'WIND'), 6, 5, INK);
     const cx = 22;
     const cy = 32;
     disc(c, cx, cy, 15, PAPER_SHADE);
@@ -1212,7 +1215,7 @@ export class Cockpit {
       }
     }
     disc(c, cx, cy, 1, INK);
-    drawText(c, `DE ${from}`, 44, 18, INK);
+    drawText(c, T(`DE ${from}`, `FROM ${from}`), 44, 18, INK);
     drawText(c, `${kmhValue} KM/H`, 44, 30, INK);
     const band = windBand(kmhValue);
     rect(c, 5, 51, WIND_W - 12, 10, INK);
@@ -1246,7 +1249,7 @@ export class Cockpit {
       const major = wrapped % 30 === 0;
       const tall = cardinal || major ? 4 : 2;
       rect(c, x, 17 - tall, 1, tall, INK);
-      if (cardinal) drawText(c, ['N', 'L', 'S', 'O'][wrapped / 90]!, x + 1, 4, RED, 'center');
+      if (cardinal) drawText(c, CARDINALS[wrapped / 90]!, x + 1, 4, RED, 'center');
       else if (wrapped % 45 === 0) drawText(c, pointOf(wrapped), x + 1, 4, INK, 'center');
       else if (major) drawText(c, String(wrapped / 10), x + 1, 4, PAPER_DARK, 'center');
     }
@@ -1354,19 +1357,19 @@ export class Cockpit {
     const wind = Math.round(kmh(Math.hypot(state.windX, state.windZ)));
     const from = pointOf(state.windFrom);
     const band = windBand(wind);
-    const advice = band.label === 'PARAR' ? 'MELHOR ESPERAR' : band.label === 'ATENÇÃO' ? 'CUIDADO COM A DERIVA' : 'TÁ BOM PRA VOAR, VAI';
+    const advice = band.label === T('PARAR', 'STOP') ? T('MELHOR ESPERAR', 'BETTER WAIT') : band.label === T('ATENÇÃO', 'CAUTION') ? T('CUIDADO COM A DERIVA', 'MIND THE DRIFT') : T('TÁ BOM PRA VOAR, VAI', 'GOOD TO FLY, GO ON');
     const contract = this.contract;
     return [
-      { who: 'rosalia', lines: [`VENTO ${from} A ${wind} KM/H:`, advice] },
-      { who: 'rosalia', lines: [`ORDEM ${contract.number}: ${contract.farm}`, `${contract.crop}, FAIXA 15 M`] },
-      { who: 'rosalia', lines: ['META: 90% COBERTO', 'E POUCA SOBREPOSIÇÃO'] },
-      { who: 'rosalia', lines: ['VOA BAIXO, A 5 M,', 'FECHA A BARRA NA CURVA'] },
-      { who: 'rosalia', lines: [`VENTO DE ${from}: DESLOCA`, 'A FAIXA CONTRA O VENTO'] },
-      { who: 'rosalia', lines: ['NADA DE CALDA NO RIO', 'NEM NA MATA DA BEIRA'] },
-      { who: 'rosalia', lines: ['OLHO NA REDE ELÉTRICA', 'PERTO DA CIDADE!'] },
-      { who: 'rosalia', lines: ['BOLA LARANJA NO FIO', 'É REDE: PASSA POR CIMA'] },
-      { who: 'rosalia', lines: ['EUCALIPTO NA PONTA?', 'SOBE ANTES, NÃO DEPOIS'] },
-      { who: 'rosalia', lines: ['CALDA NO AR É DINHEIRO', `JOGADO FORA, ${PLAYER.first}`] },
+      { who: 'rosalia', lines: [T(`VENTO ${from} A ${wind} KM/H:`, `WIND ${from} AT ${wind} KM/H:`), advice] },
+      { who: 'rosalia', lines: [T(`ORDEM ${contract.number}: ${contract.farm}`, `ORDER ${contract.number}: ${contract.farm}`), T(`${contract.crop}, FAIXA 15 M`, `${contract.crop}, 15 M SWATH`)] },
+      { who: 'rosalia', lines: [T('META: 90% COBERTO', 'GOAL: 90% COVERED'), T('E POUCA SOBREPOSIÇÃO', 'AND LITTLE OVERLAP')] },
+      { who: 'rosalia', lines: [T('VOA BAIXO, A 5 M,', 'FLY LOW, AT 5 M,'), T('FECHA A BARRA NA CURVA', 'BOOM OFF IN THE TURN')] },
+      { who: 'rosalia', lines: [T(`VENTO DE ${from}: DESLOCA`, `WIND FROM ${from}: SHIFT`), T('A FAIXA CONTRA O VENTO', 'THE SWATH UPWIND')] },
+      { who: 'rosalia', lines: [T('NADA DE CALDA NO RIO', 'NO MIX IN THE RIVER'), T('NEM NA MATA DA BEIRA', 'OR THE WOODS BY IT')] },
+      { who: 'rosalia', lines: [T('OLHO NA REDE ELÉTRICA', 'WATCH THE POWER LINE'), T('PERTO DA CIDADE!', 'NEAR TOWN!')] },
+      { who: 'rosalia', lines: [T('BOLA LARANJA NO FIO', 'ORANGE BALL ON A WIRE'), T('É REDE: PASSA POR CIMA', 'IS A LINE: GO OVER IT')] },
+      { who: 'rosalia', lines: [T('EUCALIPTO NA PONTA?', 'EUCALYPTUS AT THE END?'), T('SOBE ANTES, NÃO DEPOIS', 'CLIMB BEFORE, NOT AFTER')] },
+      { who: 'rosalia', lines: [T('CALDA NO AR É DINHEIRO', 'MIX IN THE AIR IS CASH'), T(`JOGADO FORA, ${PLAYER.first}`, `THROWN AWAY, ${PLAYER.first}`)] },
     ];
   }
 
@@ -1644,7 +1647,7 @@ export class Cockpit {
     const speedF = clamp((speedKmh - SPEED_DIAL[0]) / (SPEED_DIAL[1] - SPEED_DIAL[0]) + shake(1), 0, 1);
     const glassKey = `${this.conservation}`;
     part('speed', `${Math.round(speedF * 135)}|${Math.round(speedKmh)}|${glassKey}`, d0 - 30, 61, () => {
-      this.dial(c, bx + d0, L.dialY, speedF, 'VELOC.', String(Math.round(speedKmh)), 'KM/H',
+      this.dial(c, bx + d0, L.dialY, speedF, T('VELOC.', 'SPEED'), String(Math.round(speedKmh)), 'KM/H',
         [[0, (STALL_KMH - SPEED_DIAL[0]) / (SPEED_DIAL[1] - SPEED_DIAL[0]), RED], [(150 - 60) / 260, (280 - 60) / 260, GREEN]],
         [0, 40, 80, 120, 160, 200, 240].map((v) => v / 260));
       if (defects.dirtyGlass) glass(c, bx + d0, L.dialY, 'dirty', 1);
@@ -1671,7 +1674,7 @@ export class Cockpit {
     const sinkMark = state.landing ? Math.round(clamp(state.landing.sink, 0, SINK_DIAL) * 4) : -1;
     part('height', `${Math.round(heightF * 220)}|${Math.round(coarseF * 110)}|${heightText}|${glassKey}|${sinkMark}|${lamp}`, d2 - 30, 61, () => {
       const f = fineFraction;
-      this.dial(c, bx + d2, L.dialY, heightF, 'RADIOALT.', heightText, 'M',
+      this.dial(c, bx + d2, L.dialY, heightF, T('RADIOALT.', 'RAD. ALT'), heightText, 'M',
         [[0, f(IDEAL_LOW - 1), RED], [f(IDEAL_LOW - 1), f(IDEAL_LOW), YELLOW], [f(IDEAL_LOW), f(IDEAL_HIGH), GREEN], [f(IDEAL_HIGH), f(IDEAL_HIGH + 3), YELLOW]],
         [0, 2, 4, 6, 8, 10, 15, 20].map(f), altimeter === 'cracked', coarseF);
       if (lamp && sinkMark < 0) disc(c, bx + d2, L.dialY + 21, 1, lamp);
@@ -1730,7 +1733,7 @@ export class Cockpit {
     const tips = this.tips(state);
     this.sayLeft -= this.lastDt;
     const said: RadioLine = state.crashed
-      ? { who: 'rosalia', lines: ['BATEU! VOLTOU PRA PISTA', 'RESPIRA E DECOLA'] }
+      ? { who: 'rosalia', lines: [T('BATEU! VOLTOU PRA PISTA', 'CRASHED! BACK TO STRIP'), T('RESPIRA E DECOLA', 'BREATHE AND TAKE OFF')] }
       : (this.sayLines ?? tips[this.radioIndex % tips.length]!);
     // A tip is spoken the first time it comes up, and only then.
     if (!state.crashed && !this.sayLines && !this.radioHeld) {

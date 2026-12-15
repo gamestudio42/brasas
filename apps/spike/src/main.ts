@@ -77,6 +77,7 @@ import { TOWN_PALMS, TOWN_PLACES, TOWN_YARDS } from './world/town-layout';
 import { loadTrees } from './world/tree-kit';
 import { CROP_FAR, TREE_FAR, VegetationStreamer } from './world/vegetation-streamer';
 import { loadWorld } from './world/world-store';
+import { L, justSwitched } from './game/lang.ts';
 
 /** The spike: 8 km of generated farm, streamed around a camera craft. */
 
@@ -275,7 +276,7 @@ const LOADING_PLANE =
   '<svg width="99" height="45" viewBox="0 0 33 15" shape-rendering="crispEdges" style="display:block"><rect x="1" y="1" width="2" height="6" fill="#b0302a"/><rect x="1" y="2" width="2" height="1" fill="#f0e2be"/><rect x="1" y="4" width="2" height="1" fill="#f0e2be"/><rect x="3" y="3" width="3" height="4" fill="#5f6b35"/><rect x="3" y="6" width="23" height="4" fill="#5f6b35"/><rect x="5" y="7" width="21" height="1" fill="#f0e2be"/><rect x="9" y="9" width="2" height="1" fill="#8e4a22"/><rect x="18" y="6" width="2" height="1" fill="#8e4a22"/><rect x="15" y="2" width="7" height="4" fill="#1e1814"/><rect x="16" y="3" width="5" height="3" fill="#9cc7d1"/><rect x="18" y="3" width="1" height="3" fill="#1e1814"/><rect x="26" y="5" width="3" height="6" fill="#8f8c80"/><rect x="26" y="5" width="1" height="6" fill="#5c5a52"/><rect x="12" y="9" width="12" height="2" fill="#4e5436"/><rect x="11" y="12" width="14" height="1" fill="#5c5a52"/><rect x="13" y="11" width="1" height="1" fill="#5c5a52"/><rect x="22" y="11" width="1" height="1" fill="#5c5a52"/><rect x="14" y="13" width="2" height="2" fill="#1e1814"/><rect x="22" y="13" width="2" height="2" fill="#1e1814"/><g class="lp-a"><rect x="29" y="1" width="1" height="13" fill="#3a2618"/><rect x="29" y="1" width="1" height="2" fill="#e0662a"/><rect x="29" y="12" width="1" height="2" fill="#e0662a"/></g><g class="lp-b"><rect x="29" y="6" width="1" height="3" fill="#3a2618"/><rect x="30" y="7" width="2" height="1" fill="#e0662a"/></g></svg>';
 loading.innerHTML =
   '<style>#loading-track{position:relative;width:320px;padding-top:52px}#loading-plane{position:absolute;bottom:22px;left:-64px;transition:left .35s ease-out;animation:lp-bob 1.4s ease-in-out infinite}#loading-plane .lp-b{display:none}#loading-plane .lp-a{animation:lp-prop .12s steps(1) infinite}#loading-plane .lp-spray i{position:absolute;top:36px;width:3px;height:3px;background:#e8e2c8;opacity:0;animation:lp-drop .8s linear infinite}@keyframes lp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes lp-prop{0%{opacity:1}50%{opacity:0.15}}@keyframes lp-drop{0%{transform:translate(0,0);opacity:.9}100%{transform:translate(-14px,22px);opacity:0}}@media (prefers-reduced-motion:reduce){#loading-plane,#loading-plane .lp-a,#loading-plane .lp-spray i{animation:none}}</style>' +
-  '<div>BRasas · preparando o mundo</div>' +
+  L('<div>BRasas · preparando o mundo</div>', '<div>BRasas · preparing the world</div>') +
   '<div id="loading-track"><div id="loading-plane">' + LOADING_PLANE + '<div class="lp-spray"><i style="left:36px;animation-delay:0s"></i><i style="left:45px;animation-delay:0.25s"></i><i style="left:54px;animation-delay:0.5s"></i><i style="left:63px;animation-delay:0.12s"></i><i style="left:72px;animation-delay:0.37s"></i></div></div>' +
   '<div style="height:14px;border:2px solid #e8e2c8;padding:2px"><div id="loading-bar" style="height:100%;width:0;background:#d9a441"></div></div></div>' +
   '<div id="loading-label">&nbsp;</div>';
@@ -450,7 +451,7 @@ const helpSeen = (): boolean => {
     return false;
   }
 };
-if (!helpSeen()) cockpit.toast('F1: AJUDA', 7);
+if (!helpSeen()) cockpit.toast(L('F1: AJUDA', 'F1: HELP'), 7);
 
 /**
  * The aircraft's state of conservation, 0 (as bought, rusted) to 3 (new): the
@@ -540,12 +541,12 @@ const boomOpen = (): boolean => spraying || boomLatched;
 let lookedAround = false;
 function toggleEngine(): void {
   if (!aircraft.reading.onGround || inHangar) {
-    cockpit.toast('NO AR A CHAVE FICA LIGADA', 3);
+    cockpit.toast(L('NO AR A CHAVE FICA LIGADA', 'IN THE AIR THE KEY STAYS ON'), 3);
     return;
   }
   aircraft.engineOn = !aircraft.engineOn;
   audio?.click();
-  cockpit.toast(aircraft.engineOn ? 'MOTOR LIGADO' : 'MOTOR DESLIGADO', 2);
+  cockpit.toast(aircraft.engineOn ? L('MOTOR LIGADO', 'ENGINE ON') : L('MOTOR DESLIGADO', 'ENGINE OFF'), 2);
 }
 
 function toggleLights(): void {
@@ -638,14 +639,14 @@ const clipboard = new Clipboard({
       writeSettings(storage, settings);
       applyQuality();
     },
-    look: () => (settings.look === 'pixel' ? 'PIXEL' : 'LIMPO'),
+    look: () => (settings.look === 'pixel' ? 'PIXEL' : L('LIMPO', 'CLEAN')),
     toggleLook: () => {
       settings.look = settings.look === 'pixel' ? 'limpo' : 'pixel';
       writeSettings(storage, settings);
     },
     lookPending: () => settings.look !== startLook,
     gpu: () => GPU,
-    engine: () => ({ boxer: 'A · BOXER', antigo: 'B · ANTIGO', gravado: 'C · GRAVADO' })[settings.engine],
+    engine: () => ({ boxer: 'A · BOXER', antigo: L('B · ANTIGO', 'B · VINTAGE'), gravado: L('C · GRAVADO', 'C · RECORDED') })[settings.engine],
     toggleEngine: () => {
       settings.engine = ({ boxer: 'antigo', antigo: 'gravado', gravado: 'boxer' } as const)[settings.engine];
       writeSettings(storage, settings);
@@ -687,7 +688,7 @@ const clipboard = new Clipboard({
   load: (slot) => loadGame(slot),
   erase: (slot) => eraseSlot(storage, slot),
   close: (): void => (clipboard.solo ? closeTitleSettings() : toggleClipboard(false)),
-  clock: () => `DIA ${day.number} · ${clockText()}`,
+  clock: () => L(`DIA ${day.number} · ${clockText()}`, `DAY ${day.number} · ${clockText()}`),
   skipTest: () => skipTest(),
   pilot: () => ({
     licence: campaign.licence,
@@ -840,7 +841,7 @@ function loadState(state: SaveState): void {
   workDone = false;
   startDay();
   toggleClipboard(false);
-  cockpit.toast('JOGO CARREGADO');
+  cockpit.toast(L('JOGO CARREGADO', 'GAME LOADED'));
 }
 
 /** A saved state put back: the stage, the contract, the coverage, the tanks, the damage, the day and the aircraft. */
@@ -918,7 +919,7 @@ function updateDay(dt: number): void {
   day.minutes += dt * CLOCK_RATE;
   if (!warned.late && day.minutes >= DAY_LATE && day.minutes < DAY_END) {
     warned.late = true;
-    cockpit.say(['JÁ SÃO 15:30. POUSA', 'ANTES DAS 16:20, VIU?'], 16, 'dulce', 'serio');
+    cockpit.say([L('JÁ SÃO 15:30. POUSA', "IT'S 15:30 ALREADY. LAND"), L('ANTES DAS 16:20, VIU?', 'BEFORE 16:20, HEAR?')], 16, 'dulce', 'serio');
   }
   const stand = TRUCKS[0]!.stand;
   const p = aircraft.position;
@@ -929,7 +930,7 @@ function updateDay(dt: number): void {
     if (end.kind === 'smoke' && !warned.smoke) {
       warned.smoke = true;
       cabinSmoke.enabled = true;
-      cockpit.say(['FUMACINHA NA CABINE?', 'POUSA ESSE TROÇO, HOMEM!'], 12, 'rosalia', 'rindo');
+      cockpit.say([L('FUMACINHA NA CABINE?', 'SMOKE IN THE COCKPIT?'), L('POUSA ESSE TROÇO, HOMEM!', 'LAND THAT THING, MAN!')], 12, 'rosalia', 'rindo');
     }
     if (end.kind === 'parked' || end.kind === 'forced') {
       warned.end = true;
@@ -971,7 +972,7 @@ function story(event: StoryEvent, then: () => void): boolean {
   photoNovel.play(
     screens.flatMap((n) => screenPanels(n, PLAYER.first, REGISTRATION)),
     () => {
-      if (ended) cockpit.toast('FIM DO PRIMEIRO ATO. O JOGO SEGUE LIVRE', 5);
+      if (ended) cockpit.toast(L('FIM DO PRIMEIRO ATO. O JOGO SEGUE LIVRE', 'END OF THE FIRST ACT. THE GAME GOES ON, FREE'), 5);
       then();
     },
   );
@@ -1035,7 +1036,7 @@ function skipTest(): void {
     enterHangar();
     return;
   }
-  cockpit.say(['TÁ BOM, JUVENAL: A CARTEIRA', 'TE ESPERA NO HANGAR.'], 20, 'dulce', 'alegre');
+  cockpit.say([L('TÁ BOM, JUVENAL: A CARTEIRA', 'FINE, JUVENAL: YOUR LICENSE'), L('TE ESPERA NO HANGAR.', 'WAITS IN THE HANGAR.')], 20, 'dulce', 'alegre');
 }
 
 /**
@@ -1052,7 +1053,7 @@ function handOverLicence(then: () => void): boolean {
       setConservation(LENT_STAGE);
       // The first real job: the T1 of the Kaminskis.
       setContract(0);
-      cockpit.toast('CARTEIRA NA PRANCHETA: ABA PILOTO', 4);
+      cockpit.toast(L('CARTEIRA NA PRANCHETA: ABA PILOTO', 'LICENSE ON THE CLIPBOARD: PILOT TAB'), 4);
       then();
     },
   );
@@ -1065,9 +1066,9 @@ let forcedToday: string | null = null;
 let workDone = false;
 function forcedLanding(cost: number): void {
   if (!aircraft.damage.includes('arranhado')) aircraft.damage.push('arranhado');
-  spend(ledger, day.number, 'POUSOU SOZINHO 16:30', cost);
+  spend(ledger, day.number, L('POUSOU SOZINHO 16:30', 'LANDED ITSELF 16:30'), cost);
   forcedToday = forcedLandingLine(cost);
-  darkScreen('Às 16:30 o Seriema pousou sozinho...', 'pousou-sozinho');
+  darkScreen(L('Às 16:30 o Seriema pousou sozinho...', 'At 16:30 the Seriema landed itself...'), 'pousou-sozinho');
   parkAtBase();
   enterHangar();
 }
@@ -1092,8 +1093,8 @@ function enterHangar(): void {
     const books = closeBooks();
     photoNovel.play(
       [
-        { scene: 'sunset', art: 'fim-dia-hangar', lines: [`FIM DO DIA ${day.number}.`, ...(forcedToday ? [forcedToday] : []), 'O SERIEMA DORME NO HANGAR.'] },
-        { scene: 'hangar', art: 'fim-dia-hangar', who: 'dulce', expression: 'alegre', lines: ['AMANHÃ CEDO TEM MAIS.', 'VAI DESCANSAR, MENINO.'] },
+        { scene: 'sunset', art: 'fim-dia-hangar', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), L('O SERIEMA DORME NO HANGAR.', 'THE SERIEMA SLEEPS IN THE HANGAR.')] },
+        { scene: 'hangar', art: 'fim-dia-hangar', who: 'dulce', expression: 'alegre', lines: [L('AMANHÃ CEDO TEM MAIS.', 'MORE TOMORROW MORNING.'), L('VAI DESCANSAR, MENINO.', 'GO GET SOME REST, KID.')] },
       ],
       // The day's receipt on the hangar, then the morning.
       () => endOfDayReceipt(books, 'hangar'),
@@ -1133,9 +1134,9 @@ function closeBooks(): string[] {
   const paid = collect(ledger, day.number);
   const summary = daySummary(ledger, day.number);
   return [
-    ...(paid > 0 ? [`A COOPERATIVA DEPOSITOU ${reais(paid)}.`] : []),
-    `GANHOU ${reais(summary.earned)} · GASTOU ${reais(summary.spent)}`,
-    `NO BOLSO ${reais(ledger.cash)} · DEVE ${reais(ledger.debt)}`,
+    ...(paid > 0 ? [L(`A COOPERATIVA DEPOSITOU ${reais(paid)}.`, `THE CO-OP DEPOSITED ${reais(paid)}.`)] : []),
+    L(`GANHOU ${reais(summary.earned)} · GASTOU ${reais(summary.spent)}`, `EARNED ${reais(summary.earned)} · SPENT ${reais(summary.spent)}`),
+    L(`NO BOLSO ${reais(ledger.cash)} · DEVE ${reais(ledger.debt)}`, `IN POCKET ${reais(ledger.cash)} · OWE ${reais(ledger.debt)}`),
   ];
 }
 
@@ -1200,7 +1201,7 @@ function playMorning(then: () => void): boolean {
 
 function nextDay(): void {
   // The night's fuel top-up is paid too.
-  if (fuel < 1) spend(ledger, day.number, 'COMBUSTÍVEL', (1 - fuel) * ECONOMY.fuelTank);
+  if (fuel < 1) spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), (1 - fuel) * ECONOMY.fuelTank);
   day.number += 1;
   day.minutes = DAY_START;
   cockpit.hush();
@@ -1230,7 +1231,7 @@ const hangar = new Hangar({
   day: () => ({ number: day.number, clock: clockText() }),
   tanks: () => ({ calda: sprayTank, fuel }),
   fill: () => {
-    if (fuel < 1) spend(ledger, day.number, 'COMBUSTÍVEL', (1 - fuel) * ECONOMY.fuelTank);
+    if (fuel < 1) spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), (1 - fuel) * ECONOMY.fuelTank);
     sprayTank = 1;
     fuel = 1;
   },
@@ -1252,30 +1253,30 @@ const hangar = new Hangar({
   },
   chapter: () => {
     const chapter = chapterOf(storyFacts());
-    return { n: chapter.n, title: chapter.title, goal: storyDone(storyFacts()) ? (day.number < END_DAY && !campaign.seen.includes(10) ? 'TUDO PAGO. MAS O OZIAS ANDA CALADO...' : 'JOGO LIVRE: A SAFRA CONTINUA') : chapter.goal };
+    return { n: chapter.n, title: chapter.title, goal: storyDone(storyFacts()) ? (day.number < END_DAY && !campaign.seen.includes(10) ? L('TUDO PAGO. MAS O OZIAS ANDA CALADO...', 'ALL PAID. BUT OZIAS HAS GONE QUIET...') : L('JOGO LIVRE: A SAFRA CONTINUA', 'FREE PLAY: THE HARVEST GOES ON')) : chapter.goal };
   },
   doOverhaul: () => {
     const next = nextOverhaul(conservation);
-    if (!next) return 'O SERIEMA JÁ ESTÁ ZERO.';
-    if (!payOverhaul(ledger, day.number, conservation)) return `FALTA DINHEIRO: ${reais(next.price)}, À VISTA.`;
+    if (!next) return L('O SERIEMA JÁ ESTÁ ZERO.', 'THE SERIEMA IS ALREADY LIKE NEW.');
+    if (!payOverhaul(ledger, day.number, conservation)) return L(`FALTA DINHEIRO: ${reais(next.price)}, À VISTA.`, `NOT ENOUGH MONEY: ${reais(next.price)}, CASH.`);
     setConservation(next.stage);
     // A new stage may open a chapter (the rival at stage 1, the end at 3 with the debt paid).
     queueMicrotask(() => story('hangar', () => hangar.show('hangar')));
-    return `${next.name}: ESTÁGIO ${next.stage}.`;
+    return L(`${next.name}: ESTÁGIO ${next.stage}.`, `${next.name}: STAGE ${next.stage}.`);
   },
   entered: (scene) => {
     if (scene === 'pecas') story('ferro-velho', () => hangar.show('pecas'));
   },
   repair: () => {
     const bill = repairBill(aircraft.damage);
-    if (bill.total === 0) return 'NADA PARA CONSERTAR.';
-    const short = spend(ledger, day.number, 'CONSERTOS NA OFICINA', bill.total);
+    if (bill.total === 0) return L('NADA PARA CONSERTAR.', 'NOTHING TO REPAIR.');
+    const short = spend(ledger, day.number, L('CONSERTOS NA OFICINA', 'WORKSHOP REPAIRS'), bill.total);
     aircraft.damage = [];
-    return short > 0 ? `CONSERTADO. DONA DULCE ADIANTOU ${reais(short)}.` : `CONSERTADO POR ${reais(bill.total)}.`;
+    return short > 0 ? L(`CONSERTADO. DONA DULCE ADIANTOU ${reais(short)}.`, `REPAIRED. DONA DULCE ADVANCED ${reais(short)}.`) : L(`CONSERTADO POR ${reais(bill.total)}.`, `REPAIRED FOR ${reais(bill.total)}.`);
   },
   collect: () => collect(ledger, day.number),
   eat: () => {
-    onTab(ledger, day.number, 'PRATO FEITO', ECONOMY.dinner);
+    onTab(ledger, day.number, L('PRATO FEITO', 'PLATE OF THE DAY'), ECONOMY.dinner);
     return ledger.tab;
   },
   payTab: () => payTab(ledger, day.number),
@@ -1310,7 +1311,7 @@ const hangar = new Hangar({
     // Out of the hangar the engine is off: the walk-round first (C looks at her, L the lights), then the key (owner, 13/12).
     aircraft.engineOn = false;
     lookedAround = false;
-    cockpit.toast('NA CABECEIRA: {k:look} OLHA O AVIÃO, {k:ignition} LIGA O MOTOR', 6);
+    cockpit.toast(L('NA CABECEIRA: {k:look} OLHA O AVIÃO, {k:ignition} LIGA O MOTOR', 'ON THE STRIP: {k:look} LOOK AROUND, {k:ignition} STARTS THE ENGINE'), 6);
     // The click that took him out is the gesture the lock wants: the mouse flies at once (owner, 13/12).
     grabMouse();
   },
@@ -1319,7 +1320,7 @@ const hangar = new Hangar({
     if (story('dormir-casa', () => sleepAtHome())) return;
     const books = closeBooks();
     photoNovel.play(
-      [{ scene: 'sunset', art: 'fim-dia-casa', lines: [`FIM DO DIA ${day.number}.`, ...(forcedToday ? [forcedToday] : []), `O ${PLAYER.first} JANTA E VAI DORMIR.`] }],
+      [{ scene: 'sunset', art: 'fim-dia-casa', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), L(`O ${PLAYER.first} JANTA E VAI DORMIR.`, `${PLAYER.first} HAS DINNER AND GOES TO BED.`)] }],
       () => endOfDayReceipt(books, 'casa'),
     );
   },
@@ -1331,10 +1332,10 @@ const hangar = new Hangar({
   toggleMusic: () => toggleRadinho(),
   radioLine: () =>
     day.minutes >= DAY_LATE
-      ? { who: 'dulce', expression: 'alegre', lines: [`JÁ TÁ TARDE, ${PLAYER.first}. A PARCELA`, 'ESPERA. AMANHÃ A GENTE CONTINUA.'] }
+      ? { who: 'dulce', expression: 'alegre', lines: [L(`JÁ TÁ TARDE, ${PLAYER.first}. A PARCELA`, `IT'S LATE, ${PLAYER.first}. THE INSTALLMENT`), L('ESPERA. AMANHÃ A GENTE CONTINUA.', 'CAN WAIT. WE GO ON TOMORROW.')] }
       : day.number > 1
         ? { who: 'rosalia', lines: [...seasonWeather(day.number, gameDate).at(-1)!.bulletin] }
-        : { who: 'rosalia', lines: ['BOM DIA! O KAMINSKI LIGOU,', 'A SOJA DELE TÁ ESPERANDO.'] },
+        : { who: 'rosalia', lines: [L('BOM DIA! O KAMINSKI LIGOU,', 'MORNING! KAMINSKI CALLED,'), L('A SOJA DELE TÁ ESPERANDO.', 'HIS SOY IS WAITING.')] },
 });
 
 /** The tests fly with crashes that do not put the day back. */
@@ -1420,7 +1421,7 @@ function toggleElastic(): void {
   }
   // The mouse is free while the elastic holds the stick: the panel is clickable.
   releaseMouse();
-  cockpit.toast('ELÁSTICO NO MANCHE · CLIQUE NA VISTA PARA PILOTAR', 3.5);
+  cockpit.toast(L('ELÁSTICO NO MANCHE · CLIQUE NA VISTA PARA PILOTAR', 'BUNGEE ON THE STICK · CLICK THE VIEW TO FLY'), 3.5);
   updatePrompt();
 }
 
@@ -1487,7 +1488,7 @@ const lostScreen = document.createElement('div');
 lostScreen.style.cssText =
   'position:fixed;inset:0;display:grid;place-items:center;background:#000;color:#f0e2be;opacity:0;' +
   'font:bold 30px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;pointer-events:none;z-index:9;transition:opacity .6s;';
-lostScreen.textContent = 'O avião foi dado como perdido';
+lostScreen.textContent = L('O avião foi dado como perdido', 'The plane was given up as lost');
 document.body.appendChild(lostScreen);
 /** The dark screen now: `text`, under the event's picture `art` (public/hud/eventos/) when there is one. */
 function darkScreen(text: string, art?: string): void {
@@ -1522,7 +1523,7 @@ function updateDark(): void {
   if (darkHint.style.opacity !== hint) darkHint.style.opacity = hint;
 }
 const darkHint = document.createElement('div');
-darkHint.textContent = 'CLIQUE PARA CONTINUAR';
+darkHint.textContent = L('CLIQUE PARA CONTINUAR', 'CLICK TO CONTINUE');
 darkHint.style.cssText =
   'position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);color:#f0e2be;opacity:0;pointer-events:none;z-index:9;' +
   'font:bold 16px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;transition:opacity .4s;';
@@ -1560,10 +1561,10 @@ function updateBoundary(dt: number): void {
     boundary.losses += 1;
     boundary.left = LOST_AFTER;
     boundary.outside = false;
-    aircraft.crash('PERDIDO');
+    aircraft.crash(L('PERDIDO', 'LOST'));
   }
   updateDark();
-  const text = boundary.outside ? `VOLTE PARA A ÁREA DO SERVIÇO<br>${Math.ceil(boundary.left)}` : '';
+  const text = boundary.outside ? L(`VOLTE PARA A ÁREA DO SERVIÇO<br>${Math.ceil(boundary.left)}`, `BACK TO THE JOB AREA<br>${Math.ceil(boundary.left)}`) : '';
   if (text !== warningShown) {
     warningShown = text;
     boundaryWarning.innerHTML = text;
@@ -1735,7 +1736,7 @@ aircraft.wind = WIND;
 /** Where the wind comes from, as the pilots say it: N, NE, L... */
 function windLabel(): string {
   const degrees = ((windFrom % 360) + 360) % 360;
-  return ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(degrees / 45) % 8] ?? 'N';
+  return L('N NE L SE S SO O NO', 'N NE E SE S SW W NW').split(' ')[Math.round(degrees / 45) % 8] ?? 'N';
 }
 
 /** The speed the throttle holds, set with the wheel. 64 m/s ≈ 124 kt, a working speed. */
@@ -1751,7 +1752,7 @@ const title = new TitleScreen({
     const state = latestSave(storage);
     if (!state) return null;
     const when = polaroidDate(state.savedAt);
-    return `SALVO ${when.day} ${when.time}`;
+    return L(`SALVO ${when.day} ${when.time}`, `SAVED ${when.day} ${when.time}`);
   },
   start: (continued) => {
     // A test scenario (?cenario=..., dev or ?debug=1): either button plays it, the saves left as they are.
@@ -1833,7 +1834,8 @@ function closeTitleSettings(): void {
 if (params.get('hangar') !== '0') {
   // The notice first (the lore's words; ?aviso=0 skips it), then the title.
   const showTitle = (): void => {
-    if (params.get('aviso') === '0') title.show();
+    // After a flag on the title (game/lang.ts), straight back to the title.
+    if (params.get('aviso') === '0' || justSwitched()) title.show();
     else
       photoNovel.play(
         [
@@ -1877,7 +1879,7 @@ let density = initialDensity;
 // holds the new heading. Esc frees the mouse and the aircraft keeps flying
 // to the last aim.
 const lockPrompt = document.createElement('div');
-lockPrompt.textContent = 'Clique para pilotar · Esc abre a prancheta';
+lockPrompt.textContent = L('Clique para pilotar · Esc abre a prancheta', 'Click to fly · Esc opens the clipboard');
 lockPrompt.style.cssText =
   'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:4px;' +
   'background:rgb(16 22 26 / 72%);color:#e9e3d2;font:13px/1.4 ui-monospace,Consolas,monospace;' +
@@ -1933,7 +1935,7 @@ function toggleRadinho(): boolean {
   settings.music = !settings.music;
   writeSettings(storage, settings);
   if (audio) audio.musicOn = settings.music;
-  if (!inHangar) cockpit.toast(settings.music ? 'RADINHO LIGADO' : 'RADINHO DESLIGADO', 2);
+  if (!inHangar) cockpit.toast(settings.music ? L('RADINHO LIGADO', 'WALKMAN ON') : L('RADINHO DESLIGADO', 'WALKMAN OFF'), 2);
   return settings.music;
 }
 /** A press that landed on the 3D panel: its click must not take the stick. */
@@ -2085,20 +2087,20 @@ window.addEventListener('keydown', (event) => {
   }
   if (key === 'k' && !event.repeat) {
     setConservation((conservation + 1) % 4);
-    cockpit.toast(`CONSERVAÇÃO ${conservation} · ${CONSERVATION_NAMES[conservation]}`);
+    cockpit.toast(L(`CONSERVAÇÃO ${conservation} · ${CONSERVATION_NAMES[conservation]}`, `CONDITION ${conservation} · ${CONSERVATION_NAMES[conservation]}`));
   }
   if (key === 'j' && !event.repeat) {
     setCameraShake(cameraShake === 1 ? 0.5 : cameraShake === 0.5 ? 0 : 1);
-    cockpit.toast(`SACUDIDA DA CÂMERA ${Math.round(cameraShake * 100)}%`);
+    cockpit.toast(L(`SACUDIDA DA CÂMERA ${Math.round(cameraShake * 100)}%`, `CAMERA SHAKE ${Math.round(cameraShake * 100)}%`));
   }
   // Flipped by a stray key, the mouse seemed broken (owner, 13/12): the panel says it now.
   if (key === 'i' && !event.repeat) {
     setInvert('pitch', !invert.pitch);
-    cockpit.toast(invert.pitch ? 'MOUSE INVERTIDO: CIMA/BAIXO · {k:i}' : 'MOUSE NORMAL: CIMA/BAIXO · {k:i}', 3);
+    cockpit.toast(invert.pitch ? L('MOUSE INVERTIDO: CIMA/BAIXO · {k:i}', 'MOUSE INVERTED: UP/DOWN · {k:i}') : L('MOUSE NORMAL: CIMA/BAIXO · {k:i}', 'MOUSE NORMAL: UP/DOWN · {k:i}'), 3);
   }
   if (key === 'o' && !event.repeat) {
     setInvert('roll', !invert.roll);
-    cockpit.toast(invert.roll ? 'MOUSE INVERTIDO: LADOS · {k:o}' : 'MOUSE NORMAL: LADOS · {k:o}', 3);
+    cockpit.toast(invert.roll ? L('MOUSE INVERTIDO: LADOS · {k:o}', 'MOUSE INVERTED: SIDES · {k:o}') : L('MOUSE NORMAL: LADOS · {k:o}', 'MOUSE NORMAL: SIDES · {k:o}'), 3);
   }
   if (key === 'r') {
     aircraft.reset();
@@ -2318,7 +2320,7 @@ function handleAircraftEvents(): void {
       audio?.thump(event.sink / 2.5);
       if (touch === 'duro') scared();
       if (!testing) {
-        const said = { macio: ['QUE POUSO! NEM', 'ACORDOU O GATO.'], firme: ['POUSO FIRME, VIU?', 'O TREM AGUENTA.'], duro: ['EITA! CHEGOU DE', 'UMA VEZ SÓ, HEIN.'] }[touch as 'macio' | 'firme' | 'duro'];
+        const said = { macio: [L('QUE POUSO! NEM', "WHAT A LANDING! DIDN'T"), L('ACORDOU O GATO.', 'EVEN WAKE THE CAT.')], firme: [L('POUSO FIRME, VIU?', 'FIRM LANDING, HUH?'), L('O TREM AGUENTA.', 'THE GEAR CAN TAKE IT.')], duro: [L('EITA! CHEGOU DE', 'WHOA! CAME DOWN'), L('UMA VEZ SÓ, HEIN.', 'ALL AT ONCE, HUH.')] }[touch as 'macio' | 'firme' | 'duro'];
         cockpit.say(said as [string, string], 6, 'rosalia', touch === 'macio' ? 'alegre' : 'preocupado');
       }
     }
@@ -2329,7 +2331,7 @@ function handleAircraftEvents(): void {
       audio?.thump(1);
     }
     if (event.kind === 'offField') {
-      cockpit.toast(event.excursion ? 'SAIU DA PISTA' : 'POUSO FORA DA PISTA', 3);
+      cockpit.toast(event.excursion ? L('SAIU DA PISTA', 'RAN OFF THE STRIP') : L('POUSO FORA DA PISTA', 'LANDED OFF THE STRIP'), 3);
       scared();
       dust.puff(p.x, ground, p.z, 50, 6, aircraft.velocity.x, aircraft.velocity.z);
       offFieldFrom.set(p.x, ground, p.z);
@@ -2341,7 +2343,7 @@ function handleAircraftEvents(): void {
       const along = Math.hypot(p.x - (home.from.x + home.to.x) / 2, p.z - (home.from.z + home.to.z) / 2);
       if (along < 450 && !taxiToHangar) {
         taxiToHangar = true;
-        cockpit.say(['TAXIA ATÉ O QUADRADO', 'AMARELO DO HANGAR.'], 12, 'rosalia', 'neutro');
+        cockpit.say([L('TAXIA ATÉ O QUADRADO', "TAXI TO THE HANGAR'S"), L('AMARELO DO HANGAR.', 'YELLOW SQUARE.')], 12, 'rosalia', 'neutro');
       }
     }
     if (event.kind === 'liftoff') {
@@ -2352,7 +2354,7 @@ function handleAircraftEvents(): void {
       audio?.crash();
       scared();
       if (event.reason) cockpit.toast(event.reason, 3);
-      if (!testing) resetDay(...(event.reason === 'PERDIDO' ? ['O avião foi dado como perdido', 'perdido'] : ['O dia não terminou bem...', 'bateu']) as [string, string]);
+      if (!testing) resetDay(...(event.reason === L('PERDIDO', 'LOST') ? [L('O avião foi dado como perdido', 'The plane was given up as lost'), 'perdido'] : [L('O dia não terminou bem...', "The day didn't end well..."), 'bateu']) as [string, string]);
     }
   }
   lastEvents = aircraft.events.map((event) => (event.kind === 'crash' || event.kind === 'bounce' ? `${event.kind}:${event.reason}` : event.kind));
@@ -2377,20 +2379,20 @@ function landedOff(): void {
   const crop = (fieldMap.talhoes[index] ?? 0) > 0;
   if (crop) markTrack(offFieldFrom.x, offFieldFrom.z, p.x, p.z);
   if (testing) return;
-  const lines = ['POUSO FORA DA PISTA. NINGUÉM SE MACHUCOU.', `AVARIA: ${DAMAGE_NAMES[damage]}.`];
-  if (crop) lines.push('A RODA MARCOU A LAVOURA.');
-  lines.push('CLIQUE PARA CHAMAR O REBOQUE.');
+  const lines = [L('POUSO FORA DA PISTA. NINGUÉM SE MACHUCOU.', 'LANDED OFF THE STRIP. NOBODY GOT HURT.'), L(`AVARIA: ${DAMAGE_NAMES[damage]}.`, `DAMAGE: ${DAMAGE_NAMES[damage]}.`)];
+  if (crop) lines.push(L('A RODA MARCOU A LAVOURA.', 'THE WHEELS RUTTED THE CROP.'));
+  lines.push(L('CLIQUE PARA CHAMAR O REBOQUE.', 'CLICK TO CALL THE TOW.'));
   window.setTimeout(() => {
     photoNovel.play(
       [
         { scene: 'plain', art: 'pouso-fora', lines },
-        { scene: 'tow', art: 'reboque', lines: ['O TRATOR DO KAMINSKI VEIO BUSCAR O SERIEMA.', 'DEVAGAR, PELA ESTRADA DE TERRA.'] },
-        { scene: 'hangar', art: 'avaria', lines: ['DE VOLTA NA AERO BRASA. A AVARIA FICA', 'ANOTADA PARA A OFICINA.', 'LÁ SE FOI UMA HORA E MEIA DO DIA.'] },
+        { scene: 'tow', art: 'reboque', lines: [L('O TRATOR DO KAMINSKI VEIO BUSCAR O SERIEMA.', "KAMINSKI'S TRACTOR CAME TO FETCH THE SERIEMA."), L('DEVAGAR, PELA ESTRADA DE TERRA.', 'SLOWLY, DOWN THE DIRT ROAD.')] },
+        { scene: 'hangar', art: 'avaria', lines: [L('DE VOLTA NA AERO BRASA. A AVARIA FICA', 'BACK AT AERO BRASA. THE DAMAGE GOES'), L('ANOTADA PARA A OFICINA.', 'IN THE BOOK FOR THE WORKSHOP.'), L('LÁ SE FOI UMA HORA E MEIA DO DIA.', 'THERE GOES AN HOUR AND A HALF OF THE DAY.')] },
       ],
       () => {
         parkAtBase();
         day.minutes += 90;
-        spend(ledger, day.number, 'REBOQUE DO TRATOR', ECONOMY.tow);
+        spend(ledger, day.number, L('REBOQUE DO TRATOR', 'TRACTOR TOW'), ECONOMY.tow);
         cockpit.toast(DAMAGE_NAMES[damage], 3);
       },
     );
@@ -2429,12 +2431,12 @@ scene.add(hose);
 function toggleFill(): void {
   if (filling) {
     filling = false;
-    cockpit.toast(`PAROU EM ${Math.round(sprayTank * 100)}%`);
+    cockpit.toast(L(`PAROU EM ${Math.round(sprayTank * 100)}%`, `STOPPED AT ${Math.round(sprayTank * 100)}%`));
     return;
   }
   const near = nearestTruck(aircraft.position.x, aircraft.position.z);
   if (!aircraft.reading.onGround || aircraft.reading.offField || aircraft.reading.speed > 0.5 || near.distance > FILL_REACH) {
-    cockpit.toast('PARE PERTO DO CAMINHÃO-PIPA');
+    cockpit.toast(L('PARE PERTO DO CAMINHÃO-PIPA', 'STOP NEAR THE TANK TRUCK'));
     return;
   }
   filling = true;
@@ -2445,7 +2447,7 @@ function updateFill(dt: number): void {
   const near = nearestTruck(aircraft.position.x, aircraft.position.z);
   if (filling && (aircraft.reading.speed > 0.5 || !aircraft.reading.onGround)) filling = false;
   if (!filling && fuelBill > 0) {
-    spend(ledger, day.number, 'COMBUSTÍVEL', fuelBill);
+    spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), fuelBill);
     fuelBill = 0;
   }
   if (filling) {
@@ -2456,11 +2458,11 @@ function updateFill(dt: number): void {
     const shown = Math.floor(sprayTank * 10);
     if (shown !== fillShown) {
       fillShown = shown;
-      cockpit.toast(`ENCHENDO ${Math.round(sprayTank * 100)}%`, 1.5);
+      cockpit.toast(L(`ENCHENDO ${Math.round(sprayTank * 100)}%`, `REFILLING ${Math.round(sprayTank * 100)}%`), 1.5);
     }
     if (sprayTank >= 1 && fuel >= 1) {
       filling = false;
-      cockpit.toast('TANQUES CHEIOS');
+      cockpit.toast(L('TANQUES CHEIOS', 'TANKS FULL'));
     }
     const truck = near.truck;
     const points = hose.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -2514,7 +2516,7 @@ function updateWorld(dt: number): void {
   applyDaylight();
   if (spraying && rain.amount > 0.3 && elapsed - rainWarnedAt > 120) {
     rainWarnedAt = elapsed;
-    cockpit.say(['TÁ CHOVENDO AÍ?', 'ESPERA PASSAR, MENINO.'], 10, 'rosalia', 'preocupado');
+    cockpit.say([L('TÁ CHOVENDO AÍ?', 'RAINING OUT THERE?'), L('ESPERA PASSAR, MENINO.', 'WAIT IT OUT, KID.')], 10, 'rosalia', 'preocupado');
   }
   // The morning's weather on the radio, once the wheels leave the ground (day 1 is the test's).
   if (day.number > 1 && bulletinDay !== day.number && !aircraft.reading.onGround) {
@@ -2551,14 +2553,14 @@ function updateWorld(dt: number): void {
   if (advice && boomWarnLeft === 0) {
     boomWarnLeft = 4;
     if (advice === 'alto') {
-      cockpit.say(['MUITO ALTO! A CALDA', 'VOA EMBORA. DESCE!'], 4, 'rosalia');
-      cockpit.toast('MUITO ALTO: DESÇA A BARRA A 3-7 M', 3);
-    } else cockpit.toast('MUITO BAIXO: SUBA UM POUCO', 2.5);
+      cockpit.say([L('MUITO ALTO! A CALDA', 'TOO HIGH! THE MIX'), L('VOA EMBORA. DESCE!', 'BLOWS AWAY. GET DOWN!')], 4, 'rosalia');
+      cockpit.toast(L('MUITO ALTO: DESÇA A BARRA A 3-7 M', 'TOO HIGH: BRING THE BOOM TO 3-7 M'), 3);
+    } else cockpit.toast(L('MUITO BAIXO: SUBA UM POUCO', 'TOO LOW: CLIMB A LITTLE'), 2.5);
   }
   if (wasSpraying) {
     if (swath.kept < 1) spray.lose(aircraft.reading.speed * dt * SWATH_HALF * 2 * (1 - swath.kept));
     sprayTank = Math.max(0, sprayTank - dt / defectsOf(conservation).tankSeconds);
-    if (sprayTank === 0) cockpit.toast('CALDA ACABOU: VOLTE PARA ENCHER', 4);
+    if (sprayTank === 0) cockpit.toast(L('CALDA ACABOU: VOLTE PARA ENCHER', 'MIX IS OUT: GO BACK TO REFILL'), 4);
   }
   const reaches = swath.kept > 0.01;
   if (wasSpraying && reaches) {
@@ -2612,18 +2614,18 @@ function updateWorld(dt: number): void {
     } else if (!testing) {
       // Out of the round of orders: the board offers the next one back at the base.
       finishContract(campaign, contractIndex);
-      owe(ledger, `CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()}`, pay.payment);
-      cockpit.say(['COOPERATIVA: PAGAMENTO', `DE ${reais(pay.payment)} LIBERADO`], 10, 'rosalia');
+      owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()}`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()}`), pay.payment);
+      cockpit.say([L('COOPERATIVA: PAGAMENTO', 'CO-OP: PAYMENT'), L(`DE ${reais(pay.payment)} LIBERADO`, `OF ${reais(pay.payment)} RELEASED`)], 10, 'rosalia');
     }
-    if (!testing && passTest(campaign)) cockpit.say(['PASSOU! PODE VOLTAR,', 'QUE A CARTEIRA É SUA.'], 10, 'dulce', 'alegre');
-    cockpit.toast(testPlot ? 'ÁREA DE TESTE COBERTA' : `CONTRATO CONCLUÍDO: ${reais(pay.payment)} NA COOPERATIVA`, 5);
+    if (!testing && passTest(campaign)) cockpit.say([L('PASSOU! PODE VOLTAR,', 'PASSED! COME ON BACK,'), L('QUE A CARTEIRA É SUA.', 'THE LICENSE IS YOURS.')], 10, 'dulce', 'alegre');
+    cockpit.toast(testPlot ? L('ÁREA DE TESTE COBERTA', 'TEST PLOT COVERED') : L(`CONTRATO CONCLUÍDO: ${reais(pay.payment)} NA COOPERATIVA`, `CONTRACT DONE: ${reais(pay.payment)} AT THE CO-OP`), 5);
     if (!testing && !testPlot) {
       // The day's number turns only with the day's receipt (nextDay). From noon
       // there is no time for another contract: back to base, and the day ends there.
       startDay();
       if (workDoneAfterContract(day.minutes)) {
         workDone = true;
-        cockpit.say(['SERVIÇO DO DIA FEITO!', 'POUSA E VEM PRO HANGAR'], 10, 'rosalia');
+        cockpit.say([L('SERVIÇO DO DIA FEITO!', "DAY'S JOB DONE!"), L('POUSA E VEM PRO HANGAR', 'LAND, COME TO THE HANGAR')], 10, 'rosalia');
       }
     }
   }
@@ -2844,7 +2846,7 @@ function updateCockpit(dt: number): void {
   // sink is on the radio altimeter's foot now).
   if (s.landing && s.landing.height < 30 && s.landing.sink > TOUCH.goodSink && elapsed - sinkWarnedAt > 5) {
     sinkWarnedAt = elapsed;
-    cockpit.say(['DESCENDO RÁPIDO, BRASA!', 'LEVANTA ESSE NARIZ!'], 3, 'rosalia');
+    cockpit.say([L('DESCENDO RÁPIDO, BRASA!', 'SINKING FAST, BRASA!'), L('LEVANTA ESSE NARIZ!', 'GET THAT NOSE UP!')], 3, 'rosalia');
   }
   s.bearing = Math.atan2(TARGET.x - p.x, TARGET.z - p.z);
   s.distance = Math.hypot(TARGET.x - p.x, TARGET.z - p.z);
@@ -3401,7 +3403,7 @@ if (DEV_TOOLS) Object.assign(window, {
       if (set?.cash !== undefined) ledger.cash = set.cash;
       if (set?.debt !== undefined) ledger.debt = set.debt;
       if (set?.tab !== undefined) ledger.tab = set.tab;
-      if (set?.owe) owe(ledger, 'CONTRATO DE TESTE', set.owe);
+      if (set?.owe) owe(ledger, L('CONTRATO DE TESTE', 'TEST CONTRACT'), set.owe);
       return JSON.parse(JSON.stringify(ledger)) as Ledger;
     },
     view: (x: number, y: number, z: number, tx: number, ty: number, tz: number) => {

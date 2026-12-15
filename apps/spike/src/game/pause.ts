@@ -1,11 +1,12 @@
 /**
  * The pause: the flight frozen (physics, clock, particles, drift, engine and
- * wind), the view darkened, and a "PAUSADO" plate in the middle. A small ‖
+ * wind), the view darkened, and a L("PAUSADO", "PAUSED") plate in the middle. A small ‖
  * button in the top corner pauses and resumes with the mouse; Pause/Break and
  * F2 do it from the keyboard (main.ts).
  */
 import { drawText, textWidth } from './pixel-font';
 import { CREAM, INK, RED, rect } from './pixel-draw';
+import { L } from './lang.ts';
 
 const PLATE_W = 150;
 const PLATE_H = 40;
@@ -33,7 +34,7 @@ export class PauseScreen {
     this.button = document.createElement('canvas');
     this.button.width = BUTTON;
     this.button.height = BUTTON;
-    this.button.title = 'PAUSA (F2)';
+    this.button.title = L('PAUSA (F2)', 'PAUSE (F2)');
     this.button.style.cssText = 'position:fixed;image-rendering:pixelated;z-index:41;cursor:pointer;display:none;';
     this.button.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -73,7 +74,7 @@ export class PauseScreen {
     rect(c, 1, 1, PLATE_W - 2, PLATE_H - 2, CREAM);
     rect(c, 3, 3, PLATE_W - 6, PLATE_H - 6, INK);
     rect(c, 4, 4, PLATE_W - 8, PLATE_H - 8, CREAM);
-    const text = 'PAUSADO';
+    const text = L('PAUSADO', 'PAUSED');
     // Twice the size: drawn small on a scratch, copied doubled.
     const small = document.createElement('canvas');
     small.width = textWidth(text);
@@ -81,7 +82,7 @@ export class PauseScreen {
     drawText(small.getContext('2d')!, text, 0, 2, RED);
     c.imageSmoothingEnabled = false;
     c.drawImage(small, Math.round((PLATE_W - small.width * 2) / 2), 6, small.width * 2, small.height * 2);
-    drawText(c, 'F2 OU CLIQUE PARA VOLTAR', PLATE_W / 2, 27, INK, 'center');
+    drawText(c, L('F2 OU CLIQUE PARA VOLTAR', 'F2 OR CLICK TO GO BACK'), PLATE_W / 2, 27, INK, 'center');
   }
 
   private drawButton(paused: boolean): void {

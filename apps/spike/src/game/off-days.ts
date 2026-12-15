@@ -19,6 +19,7 @@
  */
 import type { DayKind, Special } from '../world/weather';
 import type { Character, Expression } from './portraits';
+import { L } from './lang.ts';
 
 export type OffDay = 'oficina' | 'pescaria' | 'quermesse' | 'cidade';
 
@@ -102,28 +103,28 @@ export function offDayPanels(event: OffDay, first: string, fixed: string | null)
   switch (event) {
     case 'oficina':
       return [
-        { scene: 'hangar', art: 'oficina', lines: ['NESTA SEMANA CHOVEU QUASE TODO DIA.', 'O SERIEMA FICOU NO HANGAR, COM O MOTOR ABERTO.'] },
+        { scene: 'hangar', art: 'oficina', lines: [L('NESTA SEMANA CHOVEU QUASE TODO DIA.', 'IT RAINED NEARLY EVERY DAY THIS WEEK.'), L('O SERIEMA FICOU NO HANGAR, COM O MOTOR ABERTO.', 'THE SERIEMA STAYED IN THE HANGAR, ENGINE OPEN.')] },
         fixed
-          ? { scene: 'hangar', art: 'oficina', who: 'ozias', expression: 'resmungando', lines: [`SEGURA A LÂMPADA DIREITO, ${first}.`, `PRONTO: ${fixed}. ESSA FICA POR MINHA CONTA.`] }
-          : { scene: 'hangar', art: 'oficina', who: 'ozias', expression: 'satisfeito', lines: ['VELHO, MAS TÁ TUDO NO LUGAR.', 'DEI UMA GERAL. PODE VOAR SOSSEGADO.'] },
+          ? { scene: 'hangar', art: 'oficina', who: 'ozias', expression: 'resmungando', lines: [L(`SEGURA A LÂMPADA DIREITO, ${first}.`, `HOLD THE LAMP STEADY, ${first}.`), L(`PRONTO: ${fixed}. ESSA FICA POR MINHA CONTA.`, `DONE: ${fixed}. THIS ONE'S ON ME.`)] }
+          : { scene: 'hangar', art: 'oficina', who: 'ozias', expression: 'satisfeito', lines: [L('VELHO, MAS TÁ TUDO NO LUGAR.', "OLD, BUT EVERYTHING'S IN PLACE."), L('DEI UMA GERAL. PODE VOAR SOSSEGADO.', 'I GAVE IT A GOOD LOOK. FLY EASY.')] },
       ];
     case 'pescaria':
       return [
-        { scene: 'plain', art: 'pescaria', lines: ['A COLHEITA ACABOU E A SEMANA FOI MANSA.', 'DOMINGO CEDO, PESCARIA NO RIO COM O SEU OZIAS.'] },
-        { scene: 'plain', art: 'pescaria', who: 'ozias', expression: 'resmungando', lines: [`ACORDA, ${first}! TÁ PUXANDO A SUA LINHA!`] },
-        { scene: 'plain', art: 'pescaria', who: 'juvenal', expression: 'sorriso_malandro', lines: ['DEIXA ELE PUXAR, OZIAS.', 'O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.'] },
+        { scene: 'plain', art: 'pescaria', lines: [L('A COLHEITA ACABOU E A SEMANA FOI MANSA.', 'THE HARVEST WAS IN AND THE WEEK WAS QUIET.'), L('DOMINGO CEDO, PESCARIA NO RIO COM O SEU OZIAS.', 'EARLY SUNDAY, FISHING AT THE RIVER WITH SEU OZIAS.')] },
+        { scene: 'plain', art: 'pescaria', who: 'ozias', expression: 'resmungando', lines: [L(`ACORDA, ${first}! TÁ PUXANDO A SUA LINHA!`, `WAKE UP, ${first}! SOMETHING'S ON YOUR LINE!`)] },
+        { scene: 'plain', art: 'pescaria', who: 'juvenal', expression: 'sorriso_malandro', lines: [L('DEIXA ELE PUXAR, OZIAS.', 'LET IT PULL, OZIAS.'), L('O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.', 'FISH HAVE A RIGHT TO REST TOO.')] },
       ];
     case 'quermesse':
       return [
-        { scene: 'night', art: 'quermesse', lines: ['SÁBADO TEVE A QUERMESSE DA PADROEIRA NA PRAÇA:', 'LEILÃO DE PRENDA, BINGO, PAMONHA E PASTEL.'] },
-        { scene: 'night', art: 'quermesse', who: 'dulce', expression: 'rindo', lines: [`VEM DANÇAR, ${first}!`, 'AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?'] },
-        { scene: 'night', art: 'quermesse', who: 'juvenal', expression: 'envergonhado', lines: ['SÓ SE A SENHORA FOR NA FRENTE', 'MOSTRANDO O CAMINHO, DONA DULCE.'] },
+        { scene: 'night', art: 'quermesse', lines: [L('SÁBADO TEVE A QUERMESSE DA PADROEIRA NA PRAÇA:', "SATURDAY WAS THE PATRON SAINT'S FAIR ON THE SQUARE:"), L('LEILÃO DE PRENDA, BINGO, PAMONHA E PASTEL.', 'RAFFLES, BINGO, PAMONHA AND PASTEL.')] },
+        { scene: 'night', art: 'quermesse', who: 'dulce', expression: 'rindo', lines: [L(`VEM DANÇAR, ${first}!`, `COME DANCE, ${first}!`), L('AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?', 'YOU CAN FLY A PLANE BUT NOT A TWO-STEP?')] },
+        { scene: 'night', art: 'quermesse', who: 'juvenal', expression: 'envergonhado', lines: [L('SÓ SE A SENHORA FOR NA FRENTE', 'ONLY IF YOU LEAD THE WAY,'), L('MOSTRANDO O CAMINHO, DONA DULCE.', 'DONA DULCE.')] },
       ];
     case 'cidade':
       return [
-        { scene: 'plain', art: 'cidade', lines: ['NA SEMANA NUBLADA, A DONA DULCE PRECISOU IR À CIDADE GRANDE.', `QUEM LEVOU NA CAMINHONETE FOI O ${first}.`] },
-        { scene: 'plain', art: 'cidade', who: 'dulce', expression: 'sorrindo', lines: ['FARMÁCIA, FERRAGEM, CORREIO E BANCO.', 'É RAPIDINHO, VOCÊ NEM DESLIGA O MOTOR.'] },
-        { scene: 'plain', art: 'cidade', who: 'juvenal', expression: 'cansado', lines: ['TRÊS HORAS DEPOIS...'] },
+        { scene: 'plain', art: 'cidade', lines: [L('NA SEMANA NUBLADA, A DONA DULCE PRECISOU IR À CIDADE GRANDE.', 'IN THE CLOUDY WEEK, DONA DULCE HAD TO GO TO THE BIG CITY.'), L(`QUEM LEVOU NA CAMINHONETE FOI O ${first}.`, `${first} DROVE HER IN THE PICKUP.`)] },
+        { scene: 'plain', art: 'cidade', who: 'dulce', expression: 'sorrindo', lines: [L('FARMÁCIA, FERRAGEM, CORREIO E BANCO.', 'PHARMACY, HARDWARE STORE, POST OFFICE AND BANK.'), L('É RAPIDINHO, VOCÊ NEM DESLIGA O MOTOR.', "JUST A QUICK ONE, DON'T EVEN SHUT THE ENGINE OFF.")] },
+        { scene: 'plain', art: 'cidade', who: 'juvenal', expression: 'cansado', lines: [L('TRÊS HORAS DEPOIS...', 'THREE HOURS LATER...')] },
       ];
   }
 }

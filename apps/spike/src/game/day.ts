@@ -6,6 +6,7 @@
  *
  * Pure: no Three, no DOM, no clock.
  */
+import { L } from './lang.ts';
 export const DAY_START = 6 * 60;
 export const DAY_LATE = 15 * 60 + 30;
 export const DAY_END = 16 * 60 + 20;
@@ -46,5 +47,5 @@ export function dayEnd(input: DayEndInput): DayEnd {
 }
 
 export function forcedLandingLine(cost: number): string {
-  return `ÀS 16:30 O SERIEMA POUSOU SOZINHO: AVIÃO ARRANHADO, R$ ${cost} DE REPARO.`;
+  return L(`ÀS 16:30 O SERIEMA POUSOU SOZINHO: AVIÃO ARRANHADO, R$ ${cost} DE REPARO.`, `AT 16:30 THE SERIEMA LANDED ITSELF: PLANE SCRATCHED, R$ ${cost} IN REPAIRS.`);
 }

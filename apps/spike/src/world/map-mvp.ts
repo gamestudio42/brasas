@@ -12,6 +12,7 @@
  *
  * Pure: no Three, no DOM. The bake workers and the tests read it.
  */
+import { L } from '../game/lang.ts';
 
 export interface Point {
   readonly x: number;
@@ -299,12 +300,12 @@ export const fieldKey = (item: FieldPolygon): string => `${item.farm}/${item.id}
 /** The contracts, in the order of the phases: the keys 1 to 5 pick one. */
 export const CONTRACTS: readonly { name: string; fields: readonly string[] }[] = [
   { name: 'Kaminski · T1', fields: ['kaminski/T1'] },
-  { name: 'Kaminski · T2 e T3', fields: ['kaminski/T2', 'kaminski/T3'] },
-  { name: 'São Bento · pasto', fields: ['saobento/pasto'] },
-  { name: 'Beira-Rio · arroz', fields: ['beirario/arroz'] },
-  { name: 'Chapadão · F1 a F3', fields: ['chapadao/F1', 'chapadao/F2', 'chapadao/F3'] },
+  { name: L('Kaminski · T2 e T3', 'Kaminski · T2 and T3'), fields: ['kaminski/T2', 'kaminski/T3'] },
+  { name: L('São Bento · pasto', 'São Bento · pasture'), fields: ['saobento/pasto'] },
+  { name: L('Beira-Rio · arroz', 'Beira-Rio · rice'), fields: ['beirario/arroz'] },
+  { name: L('Chapadão · F1 a F3', 'Chapadão · F1 to F3'), fields: ['chapadao/F1', 'chapadao/F2', 'chapadao/F3'] },
   // The hiring test's plot: last, off the board (BOARD_CONTRACTS), paying nothing.
-  { name: 'Aero Brasa · teste', fields: ['aerobrasa/teste'] },
+  { name: L('Aero Brasa · teste', 'Aero Brasa · test'), fields: ['aerobrasa/teste'] },
 ];
 
 /** The hiring test's order (game/tutorial.ts): the last of CONTRACTS. */

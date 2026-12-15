@@ -7,6 +7,7 @@
 import { CREAM, INK, RED, card, dot, line, rect, type Ctx } from './pixel-draw';
 import { drawText, textWidth } from './pixel-font';
 import { plainText } from './key-marks';
+import { L } from './lang.ts';
 
 /** An item to name: where it is (the HUD's pixels over the window) and what it is. */
 export interface HelpSpot {
@@ -22,19 +23,19 @@ export interface HelpSpot {
 
 /** The flying keys, the card in the middle. */
 const KEYS: readonly [string, string][] = [
-  ['MOUSE', 'MIRA, O AVIÃO SEGUE'],
-  ['{k:w} {k:s} {k:a} {k:d}', 'MANCHE, {k:q} {k:e}: LEME'],
-  ['RODA {k:+} {k:-}', 'POTÊNCIA'],
-  ['{k:spray}', 'BARRA ENQUANTO SEGURA'],
-  ['{k:z}', 'NIVELA NA MIRA'],
-  ['{k:c}', 'OLHA EM VOLTA'],
-  ['{k:v}', 'CÂMERA FORA/DENTRO'],
-  ['1-5', 'CONTRATO'],
-  ['ENTER', 'ENCERRA A PASSAGEM'],
-  ['R', 'VOLTA PARA A PISTA'],
-  ['F2', 'PAUSA'],
-  ['BARRA', 'REAL 3-4 M, JOGO 3-7 M'],
-  ['F1', 'FECHA A AJUDA'],
+  ['MOUSE', L('MIRA, O AVIÃO SEGUE', 'AIM, THE PLANE FOLLOWS')],
+  ['{k:w} {k:s} {k:a} {k:d}', L('MANCHE, {k:q} {k:e}: LEME', 'STICK, {k:q} {k:e}: RUDDER')],
+  [L('RODA {k:+} {k:-}', 'WHEEL {k:+} {k:-}'), L('POTÊNCIA', 'THROTTLE')],
+  ['{k:spray}', L('BARRA ENQUANTO SEGURA', 'BOOM WHILE HELD')],
+  ['{k:z}', L('NIVELA NA MIRA', 'LEVELS ON THE AIM')],
+  ['{k:c}', L('OLHA EM VOLTA', 'LOOK AROUND')],
+  ['{k:v}', L('CÂMERA FORA/DENTRO', 'CAMERA OUT/IN')],
+  ['1-5', L('CONTRATO', 'CONTRACT')],
+  ['ENTER', L('ENCERRA A PASSAGEM', 'ENDS THE PASS')],
+  ['R', L('VOLTA PARA A PISTA', 'BACK TO THE STRIP')],
+  ['F2', L('PAUSA', 'PAUSE')],
+  [L('BARRA', 'BOOM'), L('REAL 3-4 M, JOGO 3-7 M', 'REAL 3-4 M, GAME 3-7 M')],
+  ['F1', L('FECHA A AJUDA', 'CLOSES HELP')],
 ];
 
 const PAD = 4;
@@ -121,7 +122,7 @@ export function drawHelp(c: Ctx, w: number, h: number, panelTop: number, all: re
   const kh = 16 + half * 11 + 3;
   const { x: kx, y: ky } = keysAt;
   card(c, kx, ky, kw, kh);
-  drawText(c, 'AJUDA · PILOTAGEM', kx + 6, ky + 5, RED);
+  drawText(c, L('AJUDA · PILOTAGEM', 'HELP · FLYING'), kx + 6, ky + 5, RED);
   KEYS.forEach(([key, text], index) => {
     const x = kx + 6 + columns[Math.floor(index / half)]!;
     const y = ky + 17 + (index % half) * 11;

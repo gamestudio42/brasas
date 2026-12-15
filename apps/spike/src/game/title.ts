@@ -11,10 +11,18 @@ import { CREAM, OCHRE, handCursor, scratch, type Ctx } from './pixel-draw';
 import { WIDE_H, onSheet, wideButton } from './ui-sheet';
 import { VERSION } from '../env';
 import { VersionNotes } from './version-notes';
+import { L, lang, switchLang, type Lang } from './lang.ts';
 
 const W = 640;
 const H = 360;
 const LOGO = { x: 32, y: 44, w: 576, h: 192 };
+/** The language flags, top right (owner, 15/12: "escolher a lingua tem que ser bandeirinhas"). */
+const FLAG_W = 22;
+const FLAG_H = 15;
+const FLAGS: { id: Lang; x: number; y: number }[] = [
+  { id: 'pt', x: W - 2 * FLAG_W - 22, y: 12 },
+  { id: 'en', x: W - FLAG_W - 12, y: 12 },
+];
 
 export interface TitleDeps {
   /** Something saved to go on with: its words for the button. */
@@ -33,12 +41,12 @@ export class TitleScreen {
   private readonly c: Ctx;
   private logo: HTMLImageElement | null = null;
   private buttons: Button[] = [];
-  private hover: Button['id'] | null = null;
+  private hover: Button['id'] | Lang | null = null;
   private saved: string | null = null;
   private time = 0;
   private blinkOn = true;
   /** The letter of news, by the version (owner, 15/12). */
-  readonly notes = new VersionNotes();
+  readonly notes = new VersionNotes(lang);
   private news = false;
   private hoverEnvelope = false;
   private hoverClose = false;
@@ -65,7 +73,7 @@ export class TitleScreen {
     canvas.addEventListener('pointermove', (event) => {
       const at = this.pointAt(event);
       const letter = this.notes.open;
-      const id = letter ? null : (this.buttonAt(event)?.id ?? null);
+      const id = letter ? null : (this.flagAt(event)?.id ?? this.buttonAt(event)?.id ?? null);
       const envelope = !letter && this.notes.hitEnvelope(at.x, at.y);
       const close = letter && this.notes.hitClose(at.x, at.y);
       if (id !== this.hover || envelope !== this.hoverEnvelope || close !== this.hoverClose) {
@@ -101,8 +109,12 @@ export class TitleScreen {
         this.openNotes();
         return;
       }
+      const flag = this.flagAt(event);
+      if (flag) {
+        switchLang(flag.id);
+        return;
+      }
       const button = this.buttonAt(event) ?? (this.saved ? null : this.buttons[0]);
-      if (this.settingsOpen()) return;
       if (button) this.choose(button.id);
     });
     window.addEventListener(
@@ -134,12 +146,12 @@ export class TitleScreen {
     const y = 270;
     this.buttons = this.saved
       ? [
-          { id: 'continuar', label: 'CONTINUAR', x: 150, y, w: 150, h: 24 },
-          { id: 'novo', label: 'NOVO JOGO', x: 340, y, w: 150, h: 24 },
+          { id: 'continuar', label: L('CONTINUAR', 'CONTINUE'), x: 150, y, w: 150, h: 24 },
+          { id: 'novo', label: L('NOVO JOGO', 'NEW GAME'), x: 340, y, w: 150, h: 24 },
         ]
-      : [{ id: 'comecar', label: 'CLIQUE PARA COMEÇAR', x: 220, y, w: 200, h: 24 }];
+      : [{ id: 'comecar', label: L('CLIQUE PARA COMEÇAR', 'CLICK TO START'), x: 220, y, w: 200, h: 24 }];
     // Under them, the settings: the volumes and the MENU's other rows, before playing.
-    this.buttons.push({ id: 'ajustes', label: 'CONFIGURAÇÕES', x: 245, y: 310, w: 150, h: 24 });
+    this.buttons.push({ id: 'ajustes', label: L('CONFIGURAÇÕES', 'SETTINGS'), x: 245, y: 310, w: 150, h: 24 });
     this.root.style.display = 'grid';
     this.layout();
     this.draw();
@@ -198,6 +210,12 @@ export class TitleScreen {
     return this.buttons.find((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
   }
 
+  /** The flag under the pointer, with a little room around it. */
+  private flagAt(event: PointerEvent): (typeof FLAGS)[number] | undefined {
+    const { x, y } = this.pointAt(event);
+    return FLAGS.find((f) => x >= f.x - 3 && x < f.x + FLAG_W + 3 && y >= f.y - 3 && y < f.y + FLAG_H + 3);
+  }
+
   private layout(): void {
     const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
     this.canvas.style.width = `${W * scale}px`;
@@ -218,10 +236,58 @@ export class TitleScreen {
       wideButton(c, button.x, button.y + Math.floor((button.h - WIDE_H) / 2), button.w, button.label, button.id === this.hover ? 'hover' : 'normal');
     }
     if (this.saved) drawText(c, this.saved, W / 2, 300, OCHRE, 'center');
+    for (const flag of FLAGS) drawFlag(c, flag.id, flag.x, flag.y, flag.id === lang() ? 'on' : flag.id === this.hover ? 'hover' : 'off');
     // The version where the tagline was (owner, 13/12).
     drawText(c, `V${VERSION.toUpperCase()}`, W / 2, H - 18, OCHRE, 'center');
     // Next to it, the envelope with the letter of news; over everything, the letter when open.
     this.notes.drawEnvelope(c, this.hoverEnvelope, this.news);
     if (this.notes.open) this.notes.draw(c, this.hoverClose ? 'hover' : 'normal');
   }
+}
+
+/**
+ * A flag in pixels: Brazil's (green, the yellow diamond, the blue globe) or the
+ * United States' (owner, 15/12: the American one for English). The language in
+ * use has a cream frame; the other is dimmed until the pointer is on it.
+ */
+function drawFlag(c: Ctx, id: Lang, x: number, y: number, state: 'on' | 'hover' | 'off'): void {
+  c.save();
+  if (id === 'pt') {
+    c.fillStyle = '#1f8f3a';
+    c.fillRect(x, y, FLAG_W, FLAG_H);
+    c.fillStyle = '#f2c714';
+    const cx = x + FLAG_W / 2;
+    const cy = y + Math.floor(FLAG_H / 2);
+    for (let row = 0; row < FLAG_H - 4; row += 1) {
+      const dy = row - Math.floor((FLAG_H - 4) / 2);
+      const half = Math.round((FLAG_W / 2 - 2) * (1 - Math.abs(dy) / ((FLAG_H - 4) / 2 + 0.5)));
+      if (half > 0) c.fillRect(cx - half, cy + dy, half * 2, 1);
+    }
+    c.fillStyle = '#1d3f8f';
+    c.fillRect(cx - 3, cy - 3, 6, 7);
+    c.fillRect(cx - 4, cy - 2, 8, 5);
+    c.fillStyle = '#f0e2be';
+    c.fillRect(cx - 4, cy, 8, 1);
+  } else {
+    for (let row = 0; row < FLAG_H; row += 1) {
+      c.fillStyle = Math.floor(row / 2) % 2 === 0 ? '#b5302a' : '#f0e2be';
+      c.fillRect(x, y + row, FLAG_W, 1);
+    }
+    c.fillStyle = '#25336e';
+    c.fillRect(x, y, 10, 8);
+    c.fillStyle = '#f0e2be';
+    for (let sy = 1; sy < 8; sy += 2) for (let sx = 1 + ((sy >> 1) % 2); sx < 10; sx += 2) c.fillRect(x + sx, y + sy, 1, 1);
+  }
+  if (state === 'off') {
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.fillRect(x, y, FLAG_W, FLAG_H);
+  }
+  if (state !== 'off') {
+    c.fillStyle = state === 'on' ? CREAM : OCHRE;
+    c.fillRect(x - 2, y - 2, FLAG_W + 4, 1);
+    c.fillRect(x - 2, y + FLAG_H + 1, FLAG_W + 4, 1);
+    c.fillRect(x - 2, y - 2, 1, FLAG_H + 4);
+    c.fillRect(x + FLAG_W + 1, y - 2, 1, FLAG_H + 4);
+  }
+  c.restore();
 }

@@ -238,6 +238,8 @@
         var params = new URLSearchParams(location.search);
         var still = false;
         try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { /* old browser */ }
+        // A language flag clicked on the title: the page opens again straight on the title (game/lang.ts).
+        try { if (sessionStorage.getItem('brasas.trocouIdioma') === '1') still = true; } catch (error) { /* storage unavailable */ }
         var gone = false;
         function end() {
           if (gone) return;

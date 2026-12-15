@@ -33,6 +33,7 @@ import { ECONOMY, reais } from './economy';
 import { AREAS, drawSheetButton, drawSheetHint, drawSheetText, drawStamp, type Sheet, type SheetArt, type SheetButton, type SheetText } from './place-sheets';
 import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
 import { CREAM, INK, OCHRE, RED, YELLOW, card, handCursor, rect, ring, scratch, type Ctx } from './pixel-draw';
+import { L, pick } from './lang.ts';
 
 /** A day's numbers for the forecast board: the low and high (°C), the humidity at noon (%). */
 export interface Reading {
@@ -77,25 +78,25 @@ interface Place {
 
 /** Where things are in the owner's hangar, in art pixels. */
 export const HANGAR_PLACES: readonly Place[] = [
-  { id: 'quadro', label: 'CONTRATOS', x: 26, y: 48, w: 92, h: 70 },
-  { id: 'calendario', label: 'CALENDÁRIO', x: 155, y: 66, w: 34, h: 50 },
-  { id: 'caderneta', label: 'SALVAR', x: 150, y: 141, w: 29, h: 38 },
-  { id: 'bancada', label: 'CONSERTOS', x: 6, y: 148, w: 124, h: 92 },
-  { id: 'radio', label: 'RÁDIO: MÚSICA', x: 300, y: 58, w: 106, h: 50 },
-  { id: 'portao', label: 'VOAR', x: 420, y: 46, w: 136, h: 166 },
-  { id: 'tambores', label: 'ENCHER', x: 448, y: 212, w: 156, h: 124 },
-  { id: 'gato', label: 'GATO', x: 8, y: 260, w: 58, h: 32 },
-  { id: 'vila', label: 'IR PARA A VILA', x: 564, y: 84, w: 72, h: 130 },
+  { id: 'quadro', label: L('CONTRATOS', 'CONTRACTS'), x: 26, y: 48, w: 92, h: 70 },
+  { id: 'calendario', label: L('CALENDÁRIO', 'CALENDAR'), x: 155, y: 66, w: 34, h: 50 },
+  { id: 'caderneta', label: L('SALVAR', 'SAVE'), x: 150, y: 141, w: 29, h: 38 },
+  { id: 'bancada', label: L('CONSERTOS', 'REPAIRS'), x: 6, y: 148, w: 124, h: 92 },
+  { id: 'radio', label: L('RÁDIO: MÚSICA', 'RADIO: MUSIC'), x: 300, y: 58, w: 106, h: 50 },
+  { id: 'portao', label: L('VOAR', 'FLY'), x: 420, y: 46, w: 136, h: 166 },
+  { id: 'tambores', label: L('ENCHER', 'REFILL'), x: 448, y: 212, w: 156, h: 124 },
+  { id: 'gato', label: L('GATO', 'CAT'), x: 8, y: 260, w: 58, h: 32 },
+  { id: 'vila', label: L('IR PARA A VILA', 'GO TO TOWN'), x: 564, y: 84, w: 72, h: 130 },
 ];
 
 /** Where things are on the owner's village map, in art pixels. */
 export const VILLAGE_PLACES: readonly Place[] = [
-  { id: 'hangar', label: 'VOLTAR AO HANGAR', x: 8, y: 28, w: 178, h: 118 },
-  { id: 'pecas', label: 'FERRO-VELHO E PEÇAS', x: 216, y: 28, w: 168, h: 88 },
-  { id: 'bar', label: 'BAR E MERCEARIA', x: 418, y: 38, w: 104, h: 74 },
-  { id: 'cooperativa', label: 'COOPERATIVA', x: 404, y: 132, w: 122, h: 84 },
-  { id: 'casa', label: 'CASA', x: 232, y: 196, w: 120, h: 76 },
-  { id: 'igreja', label: 'PRAÇA DA IGREJA', x: 38, y: 188, w: 142, h: 124 },
+  { id: 'hangar', label: L('VOLTAR AO HANGAR', 'BACK TO THE HANGAR'), x: 8, y: 28, w: 178, h: 118 },
+  { id: 'pecas', label: L('FERRO-VELHO E PEÇAS', 'SCRAPYARD AND PARTS'), x: 216, y: 28, w: 168, h: 88 },
+  { id: 'bar', label: L('BAR E MERCEARIA', 'BAR AND GROCERY'), x: 418, y: 38, w: 104, h: 74 },
+  { id: 'cooperativa', label: L('COOPERATIVA', 'CO-OP'), x: 404, y: 132, w: 122, h: 84 },
+  { id: 'casa', label: L('CASA', 'HOME'), x: 232, y: 196, w: 120, h: 76 },
+  { id: 'igreja', label: L('PRAÇA DA IGREJA', 'CHURCH SQUARE'), x: 38, y: 188, w: 142, h: 124 },
 ];
 
 /**
@@ -106,49 +107,49 @@ export const VILLAGE_PLACES: readonly Place[] = [
  */
 export const VILLAGE_V2 = new URLSearchParams(location.search).get('vila') !== 'v1'; // the default since 13/12; ?vila=v1 brings the old map back
 export const VILLAGE_V2_PLACES: readonly Place[] = [
-  { id: 'hangar', label: 'VOLTAR AO HANGAR', x: 128, y: 36, w: 86, h: 52 },
-  { id: 'pecas', label: 'FERRO-VELHO E PEÇAS', x: 120, y: 107, w: 125, h: 80 },
-  { id: 'bar', label: 'BAR E MERCEARIA', x: 395, y: 135, w: 60, h: 55 },
-  { id: 'cooperativa', label: 'COOPERATIVA', x: 387, y: 255, w: 70, h: 50 },
-  { id: 'casa', label: 'CASA', x: 267, y: 272, w: 66, h: 50 },
-  { id: 'igreja', label: 'PRAÇA DA IGREJA', x: 105, y: 262, w: 73, h: 96 },
+  { id: 'hangar', label: L('VOLTAR AO HANGAR', 'BACK TO THE HANGAR'), x: 128, y: 36, w: 86, h: 52 },
+  { id: 'pecas', label: L('FERRO-VELHO E PEÇAS', 'SCRAPYARD AND PARTS'), x: 120, y: 107, w: 125, h: 80 },
+  { id: 'bar', label: L('BAR E MERCEARIA', 'BAR AND GROCERY'), x: 395, y: 135, w: 60, h: 55 },
+  { id: 'cooperativa', label: L('COOPERATIVA', 'CO-OP'), x: 387, y: 255, w: 70, h: 50 },
+  { id: 'casa', label: L('CASA', 'HOME'), x: 267, y: 272, w: 66, h: 50 },
+  { id: 'igreja', label: L('PRAÇA DA IGREJA', 'CHURCH SQUARE'), x: 105, y: 262, w: 73, h: 96 },
 ];
 
 /** The village's insides, where things are in each art. */
 export const INSIDE_PLACES: Record<Inside, readonly Place[]> = {
   pecas: [
-    { id: 'vendedor', label: 'BILÉ, DO FERRO-VELHO', x: 249, y: 144, w: 68, h: 74 },
-    { id: 'comprar', label: 'COMPRAR', x: 186, y: 165, w: 290, h: 140 },
-    { id: 'catalogo', label: 'CATÁLOGO', x: 80, y: 48, w: 178, h: 240 },
-    { id: 'sucata', label: 'SUCATA: USADAS BARATAS', x: 476, y: 86, w: 136, h: 180 },
-    { id: 'encomendas', label: 'ENCOMENDAS', x: 270, y: 104, w: 34, h: 54 },
-    { id: 'sair', label: 'SAIR PARA A VILA', x: 0, y: 70, w: 80, h: 236 },
+    { id: 'vendedor', label: L('BILÉ, DO FERRO-VELHO', 'BILÉ, FROM THE SCRAPYARD'), x: 249, y: 144, w: 68, h: 74 },
+    { id: 'comprar', label: L('COMPRAR', 'BUY'), x: 186, y: 165, w: 290, h: 140 },
+    { id: 'catalogo', label: L('CATÁLOGO', 'CATALOG'), x: 80, y: 48, w: 178, h: 240 },
+    { id: 'sucata', label: L('SUCATA: USADAS BARATAS', 'SCRAP: CHEAP USED PARTS'), x: 476, y: 86, w: 136, h: 180 },
+    { id: 'encomendas', label: L('ENCOMENDAS', 'ORDERS'), x: 270, y: 104, w: 34, h: 54 },
+    { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 0, y: 70, w: 80, h: 236 },
   ],
   bar: [
-    { id: 'dono', label: 'O DONO DO BAR', x: 282, y: 98, w: 96, h: 110 },
-    { id: 'fiado', label: 'FIADO E COMIDA', x: 372, y: 190, w: 118, h: 110 },
-    { id: 'recados', label: 'RECADOS E CONTRATOS', x: 472, y: 80, w: 102, h: 86 },
-    { id: 'noticias', label: 'NOTÍCIAS E CLIMA', x: 306, y: 40, w: 136, h: 76 },
-    { id: 'telefone', label: 'TELEFONE', x: 578, y: 112, w: 46, h: 72 },
-    { id: 'truco', label: 'MESA DE TRUCO', x: 36, y: 190, w: 258, h: 170 },
-    { id: 'sair', label: 'SAIR PARA A VILA', x: 6, y: 58, w: 44, h: 250 },
+    { id: 'dono', label: L('O DONO DO BAR', 'THE BAR OWNER'), x: 282, y: 98, w: 96, h: 110 },
+    { id: 'fiado', label: L('FIADO E COMIDA', 'TAB AND FOOD'), x: 372, y: 190, w: 118, h: 110 },
+    { id: 'recados', label: L('RECADOS E CONTRATOS', 'NOTES AND CONTRACTS'), x: 472, y: 80, w: 102, h: 86 },
+    { id: 'noticias', label: L('NOTÍCIAS E CLIMA', 'NEWS AND WEATHER'), x: 306, y: 40, w: 136, h: 76 },
+    { id: 'telefone', label: L('TELEFONE', 'PHONE'), x: 578, y: 112, w: 46, h: 72 },
+    { id: 'truco', label: L('MESA DE TRUCO', 'TRUCO TABLE'), x: 36, y: 190, w: 258, h: 170 },
+    { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 6, y: 58, w: 44, h: 250 },
   ],
   coop: [
-    { id: 'atendente', label: 'CIDA, SECRETÁRIA', x: 268, y: 172, w: 63, h: 68 },
-    { id: 'assinar', label: 'ASSINAR CONTRATO', x: 184, y: 200, w: 260, h: 130 },
-    { id: 'mapa', label: 'ESCOLHER TALHÃO', x: 70, y: 50, w: 192, h: 124 },
-    { id: 'pagamento', label: 'RECEBER PAGAMENTO', x: 432, y: 106, w: 164, h: 120 },
-    { id: 'historico', label: 'HISTÓRICO', x: 70, y: 180, w: 70, h: 130 },
-    { id: 'sair', label: 'SAIR PARA A VILA', x: 4, y: 88, w: 56, h: 244 },
+    { id: 'atendente', label: L('CIDA, SECRETÁRIA', 'CIDA, SECRETARY'), x: 268, y: 172, w: 63, h: 68 },
+    { id: 'assinar', label: L('ASSINAR CONTRATO', 'SIGN CONTRACT'), x: 184, y: 200, w: 260, h: 130 },
+    { id: 'mapa', label: L('ESCOLHER TALHÃO', 'PICK A FIELD'), x: 70, y: 50, w: 192, h: 124 },
+    { id: 'pagamento', label: L('RECEBER PAGAMENTO', 'COLLECT PAYMENT'), x: 432, y: 106, w: 164, h: 120 },
+    { id: 'historico', label: L('HISTÓRICO', 'HISTORY'), x: 70, y: 180, w: 70, h: 130 },
+    { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 4, y: 88, w: 56, h: 244 },
   ],
   casa: [
-    { id: 'dormir', label: 'DORMIR: FIM DO DIA', x: 466, y: 178, w: 174, h: 150 },
-    { id: 'jantar', label: 'JANTAR', x: 46, y: 228, w: 154, h: 128 },
-    { id: 'album', label: 'ÁLBUM: SALVAR E CARREGAR', x: 484, y: 57, w: 134, h: 91 },
-    { id: 'cozinhar', label: 'COZINHAR', x: 167, y: 142, w: 86, h: 132 },
-    { id: 'previsao', label: 'PREVISÃO DE AMANHÃ', x: 11, y: 60, w: 151, h: 118 },
-    { id: 'radio', label: 'RÁDIO: MÚSICA', x: 384, y: 53, w: 57, h: 31 },
-    { id: 'sair', label: 'SAIR PARA A VILA', x: 260, y: 100, w: 89, h: 167 },
+    { id: 'dormir', label: L('DORMIR: FIM DO DIA', 'SLEEP: END THE DAY'), x: 466, y: 178, w: 174, h: 150 },
+    { id: 'jantar', label: L('JANTAR', 'DINNER'), x: 46, y: 228, w: 154, h: 128 },
+    { id: 'album', label: L('ÁLBUM: SALVAR E CARREGAR', 'ALBUM: SAVE AND LOAD'), x: 484, y: 57, w: 134, h: 91 },
+    { id: 'cozinhar', label: L('COZINHAR', 'COOK'), x: 167, y: 142, w: 86, h: 132 },
+    { id: 'previsao', label: L('PREVISÃO DE AMANHÃ', "TOMORROW'S FORECAST"), x: 11, y: 60, w: 151, h: 118 },
+    { id: 'radio', label: L('RÁDIO: MÚSICA', 'RADIO: MUSIC'), x: 384, y: 53, w: 57, h: 31 },
+    { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 260, y: 100, w: 89, h: 167 },
   ],
 };
 
@@ -168,28 +169,28 @@ const PEOPLE: Record<Inside, { file: string; x: number; y: number; breathe: bool
 /** At the truco table: the village's talk, one line after another. */
 /** `from`: the day it starts going round, so Dona Dulce's secret leaks over the season (docs/jogo/dulce.md). */
 const GOSSIP: { from: number; lines: [string, string] }[] = [
-  { from: 1, lines: ['VENTO DE TARDE VIRA, PILOTO.', 'QUEM PULVERIZA CEDO NÃO PERDE CALDA.'] },
-  { from: 1, lines: ['O TALHÃO DO KAMINSKI TEM FIO NA CABECEIRA.', 'OLHO NO POSTE!'] },
-  { from: 1, lines: ['PASSADA SOBREPOSTA É DINHEIRO JOGADO FORA.', 'O FAZENDEIRO REPARA.'] },
-  { from: 3, lines: ['ESSE SERIEMA VELHO ERA DA DONA DULCE.', 'FAZ ANOS QUE NINGUÉM TIRAVA A LONA DELE.'] },
-  { from: 6, lines: ['O VIDAL? ESSE FALA MAIS DO QUE VOA.', 'TRUCO!'] },
-  { from: 8, lines: ['A DULCE COMPROU AVIÃO NOVO E NÃO VOA.', 'DIZ QUE É PRA QUANDO DER VONTADE.'] },
-  { from: 14, lines: ['TODO DEZEMBRO A DULCE VAI SOZINHA', 'PRA BEIRA DO RIO. NINGUÉM PERGUNTA.'] },
-  { from: 20, lines: ['O OZIAS NÃO COMPRA PEÇA DO BILÉ FAZ ANOS.', 'DIZ QUE É PROMESSA.'] },
+  { from: 1, lines: [L('VENTO DE TARDE VIRA, PILOTO.', 'AFTERNOON WIND TURNS, PILOT.'), L('QUEM PULVERIZA CEDO NÃO PERDE CALDA.', "SPRAY EARLY AND YOU DON'T WASTE MIX.")] },
+  { from: 1, lines: [L('O TALHÃO DO KAMINSKI TEM FIO NA CABECEIRA.', "KAMINSKI'S FIELD HAS A WIRE AT THE END."), L('OLHO NO POSTE!', 'WATCH THE POLE!')] },
+  { from: 1, lines: [L('PASSADA SOBREPOSTA É DINHEIRO JOGADO FORA.', 'OVERLAPPING PASSES IS MONEY THROWN AWAY.'), L('O FAZENDEIRO REPARA.', 'THE FARMER NOTICES.')] },
+  { from: 3, lines: [L('ESSE SERIEMA VELHO ERA DA DONA DULCE.', "THAT OLD SERIEMA WAS DONA DULCE'S."), L('FAZ ANOS QUE NINGUÉM TIRAVA A LONA DELE.', 'NOBODY TOOK THE TARP OFF IT IN YEARS.')] },
+  { from: 6, lines: [L('O VIDAL? ESSE FALA MAIS DO QUE VOA.', 'VIDAL? HE TALKS MORE THAN HE FLIES.'), 'TRUCO!'] },
+  { from: 8, lines: [L('A DULCE COMPROU AVIÃO NOVO E NÃO VOA.', "DULCE BOUGHT A NEW PLANE AND DOESN'T FLY."), L('DIZ QUE É PRA QUANDO DER VONTADE.', "SAYS IT'S FOR WHEN SHE FEELS LIKE IT.")] },
+  { from: 14, lines: [L('TODO DEZEMBRO A DULCE VAI SOZINHA', 'EVERY DECEMBER DULCE GOES ALONE'), L('PRA BEIRA DO RIO. NINGUÉM PERGUNTA.', 'DOWN TO THE RIVER. NOBODY ASKS.')] },
+  { from: 20, lines: [L('O OZIAS NÃO COMPRA PEÇA DO BILÉ FAZ ANOS.', "OZIAS HASN'T BOUGHT FROM BILÉ IN YEARS."), L('DIZ QUE É PROMESSA.', "SAYS IT'S A VOW.")] },
 ];
 
-const SCENE_TITLES: Record<SceneName, string> = { hangar: 'HANGAR', vila: 'VILA', pecas: 'FERRO-VELHO E PEÇAS', bar: 'BAR E MERCEARIA', coop: 'COOPERATIVA', casa: 'CASA' };
+const SCENE_TITLES: Record<SceneName, string> = { hangar: 'HANGAR', vila: L('VILA', 'TOWN'), pecas: L('FERRO-VELHO E PEÇAS', 'SCRAPYARD AND PARTS'), bar: L('BAR E MERCEARIA', 'BAR AND GROCERY'), coop: L('COOPERATIVA', 'CO-OP'), casa: L('CASA', 'HOME') };
 
 /** What the places that are not there yet will do. */
 const SOON: Partial<Record<HangarPlace, [string, string[]]>> = {
-  catalogo: ['CATÁLOGO', ['AS PEÇAS NOVAS, COM PREÇO E PRAZO.', 'EM BREVE.']],
-  sucata: ['SUCATA', ['PEÇAS USADAS, BARATAS, QUE PODEM FALHAR.', 'EM BREVE.']],
-  encomendas: ['ENCOMENDAS', ['O QUE VOCÊ PEDIU E QUANDO CHEGA.', 'EM BREVE.']],
-  telefone: ['TELEFONE', ['LIGAR PARA OS FAZENDEIROS.', 'EM BREVE.']],
-  historico: ['HISTÓRICO', ['OS TALHÕES FEITOS E AS NOTAS.', 'EM BREVE.']],
-  cozinhar: ['COZINHAR', ['O FOGÃO A LENHA AINDA ESTÁ FRIO.', 'EM BREVE.']],
-  vendedor: ['BILÉ, DO FERRO-VELHO', ['ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', 'O BALCÃO DE PEÇAS ABRE EM BREVE.']],
-  atendente: ['CIDA, SECRETÁRIA DA COOPERATIVA', ['OS CONTRATOS PASSAM POR AQUI, PILOTO.', 'QUEM ASSINA É O DOUTOR HAROLDO.']],
+  catalogo: [L('CATÁLOGO', 'CATALOG'), [L('AS PEÇAS NOVAS, COM PREÇO E PRAZO.', 'NEW PARTS, WITH PRICE AND LEAD TIME.'), L('EM BREVE.', 'COMING SOON.')]],
+  sucata: [L('SUCATA', 'SCRAP'), [L('PEÇAS USADAS, BARATAS, QUE PODEM FALHAR.', 'USED PARTS, CHEAP, THAT MIGHT FAIL.'), L('EM BREVE.', 'COMING SOON.')]],
+  encomendas: [L('ENCOMENDAS', 'ORDERS'), [L('O QUE VOCÊ PEDIU E QUANDO CHEGA.', 'WHAT YOU ORDERED AND WHEN IT COMES.'), L('EM BREVE.', 'COMING SOON.')]],
+  telefone: [L('TELEFONE', 'PHONE'), [L('LIGAR PARA OS FAZENDEIROS.', 'CALL THE FARMERS.'), L('EM BREVE.', 'COMING SOON.')]],
+  historico: [L('HISTÓRICO', 'HISTORY'), [L('OS TALHÕES FEITOS E AS NOTAS.', 'THE FIELDS DONE AND THE GRADES.'), L('EM BREVE.', 'COMING SOON.')]],
+  cozinhar: [L('COZINHAR', 'COOK'), [L('O FOGÃO A LENHA AINDA ESTÁ FRIO.', 'THE WOOD STOVE IS STILL COLD.'), L('EM BREVE.', 'COMING SOON.')]],
+  vendedor: [L('BILÉ, DO FERRO-VELHO', 'BILÉ, FROM THE SCRAPYARD'), [L('ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', "THIS PART? CAME OFF A CONGRESSMAN'S PLANE."), L('O BALCÃO DE PEÇAS ABRE EM BREVE.', 'THE PARTS COUNTER OPENS SOON.')]],
+  atendente: [L('CIDA, SECRETÁRIA DA COOPERATIVA', 'CIDA, THE CO-OP SECRETARY'), [L('OS CONTRATOS PASSAM POR AQUI, PILOTO.', 'CONTRACTS GO THROUGH HERE, PILOT.'), L('QUEM ASSINA É O DOUTOR HAROLDO.', 'DR. HAROLDO SIGNS THEM.')]],
 };
 
 /** A letter lying in the hangar: a folded sheet with a red seal, which glints while unread. */
@@ -277,15 +278,18 @@ export interface HangarDeps {
 
 /** The parts on Bilé's counter, a cell each, and what each belongs to: an overhaul's stage, or the bench's propeller. */
 const COUNTER: { name: string; stage?: number; damage?: string }[] = [
-  { name: 'MOTOR', stage: 1 },
-  { name: 'RÁDIO', stage: 1 },
-  { name: 'CABOS', stage: 2 },
-  { name: 'BARRA', stage: 3 },
-  { name: 'PAINEL', stage: 3 },
-  { name: 'HÉLICE', damage: 'HÉLICE LASCADA' },
+  { name: L('MOTOR', 'ENGINE'), stage: 1 },
+  { name: L('RÁDIO', 'RADIO'), stage: 1 },
+  { name: L('CABOS', 'CABLES'), stage: 2 },
+  { name: L('BARRA', 'BOOM'), stage: 3 },
+  { name: L('PAINEL', 'PANEL'), stage: 3 },
+  { name: L('HÉLICE', 'PROP'), damage: L('HÉLICE LASCADA', 'CHIPPED PROP') },
 ];
 
-const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+const MONTHS = pick(
+  ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'],
+  ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'],
+);
 
 /** `text` cut to `w` pixels, with an ellipsis-free cut (the font has none). */
 function fit(text: string, w: number): string {
@@ -409,7 +413,7 @@ export class Hangar {
       // The letters lying about come first: they sit on top of the bench, the shelf, the drums.
       const letters = this.deps.letters().map(({ n, read, name }): Place => {
         const spot = LETTER_SPOTS[n]!;
-        return { id: `carta-${n}` as HangarPlace, label: read ? `${name} (JÁ VISTO)` : 'UM PAPEL VELHO', x: spot.x - 4, y: spot.y - 4, w: 22, h: 18 };
+        return { id: `carta-${n}` as HangarPlace, label: read ? L(`${name} (JÁ VISTO)`, `${name} (SEEN)`) : L('UM PAPEL VELHO', 'AN OLD PAPER'), x: spot.x - 4, y: spot.y - 4, w: 22, h: 18 };
       });
       return [...letters, ...HANGAR_PLACES];
     }
@@ -450,9 +454,9 @@ export class Hangar {
     else if (place === 'jantar') {
       const money = deps.money();
       this.note = {
-        title: 'JANTAR',
-        lines: ['A JANTA DO BAR, TRAZIDA NA MARMITA.', `FIADO: ${reais(money.tab)} · NO BOLSO: ${reais(money.cash)}`, 'O PRATO FEITO É R$ 18.'],
-        action: { label: 'PRATO FEITO, NO FIADO', run: () => { const tab = deps.eat(); this.note = { title: 'BOM APETITE', lines: ['ARROZ, FEIJÃO, BIFE E UM OVO.', `O FIADO ESTÁ EM ${reais(tab)}.`] }; } },
+        title: L('JANTAR', 'DINNER'),
+        lines: [L('A JANTA DO BAR, TRAZIDA NA MARMITA.', 'DINNER FROM THE BAR, IN A LUNCHBOX.'), L(`FIADO: ${reais(money.tab)} · NO BOLSO: ${reais(money.cash)}`, `TAB: ${reais(money.tab)} · IN POCKET: ${reais(money.cash)}`), L('O PRATO FEITO É R$ 18.', 'THE PLATE OF THE DAY IS R$ 18.')],
+        action: { label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: () => { const tab = deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } },
       };
     }
     else if (place === 'tambores') {
@@ -462,8 +466,8 @@ export class Hangar {
       const on = deps.toggleMusic ? deps.toggleMusic() : true;
       const said = deps.radioLine();
       this.note = on
-        ? { title: said.who === 'dulce' ? 'RÁDIO LIGADO · DONA DULCE' : 'RÁDIO LIGADO · RÁDIO AM', lines: [...said.lines] }
-        : { title: 'RÁDIO DESLIGADO', lines: ['SEM MÚSICA. UM CLIQUE NO RÁDIO LIGA DE NOVO.'] };
+        ? { title: said.who === 'dulce' ? L('RÁDIO LIGADO · DONA DULCE', 'RADIO ON · DONA DULCE') : L('RÁDIO LIGADO · RÁDIO AM', 'RADIO ON · AM RADIO'), lines: [...said.lines] }
+        : { title: L('RÁDIO DESLIGADO', 'RADIO OFF'), lines: [L('SEM MÚSICA. UM CLIQUE NO RÁDIO LIGA DE NOVO.', 'NO MUSIC. A CLICK ON THE RADIO TURNS IT BACK ON.')] };
     } else if (place === 'calendario') this.showSheet(this.calendarSheet());
     else if ((place === 'noticias' || place === 'previsao') && deps.forecast?.().read) this.showSheet(this.forecastSheet(place === 'previsao'));
     else if ((place === 'noticias' || place === 'previsao') && deps.forecast) {
@@ -471,12 +475,12 @@ export class Hangar {
       // The village's board has today's and tomorrow's; at home, at dusk, the sky tells tomorrow.
       this.note =
         place === 'noticias'
-          ? { title: 'O TEMPO, NO JORNAL', lines: [`HOJE: ${cast.today[0]}`, cast.today[2]!, `AMANHÃ: ${cast.tomorrow[0]}`] }
-          : { title: `AMANHÃ, ${cast.date}`, lines: cast.tomorrow };
+          ? { title: L('O TEMPO, NO JORNAL', 'THE WEATHER, IN THE PAPER'), lines: [L(`HOJE: ${cast.today[0]}`, `TODAY: ${cast.today[0]}`), cast.today[2]!, L(`AMANHÃ: ${cast.tomorrow[0]}`, `TOMORROW: ${cast.tomorrow[0]}`)] }
+          : { title: L(`AMANHÃ, ${cast.date}`, `TOMORROW, ${cast.date}`), lines: cast.tomorrow };
     }
     else if (place === 'dono') {
-      this.note = { title: 'O DONO DO BAR', lines: ['UM CAFEZINHO É POR CONTA DA CASA.', 'O PRATO FEITO VAI NO CADERNO.'], action: { label: 'PRATO FEITO, NO FIADO', run: () => { const tab = this.deps.eat(); this.note = { title: 'BOM APETITE', lines: ['ARROZ, FEIJÃO, BIFE E UM OVO.', `O FIADO ESTÁ EM ${reais(tab)}.`] }; } } };
-    } else if (place === 'gato') this.note = { title: 'O GATO', lines: ['ZZZ...'] };
+      this.note = { title: L('O DONO DO BAR', 'THE BAR OWNER'), lines: [L('UM CAFEZINHO É POR CONTA DA CASA.', "COFFEE'S ON THE HOUSE."), L('O PRATO FEITO VAI NO CADERNO.', 'THE PLATE OF THE DAY GOES IN THE BOOK.')], action: { label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: () => { const tab = this.deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } } };
+    } else if (place === 'gato') this.note = { title: L('O GATO', 'THE CAT'), lines: ['ZZZ...'] };
     else if (place === 'vila' || place === 'hangar' || place === 'sair' || place === 'pecas' || place === 'bar' || place === 'cooperativa' || place === 'casa') {
       const to: Record<string, SceneName> = { vila: 'vila', sair: 'vila', hangar: 'hangar', pecas: 'pecas', bar: 'bar', cooperativa: 'coop', casa: 'casa' };
       this.scene = to[place]!;
@@ -492,12 +496,12 @@ export class Hangar {
       const told = GOSSIP.filter((one) => deps.day().number >= one.from);
       const [a, b] = told[this.gossip % told.length]!.lines;
       this.gossip += 1;
-      this.note = { title: 'NA MESA DE TRUCO', lines: [a, b] };
+      this.note = { title: L('NA MESA DE TRUCO', 'AT THE TRUCO TABLE'), lines: [a, b] };
     } else if (place === 'dormir') {
       this.hide();
       deps.sleep();
       return;
-    } else if (place === 'igreja') this.note = { title: 'PRAÇA DA IGREJA', lines: ['O SINO BATE A CADA HORA.'] };
+    } else if (place === 'igreja') this.note = { title: L('PRAÇA DA IGREJA', 'CHURCH SQUARE'), lines: [L('O SINO BATE A CADA HORA.', 'THE BELL RINGS EVERY HOUR.')] };
     else if (place === 'bancada') this.showSheet(this.benchSheet());
     else if (place === 'comprar') this.showSheet(this.counterSheet());
     this.draw();
@@ -593,16 +597,16 @@ export class Hangar {
     const buttons: SheetButton[] = [];
     shown.forEach((item, index) => {
       const box = papers[index]!;
-      texts.push({ ...box, lines: [`O.S. ${String(item.number).padStart(2, '0')}`], colour: RED });
+      texts.push({ ...box, lines: [L(`O.S. ${String(item.number).padStart(2, '0')}`, `W.O. ${String(item.number).padStart(2, '0')}`)], colour: RED });
       texts.push({
         x: box.x,
         y: box.y + 16,
         w: box.w,
-        lines: [item.farm, `${item.crop} · ${item.product}`, `${item.hectares.toFixed(1).replace('.', ',')} HA`, `ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`, '', item.current ? 'EM ANDAMENTO' : item.done ? 'CONCLUÍDO' : 'NA FILA'],
+        lines: [item.farm, `${item.crop} · ${item.product}`, `${item.hectares.toFixed(1).replace('.', ',')} HA`, L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`), '', item.current ? L('EM ANDAMENTO', 'IN PROGRESS') : item.done ? L('CONCLUÍDO', 'DONE') : L('NA FILA', 'QUEUED')],
       });
       buttons.push({ ...box, label: item.farm, plain: true, run: () => { this.closeSheet(); this.deps.contracts(item.number - 1); } });
     });
-    texts.push({ ...note, lines: [`${items.length} ORDENS NA COOP.`, 'UM PAPEL ABRE', 'NA PRANCHETA.'], step: 11 });
+    texts.push({ ...note, lines: [L(`${items.length} ORDENS NA COOP.`, `${items.length} CO-OP ORDERS.`), L('UM PAPEL ABRE', 'A PAPER OPENS'), L('NA PRANCHETA.', 'ON THE CLIPBOARD.')], step: 11 });
     return { art: 'quadro-contratos', texts, buttons };
   }
 
@@ -615,21 +619,21 @@ export class Hangar {
     const overhaul = deps.overhaul();
     const { clipboard, tags, note, plaque } = AREAS['bancada-consertos'];
     const texts: SheetText[] = [
-      { ...clipboard, lines: ['CONSERTOS · SEU OZIAS'], colour: RED },
+      { ...clipboard, lines: [L('CONSERTOS · SEU OZIAS', 'REPAIRS · SEU OZIAS')], colour: RED },
       {
         x: clipboard.x,
         y: clipboard.y + 16,
         w: clipboard.w,
         lines: [
-          `ESTÁGIO ${deps.stage()} DE 3 · TANQUE ${deps.tankSeconds()} S`,
+          L(`ESTÁGIO ${deps.stage()} DE 3 · TANQUE ${deps.tankSeconds()} S`, `STAGE ${deps.stage()} OF 3 · TANK ${deps.tankSeconds()} S`),
           '',
-          ...(bill.length ? [`${bill.length} AVARIA${bill.length > 1 ? 'S' : ''}: ${reais(total)}`, total > cash ? 'NÃO DÁ: A DONA DULCE ADIANTA A DIFERENÇA.' : 'DÁ PARA PAGAR.'] : ['NENHUMA AVARIA ANOTADA.']),
+          ...(bill.length ? [L(`${bill.length} AVARIA${bill.length > 1 ? 'S' : ''}: ${reais(total)}`, `${bill.length} DAMAGE${bill.length > 1 ? 'S' : ''}: ${reais(total)}`), total > cash ? L('NÃO DÁ: A DONA DULCE ADIANTA A DIFERENÇA.', 'SHORT: DONA DULCE ADVANCES THE REST.') : L('DÁ PARA PAGAR.', 'YOU CAN PAY IT.')] : [L('NENHUMA AVARIA ANOTADA.', 'NO DAMAGE NOTED.')]),
           '',
-          ...(overhaul ? ['REFORMA:', overhaul.name, `${reais(overhaul.price)}, À VISTA.`, `VAI PARA O ESTÁGIO ${overhaul.stage}.`, 'AS PEÇAS SÃO DO BILÉ.'] : ['O SERIEMA ESTÁ ZERO.']),
+          ...(overhaul ? [L('REFORMA:', 'OVERHAUL:'), overhaul.name, L(`${reais(overhaul.price)}, À VISTA.`, `${reais(overhaul.price)}, CASH.`), L(`VAI PARA O ESTÁGIO ${overhaul.stage}.`, `GOES TO STAGE ${overhaul.stage}.`), L('AS PEÇAS SÃO DO BILÉ.', "THE PARTS ARE BILÉ'S.")] : [L('O SERIEMA ESTÁ ZERO.', 'THE SERIEMA IS LIKE NEW.')]),
           ...(said ? ['', said] : []),
         ],
       },
-      { ...note, lines: ['NO BOLSO', reais(cash)], align: 'center', step: 12 },
+      { ...note, lines: [L('NO BOLSO', 'IN POCKET'), reais(cash)], align: 'center', step: 12 },
     ];
     bill.slice(0, tags.length).forEach((item, index) => {
       const tag = tags[index]!;
@@ -637,9 +641,9 @@ export class Hangar {
     });
     const buttons: SheetButton[] = [];
     if (bill.length)
-      buttons.push({ ...plaque, label: `CONSERTAR ${reais(total)}`, run: () => this.showSheet(this.benchSheet(deps.repair()), 'page') });
+      buttons.push({ ...plaque, label: L(`CONSERTAR ${reais(total)}`, `REPAIR ${reais(total)}`), run: () => this.showSheet(this.benchSheet(deps.repair()), 'page') });
     else if (overhaul)
-      buttons.push({ ...plaque, label: `REFORMAR ${reais(overhaul.price)}`, run: () => this.showSheet(this.benchSheet(deps.doOverhaul()), 'page') });
+      buttons.push({ ...plaque, label: L(`REFORMAR ${reais(overhaul.price)}`, `OVERHAUL ${reais(overhaul.price)}`), run: () => this.showSheet(this.benchSheet(deps.doOverhaul()), 'page') });
     return { art: 'bancada-consertos', texts, buttons };
   }
 
@@ -651,23 +655,23 @@ export class Hangar {
     const step = 15;
     const lines = deps.statement().slice(-14);
     const texts: SheetText[] = [
-      { ...left, lines: ['CADERNETA DE CONTAS'], colour: RED, step },
+      { ...left, lines: [L('CADERNETA DE CONTAS', 'ACCOUNT BOOK')], colour: RED, step },
       {
         x: left.x,
         y: left.y + step,
         w: left.w,
         step,
         lines: [
-          `NO BOLSO: ${reais(money.cash)}`,
-          `DEVE À DONA DULCE: ${reais(money.debt)}`,
-          `FIADO NO BAR: ${reais(money.tab)}`,
-          money.owed > 0 ? `A COOPERATIVA DEVE: ${reais(money.owed)}` : 'A COOPERATIVA NÃO DEVE.',
+          L(`NO BOLSO: ${reais(money.cash)}`, `IN POCKET: ${reais(money.cash)}`),
+          L(`DEVE À DONA DULCE: ${reais(money.debt)}`, `OWED TO DONA DULCE: ${reais(money.debt)}`),
+          L(`FIADO NO BAR: ${reais(money.tab)}`, `BAR TAB: ${reais(money.tab)}`),
+          money.owed > 0 ? L(`A COOPERATIVA DEVE: ${reais(money.owed)}`, `THE CO-OP OWES: ${reais(money.owed)}`) : L('A COOPERATIVA NÃO DEVE.', 'THE CO-OP OWES NOTHING.'),
           '',
-          `A PARCELA É ${reais(INSTALMENT)}.`,
+          L(`A PARCELA É ${reais(INSTALMENT)}.`, `THE INSTALLMENT IS ${reais(INSTALMENT)}.`),
           ...(said ? [said] : []),
         ],
       },
-      { ...right, lines: ['EXTRATO'], colour: RED, step },
+      { ...right, lines: [L('EXTRATO', 'STATEMENT')], colour: RED, step },
       { x: right.x, y: right.y + step, w: right.w - 50, step, lines: lines.map((entry) => fit(`${entry.day} ${entry.text}`, right.w - 52)) },
       { x: right.x, y: right.y + step, w: right.w, step, align: 'right', lines: lines.map((entry) => `${entry.value < 0 ? '-' : '+'}${Math.abs(Math.round(entry.value))}`) },
     ];
@@ -675,12 +679,12 @@ export class Hangar {
     const paid = (value: number): void => {
       const got = deps.payDebt(value);
       const after = deps.money();
-      this.showSheet(this.ledgerSheet(after.debt > 0 ? `PAGOU ${reais(got)}. FALTA ${reais(after.debt)}.` : 'A DÍVIDA ESTÁ QUITADA!'), 'page');
+      this.showSheet(this.ledgerSheet(after.debt > 0 ? L(`PAGOU ${reais(got)}. FALTA ${reais(after.debt)}.`, `PAID ${reais(got)}. ${reais(after.debt)} TO GO.`) : L('A DÍVIDA ESTÁ QUITADA!', 'THE DEBT IS PAID OFF!')), 'page');
     };
-    const buttons: SheetButton[] = [{ ...tapes[0], label: 'SALVAR', run: () => { this.closeSheet(); deps.save(); } }];
-    if (pay > 0) buttons.push({ ...tapes[1], label: `PAGAR ${reais(pay)}`, run: () => paid(pay) });
+    const buttons: SheetButton[] = [{ ...tapes[0], label: L('SALVAR', 'SAVE'), run: () => { this.closeSheet(); deps.save(); } }];
+    if (pay > 0) buttons.push({ ...tapes[1], label: L(`PAGAR ${reais(pay)}`, `PAY ${reais(pay)}`), run: () => paid(pay) });
     const all = Math.min(money.cash, money.debt);
-    if (all > pay) buttons.push({ x: left.x, y: left.y + step * 9, w: left.w, h: 13, label: `PAGAR TUDO: ${reais(all)}`, run: () => paid(all) });
+    if (all > pay) buttons.push({ x: left.x, y: left.y + step * 9, w: left.w, h: 13, label: L(`PAGAR TUDO: ${reais(all)}`, `PAY IT ALL: ${reais(all)}`), run: () => paid(all) });
     return { art: 'caderneta-contas', texts, buttons };
   }
 
@@ -695,28 +699,28 @@ export class Hangar {
     const status = (part: (typeof COUNTER)[number]): string => {
       if (part.damage) {
         const repair = bill.find((item) => item.name === part.damage);
-        return repair ? `CONSERTO ${reais(repair.price)}` : 'INTEIRA';
+        return repair ? L(`CONSERTO ${reais(repair.price)}`, `REPAIR ${reais(repair.price)}`) : L('INTEIRA', 'INTACT');
       }
-      if (part.stage! <= stage) return 'TROCADO';
-      return part.stage === next?.stage ? 'NESTA REFORMA' : `REFORMA ${part.stage}`;
+      if (part.stage! <= stage) return L('TROCADO', 'REPLACED');
+      return part.stage === next?.stage ? L('NESTA REFORMA', 'THIS OVERHAUL') : L(`REFORMA ${part.stage}`, `OVERHAUL ${part.stage}`);
     };
     const marked = COUNTER.map((part) => part.stage !== undefined && part.stage === next?.stage);
     const texts: SheetText[] = COUNTER.map((part, index) => {
       const cell = cells[index]!;
       return { x: cell.x + 8, y: cell.y + cell.h - 26, w: cell.w - 16, lines: [part.name, status(part)], card: true, step: 11, colour: marked[index] ? RED : INK };
     });
-    texts.push({ ...paper, lines: ['BALCÃO DO BILÉ'], colour: RED });
+    texts.push({ ...paper, lines: [L('BALCÃO DO BILÉ', "BILÉ'S COUNTER")], colour: RED });
     texts.push({
       x: paper.x,
       y: paper.y + 16,
       w: paper.w,
       lines: [
-        ...(next ? [`REFORMA ${next.stage}:`, next.name, `${reais(next.price)}, À VISTA.`, 'AS PEÇAS MARCADAS.', '', `NO BOLSO ${reais(cash)}`, cash < next.price ? 'FALTA DINHEIRO.' : 'O OZIAS MONTA.'] : ['O SERIEMA ESTÁ ZERO.', 'NÃO FALTA PEÇA.']),
-        ...(bill.length ? ['', 'AVARIAS: NA BANCADA DO OZIAS.'] : []),
+        ...(next ? [L(`REFORMA ${next.stage}:`, `OVERHAUL ${next.stage}:`), next.name, L(`${reais(next.price)}, À VISTA.`, `${reais(next.price)}, CASH.`), L('AS PEÇAS MARCADAS.', 'THE PARTS MARKED.'), '', L(`NO BOLSO ${reais(cash)}`, `IN POCKET ${reais(cash)}`), cash < next.price ? L('FALTA DINHEIRO.', 'NOT ENOUGH MONEY.') : L('O OZIAS MONTA.', 'OZIAS PUTS THEM IN.')] : [L('O SERIEMA ESTÁ ZERO.', 'THE SERIEMA IS LIKE NEW.'), L('NÃO FALTA PEÇA.', 'NO PART MISSING.')]),
+        ...(bill.length ? ['', L('AVARIAS: NA BANCADA DO OZIAS.', "DAMAGE: AT OZIAS'S BENCH.")] : []),
         ...(said ? ['', said] : []),
       ],
     });
-    const buttons: SheetButton[] = next ? [{ ...plaque, label: `REFORMAR ${reais(next.price)}`, run: () => this.showSheet(this.counterSheet(deps.doOverhaul()), 'page') }] : [];
+    const buttons: SheetButton[] = next ? [{ ...plaque, label: L(`REFORMAR ${reais(next.price)}`, `OVERHAUL ${reais(next.price)}`), run: () => this.showSheet(this.counterSheet(deps.doOverhaul()), 'page') }] : [];
     const marks = (c: Ctx): void => {
       cells.forEach((cell, index) => {
         if (!marked[index]) return;
@@ -735,32 +739,32 @@ export class Hangar {
     const item = deps.board().find((order) => order.current) ?? deps.board()[0]!;
     const { head, body, sign, seal } = AREAS['contrato-coop'];
     const texts: SheetText[] = [
-      { ...head, lines: ['COOPERATIVA', 'SANTA BRASA'], align: 'center', colour: RED, step: 11 },
-      { ...body, lines: ['CONTRATO DE APLICAÇÃO AÉREA'], colour: RED },
+      { ...head, lines: [L('COOPERATIVA', 'CO-OP'), L('SANTA BRASA', 'SANTA BRASA')], align: 'center', colour: RED, step: 11 },
+      { ...body, lines: [L('CONTRATO DE APLICAÇÃO AÉREA', 'AERIAL APPLICATION CONTRACT')], colour: RED },
       {
         x: body.x,
         y: body.y + 18,
         w: body.w,
         lines: [
-          `O.S. ${String(item.number).padStart(2, '0')} · ${item.farm}`,
+          L(`O.S. ${String(item.number).padStart(2, '0')} · ${item.farm}`, `W.O. ${String(item.number).padStart(2, '0')} · ${item.farm}`),
           `${item.crop} · ${item.product}`,
-          `ÁREA: ${item.hectares.toFixed(1).replace('.', ',')} HA`,
-          `PAGA ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} O HECTARE,`,
-          `ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`,
-          'BARRA A 3-7 M DA LAVOURA.',
-          'NADA NA ÁREA SENSÍVEL.',
-          `ATÉ AS 16:20 DE ${calendarDate(deps.day().number)}.`,
+          L(`ÁREA: ${item.hectares.toFixed(1).replace('.', ',')} HA`, `AREA: ${item.hectares.toFixed(1)} HA`),
+          L(`PAGA ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} O HECTARE,`, `PAYS ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} A HECTARE,`),
+          L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} WITH 90% COVERED.`),
+          L('BARRA A 3-7 M DA LAVOURA.', 'BOOM 3-7 M OVER THE CROP.'),
+          L('NADA NA ÁREA SENSÍVEL.', 'NOTHING ON THE SENSITIVE AREA.'),
+          L(`ATÉ AS 16:20 DE ${calendarDate(deps.day().number)}.`, `BY 16:20 ON ${calendarDate(deps.day().number)}.`),
         ],
       },
     ];
     const sheet: Sheet = { art: 'contrato-coop', texts, buttons: [] };
     sheet.buttons.push({
       ...sign,
-      label: 'ASSINAR',
+      label: L('ASSINAR', 'SIGN'),
       run: () => {
         sheet.buttons = [];
         texts.push({ x: sign.x, y: sign.y + 4, w: sign.w, lines: [deps.signer()], colour: '#2a3a6a' });
-        sheet.stamp = { x: seal.x, y: seal.y, r: seal.r, word: 'ASSINADO', t: 0, then: () => { this.closeSheet(); deps.contracts(); } };
+        sheet.stamp = { x: seal.x, y: seal.y, r: seal.r, word: L('ASSINADO', 'SIGNED'), t: 0, then: () => { this.closeSheet(); deps.contracts(); } };
         deps.paper?.('stamp');
       },
     });
@@ -773,22 +777,22 @@ export class Hangar {
     const owed = deps.money().owed;
     const { paper, envelope } = AREAS.recibo;
     const texts: SheetText[] = [
-      { ...paper, lines: ['RECIBO'], colour: RED, align: 'center' },
+      { ...paper, lines: [L('RECIBO', 'RECEIPT')], colour: RED, align: 'center' },
       {
         x: paper.x,
         y: paper.y + 18,
         w: paper.w,
         lines: [
-          'COOPERATIVA SANTA BRASA',
+          L('COOPERATIVA SANTA BRASA', 'SANTA BRASA CO-OP'),
           calendarDate(deps.day().number),
           '',
-          ...(owed > 0 ? ['TALHÕES ENTREGUES:', reais(owed), '', 'RECEBI A QUANTIA ACIMA.', '', deps.signer()] : said ? [] : ['NADA A RECEBER AINDA.', 'TERMINE UM TALHÃO (90%)', 'E VOLTE.']),
+          ...(owed > 0 ? [L('TALHÕES ENTREGUES:', 'FIELDS DELIVERED:'), reais(owed), '', L('RECEBI A QUANTIA ACIMA.', 'RECEIVED THE SUM ABOVE.'), '', deps.signer()] : said ? [] : [L('NADA A RECEBER AINDA.', 'NOTHING TO COLLECT YET.'), L('TERMINE UM TALHÃO (90%)', 'FINISH A FIELD (90%)'), L('E VOLTE.', 'AND COME BACK.')]),
           ...(said ? [said] : []),
         ],
       },
     ];
     const buttons: SheetButton[] = owed > 0
-      ? [{ ...envelope, label: `RECEBER ${reais(owed)}`, run: () => { const got = deps.collect(); this.showSheet(this.receiptSheet(`RECEBIDO: ${reais(got)}. NO BOLSO: ${reais(deps.money().cash)}.`), 'page'); } }]
+      ? [{ ...envelope, label: L(`RECEBER ${reais(owed)}`, `COLLECT ${reais(owed)}`), run: () => { const got = deps.collect(); this.showSheet(this.receiptSheet(L(`RECEBIDO: ${reais(got)}. NO BOLSO: ${reais(deps.money().cash)}.`, `COLLECTED: ${reais(got)}. IN POCKET: ${reais(deps.money().cash)}.`)), 'page'); } }]
       : [];
     return { art: 'recibo', texts, buttons };
   }
@@ -803,10 +807,10 @@ export class Hangar {
     this.showSheet({
       art: 'recibo',
       texts: [
-        { ...paper, lines: [`O DIA ${day}`], colour: RED, align: 'center' },
+        { ...paper, lines: [L(`O DIA ${day}`, `DAY ${day}`)], colour: RED, align: 'center' },
         { x: paper.x, y: paper.y + 18, w: paper.w, lines: [calendarDate(day), '', ...lines] },
       ],
-      buttons: [{ ...envelope, label: 'GUARDAR', run: put }],
+      buttons: [{ ...envelope, label: L('GUARDAR', 'SAVE'), run: put }],
       closes: put,
     });
     this.draw();
@@ -818,33 +822,33 @@ export class Hangar {
     const money = deps.money();
     const { pad, tape, second } = AREAS.fiado;
     const step = 16;
-    const plates = deps.statement().filter((entry) => entry.text.includes('PRATO') || entry.text.includes('FIADO')).slice(-5);
+    const plates = deps.statement().filter((entry) => /PRATO|FIADO|PLATE|TAB|CREDIT/.test(entry.text)).slice(-5);
     const texts: SheetText[] = [
-      { ...pad, lines: ['FIADO DO BAR'], colour: RED, step },
+      { ...pad, lines: [L('FIADO DO BAR', 'BAR TAB')], colour: RED, step },
       {
         x: pad.x,
         y: pad.y + step,
         w: pad.w,
         step,
         lines: [
-          `DEVE: ${reais(money.tab)}`,
-          `NO BOLSO: ${reais(money.cash)}`,
-          `PRATO FEITO: ${reais(ECONOMY.dinner)}`,
+          L(`DEVE: ${reais(money.tab)}`, `OWED: ${reais(money.tab)}`),
+          L(`NO BOLSO: ${reais(money.cash)}`, `IN POCKET: ${reais(money.cash)}`),
+          L(`PRATO FEITO: ${reais(ECONOMY.dinner)}`, `PLATE OF THE DAY: ${reais(ECONOMY.dinner)}`),
           '',
-          ...plates.map((entry) => fit(`DIA ${entry.day}: ${entry.text}`, pad.w)),
+          ...plates.map((entry) => fit(L(`DIA ${entry.day}: ${entry.text}`, `DAY ${entry.day}: ${entry.text}`), pad.w)),
           ...(said ? ['', said] : []),
         ],
       },
     ];
     const eat = (): void => {
       const tab = deps.eat();
-      this.showSheet(this.tabSheet(`BOM APETITE! FIADO EM ${reais(tab)}.`), 'page');
+      this.showSheet(this.tabSheet(L(`BOM APETITE! FIADO EM ${reais(tab)}.`, `ENJOY! TAB AT ${reais(tab)}.`)), 'page');
     };
     const buttons: SheetButton[] = [];
     if (money.tab > 0 && money.cash > 0) {
-      buttons.push({ ...tape, label: `PAGAR ${reais(Math.min(money.tab, money.cash))}`, run: () => { const got = deps.payTab(); this.showSheet(this.tabSheet(`PAGOU ${reais(got)}.`), 'page'); } });
-      buttons.push({ ...second, label: 'PRATO FEITO, NO FIADO', run: eat });
-    } else buttons.push({ ...tape, label: 'PRATO FEITO', run: eat });
+      buttons.push({ ...tape, label: L(`PAGAR ${reais(Math.min(money.tab, money.cash))}`, `PAY ${reais(Math.min(money.tab, money.cash))}`), run: () => { const got = deps.payTab(); this.showSheet(this.tabSheet(L(`PAGOU ${reais(got)}.`, `PAID ${reais(got)}.`)), 'page'); } });
+      buttons.push({ ...second, label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: eat });
+    } else buttons.push({ ...tape, label: L('PRATO FEITO', 'PLATE OF THE DAY'), run: eat });
     return { art: 'fiado', texts, buttons };
   }
 
@@ -858,7 +862,7 @@ export class Hangar {
     const cast = this.deps.forecast!();
     const read = tomorrow ? cast.read!.tomorrow : cast.read!.today;
     const { tube, dial, note } = AREAS.previsao;
-    const lines = tomorrow ? cast.tomorrow : [...cast.today, '', `AMANHÃ: ${cast.tomorrow[0]}`];
+    const lines = tomorrow ? cast.tomorrow : [...cast.today, '', L(`AMANHÃ: ${cast.tomorrow[0]}`, `TOMORROW: ${cast.tomorrow[0]}`)];
     const marks = (c: Ctx): void => {
       // The thermometer: 0 to 40 °C up the tube, a tick every 5 and a number every 10; the mercury at the high.
       const bottom = tube.y + tube.h - 14;
@@ -878,7 +882,7 @@ export class Hangar {
       }
       drawText(c, '0', dial.x - 36, dial.y + 34, INK, 'center');
       drawText(c, '100', dial.x + 36, dial.y + 34, INK, 'center');
-      drawText(c, 'UMIDADE', dial.x, dial.y + 18, INK, 'center');
+      drawText(c, L('UMIDADE', 'HUMIDITY'), dial.x, dial.y + 18, INK, 'center');
       drawText(c, `${read.humidity}%`, dial.x, dial.y + 36, RED, 'center');
       const a = angle(Math.max(0, Math.min(100, read.humidity)));
       for (let r = -6; r < dial.r - 14; r += 1) rect(c, Math.round(dial.x + Math.cos(a) * r), Math.round(dial.y + Math.sin(a) * r), 2, 2, RED);
@@ -886,7 +890,7 @@ export class Hangar {
     };
     return {
       art: 'previsao',
-      texts: [{ x: note.x + 6, y: note.y + 6, w: note.w - 12, lines: [tomorrow ? `AMANHÃ, ${cast.date}` : 'O TEMPO, NO JORNAL', '', ...lines], step: 11 }],
+      texts: [{ x: note.x + 6, y: note.y + 6, w: note.w - 12, lines: [tomorrow ? L(`AMANHÃ, ${cast.date}`, `TOMORROW, ${cast.date}`) : L('O TEMPO, NO JORNAL', 'THE WEATHER, IN THE PAPER'), '', ...lines], step: 11 }],
       buttons: [],
       marks,
     };
@@ -928,8 +932,8 @@ export class Hangar {
     return {
       art: 'calendario',
       texts: [
-        { ...title, lines: [`${MONTHS[month]} DE ${year}`], align: 'center', card: true, colour: RED },
-        { ...side, card: true, lines: [`DIA ${day.number} · ${day.clock}`, 'O EXPEDIENTE ACABA ÀS 16:20.', '', `CAPÍTULO ${chapter.n}:`, chapter.title, '', chapter.goal] },
+        { ...title, lines: [L(`${MONTHS[month]} DE ${year}`, `${MONTHS[month]} ${year}`)], align: 'center', card: true, colour: RED },
+        { ...side, card: true, lines: [L(`DIA ${day.number} · ${day.clock}`, `DAY ${day.number} · ${day.clock}`), L('O EXPEDIENTE ACABA ÀS 16:20.', 'WORK ENDS AT 16:20.'), '', L(`CAPÍTULO ${chapter.n}:`, `CHAPTER ${chapter.n}:`), chapter.title, '', chapter.goal] },
       ],
       buttons: [],
       marks,
@@ -1030,16 +1034,16 @@ export class Hangar {
     const day = this.deps.day();
     const tanks = this.deps.tanks();
     const cash = reais(this.deps.money().cash);
-    const top = hangar ? `DIA ${day.number} · ${day.clock} · ${cash} · CALDA ${Math.round(tanks.calda * 100)}% · COMBUSTÍVEL ${Math.round(tanks.fuel * 100)}%` : `${SCENE_TITLES[this.scene]} · DIA ${day.number} · ${day.clock} · ${cash}`;
+    const top = hangar ? L(`DIA ${day.number} · ${day.clock} · ${cash} · CALDA ${Math.round(tanks.calda * 100)}% · COMBUSTÍVEL ${Math.round(tanks.fuel * 100)}%`, `DAY ${day.number} · ${day.clock} · ${cash} · MIX ${Math.round(tanks.calda * 100)}% · FUEL ${Math.round(tanks.fuel * 100)}%`) : L(`${SCENE_TITLES[this.scene]} · DIA ${day.number} · ${day.clock} · ${cash}`, `${SCENE_TITLES[this.scene]} · DAY ${day.number} · ${day.clock} · ${cash}`);
     card(c, 4, 4, textWidth(top) + 10, LINE_HEIGHT + 8);
     drawText(c, top, 9, 8, INK);
-    if (!this.help) drawText(c, 'F1: AJUDA', HANGAR_W - 6, HANGAR_H - 12, CREAM, 'right');
+    if (!this.help) drawText(c, L('F1: AJUDA', 'F1: HELP'), HANGAR_W - 6, HANGAR_H - 12, CREAM, 'right');
     if (this.filling >= 0) {
       const w = 160;
       const x = 480;
       const y = 196;
       card(c, x - 4, y - 16, w + 8, 30);
-      drawText(c, 'ENCHENDO', x, y - 12, INK);
+      drawText(c, L('ENCHENDO', 'REFILLING'), x, y - 12, INK);
       rect(c, x, y, w, 8, INK);
       rect(c, x + 1, y + 1, Math.round((w - 2) * Math.min(1, this.filling / FILL_SECONDS)), 6, OCHRE);
     }
@@ -1063,7 +1067,7 @@ export class Hangar {
 
   private drawNote(c: Ctx, note: NonNullable<Hangar['note']>): void {
     const actions = note.actions ?? (note.action ? [note.action] : []);
-    const buttonsW = actions.reduce((sum, action) => sum + textWidth(action.label) + 20, 0) + (actions.length ? textWidth('FORA: FECHAR') + 10 : 0);
+    const buttonsW = actions.reduce((sum, action) => sum + textWidth(action.label) + 20, 0) + (actions.length ? textWidth(L('FORA: FECHAR', 'OUTSIDE: CLOSE')) + 10 : 0);
     const w = Math.max(textWidth(note.title), buttonsW, ...note.lines.map((text) => textWidth(text))) + 24;
     const h = (note.lines.length + 1) * (LINE_HEIGHT + 3) + 30;
     const x = Math.floor((HANGAR_W - w) / 2);
@@ -1071,7 +1075,7 @@ export class Hangar {
     card(c, x, y, w, h);
     drawText(c, note.title, x + 12, y + 10, RED);
     note.lines.forEach((text, index) => drawText(c, text, x + 12, y + 26 + index * (LINE_HEIGHT + 3), INK));
-    drawText(c, actions.length ? 'FORA: FECHAR' : 'CLIQUE PARA FECHAR', x + w - 8, y + h - 12, OCHRE, 'right');
+    drawText(c, actions.length ? L('FORA: FECHAR', 'OUTSIDE: CLOSE') : L('CLIQUE PARA FECHAR', 'CLICK TO CLOSE'), x + w - 8, y + h - 12, OCHRE, 'right');
     this.noteButtons = [];
     let bx = x + 10;
     for (const action of actions) {

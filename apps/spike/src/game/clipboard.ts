@@ -25,22 +25,23 @@ import { reais, type Ledger } from './economy';
 import type { GpuInfo } from './gpu-info';
 import { KEY_ACTIONS, bindable, keyName } from './keys';
 import { KNOB, MARK, SWITCH, SQUARE, TAPE, WIDE_H, onSheet, penMark, slider, squareButton, switchButton, tape, wideButton, wideFor, icon, type ButtonState, type IconName } from './ui-sheet';
+import { L } from './lang.ts';
 
 export type ClipboardTab = 'os' | 'mapa' | 'contas' | 'piloto' | 'menu' | 'salvar';
 type MenuPage = 'video' | 'som' | 'controles' | 'teclas';
 const MENU_PAGES: readonly { id: MenuPage; label: string }[] = [
-  { id: 'video', label: 'VÍDEO' },
-  { id: 'som', label: 'SOM' },
-  { id: 'controles', label: 'CONTROLES' },
-  { id: 'teclas', label: 'TECLAS' },
+  { id: 'video', label: L('VÍDEO', 'VIDEO') },
+  { id: 'som', label: L('SOM', 'SOUND') },
+  { id: 'controles', label: L('CONTROLES', 'CONTROLS') },
+  { id: 'teclas', label: L('TECLAS', 'KEYS') },
 ];
 const TABS: readonly { id: ClipboardTab; label: string; colour: string }[] = [
-  { id: 'os', label: 'O.S.', colour: '#efe0bb' },
-  { id: 'mapa', label: 'MAPA', colour: '#d9b064' },
-  { id: 'contas', label: 'CONTAS', colour: '#8fb3a0' },
-  { id: 'piloto', label: 'PILOTO', colour: '#b7a2c4' },
+  { id: 'os', label: L('O.S.', 'JOBS'), colour: '#efe0bb' },
+  { id: 'mapa', label: L('MAPA', 'MAP'), colour: '#d9b064' },
+  { id: 'contas', label: L('CONTAS', 'MONEY'), colour: '#8fb3a0' },
+  { id: 'piloto', label: L('PILOTO', 'PILOT'), colour: '#b7a2c4' },
   { id: 'menu', label: 'MENU', colour: '#a9b07a' },
-  { id: 'salvar', label: 'SALVAR', colour: '#c77a62' },
+  { id: 'salvar', label: L('SALVAR', 'SAVE'), colour: '#c77a62' },
 ];
 
 const W = 400;
@@ -463,11 +464,11 @@ export class Clipboard {
     };
     write('numero', pilot.registration, 27, '#8a2618');
     write('nome', pilot.name, 24);
-    write('cpf', 'HORAS DE VOO:', 15, '#4a3322', -12);
+    write('cpf', L('HORAS DE VOO:', 'FLIGHT HOURS:'), 15, '#4a3322', -12);
     write('cpf', `${pilot.hours} H`, 24, ink, 10);
     write('aeronave', pilot.aircraft, 21);
-    write('brasao', `ESTÁGIO ${pilot.stage}`, 17, '#6a2a18', -26, 'center');
-    write('brasao', `DIA ${pilot.day}`, 30, '#6a2a18', 10, 'center');
+    write('brasao', L(`ESTÁGIO ${pilot.stage}`, `STAGE ${pilot.stage}`), 17, '#6a2a18', -26, 'center');
+    write('brasao', L(`DIA ${pilot.day}`, `DAY ${pilot.day}`), 30, '#6a2a18', 10, 'center');
     write('brasao', pilot.date, 15, '#6a2a18', 36, 'center');
     write('nascimento', String(pilot.born % 100).padStart(2, '0'), 25, '#3a2618', 1, 'center');
     write('emissao', String(pilot.issued), 25, '#3a2618', 1);
@@ -588,9 +589,9 @@ export class Clipboard {
     if (this.tab === 'mapa' && this.clipLayer.style.display !== 'none') this.drawClipLayer();
     if (this.tab === 'os' || this.tab === 'menu' || this.tab === 'salvar' || this.tab === 'contas') {
       const paper = this.rects.paper;
-      const w = wideFor('FECHAR');
+      const w = wideFor(L('FECHAR', 'CLOSE'));
       const fy = this.tab === 'salvar' ? this.saveRow : paper.y + paper.h - WIDE_H - 6;
-      this.button(c, paper.x + paper.w - w - 8, fy, w, 'FECHAR', () => this.deps.close());
+      this.button(c, paper.x + paper.w - w - 8, fy, w, L('FECHAR', 'CLOSE'), () => this.deps.close());
     }
     if (this.messageLeft > 0 && this.message) {
       const w = textWidth(this.message) + 12;
@@ -658,22 +659,22 @@ export class Clipboard {
     const order = this.deps.order();
     const score = this.deps.score();
     const top = Math.max(paper.y + 6, this.rects.clip.y + this.rects.clip.h + 3);
-    drawText(c, `ORDEM DE SERVIÇO ${String(order.number).padStart(2, '0')}`, x, top, INK);
+    drawText(c, L(`ORDEM DE SERVIÇO ${String(order.number).padStart(2, '0')}`, `WORK ORDER ${String(order.number).padStart(2, '0')}`), x, top, INK);
     drawText(c, this.deps.clock(), paper.x + paper.w - 64, top, INK, 'right');
     drawText(c, order.farm, x, top + 12, RED);
     drawText(c, `${order.crop} · ${order.product}`, x, top + 24, INK);
     const pay = this.deps.pay();
-    drawText(c, `PAGA ${reais(pay.full)} · ASSIM: ${reais(pay.now)}`, x, top + 36, '#2f5a2a');
-    drawText(c, 'BARRA A 3-7 M DA LAVOURA · META 90%', x, top + 46, '#4a3a2a');
+    drawText(c, L(`PAGA ${reais(pay.full)} · ASSIM: ${reais(pay.now)}`, `PAYS ${reais(pay.full)} · AS IS: ${reais(pay.now)}`), x, top + 36, '#2f5a2a');
+    drawText(c, L('BARRA A 3-7 M DA LAVOURA · META 90%', 'BOOM 3-7 M OVER THE CROP · GOAL 90%'), x, top + 46, '#4a3a2a');
     stampRotated(c, this.deps.stamp(), paper.x + paper.w - 34, top + 22, -0.3, 0.85);
     // The sketch, twice its size in the corner.
     const sketch = this.deps.sketch();
     const sy = top + 58;
     c.drawImage(sketch, x, sy, sketch.width * 2, sketch.height * 2);
     const bars: [string, number, string, number | null][] = [
-      ['COBERTURA', score.coverage, GREEN, 0.9],
-      ['SOBREPOSIÇÃO', score.overlap, OCHRE, null],
-      ['DERIVA FORA', score.drift, RED, null],
+      [L('COBERTURA', 'COVERAGE'), score.coverage, GREEN, 0.9],
+      [L('SOBREPOSIÇÃO', 'OVERLAP'), score.overlap, OCHRE, null],
+      [L('DERIVA FORA', 'DRIFT OFF'), score.drift, RED, null],
     ];
     const by = sy + sketch.height * 2 + 8;
     bars.forEach(([label, value, colour, goal], index) => {
@@ -700,26 +701,26 @@ export class Clipboard {
     const paper = this.rects.paper;
     const x = paper.x + 10;
     let y = Math.max(paper.y + 6, this.rects.clip.y + this.rects.clip.h + 3);
-    drawText(c, 'CARTEIRA DE PILOTO AGRÍCOLA', x, y, RED);
+    drawText(c, L('CARTEIRA DE PILOTO AGRÍCOLA', 'AG PILOT LICENSE'), x, y, RED);
     y += 16;
     for (const line of [
-      `${pilot.name}: EM TESTE NA AERO BRASA.`,
+      L(`${pilot.name}: EM TESTE NA AERO BRASA.`, `${pilot.name}: ON TRIAL AT AERO BRASA.`),
       '',
-      'A DONA DULCE ENTREGA A CARTEIRA',
-      'DEPOIS DO VOO DE TESTE: DECOLE,',
-      'PULVERIZE A SOJA DE TESTE AO SUL',
-      'DA PISTA (90%) E POUSE. O RÁDIO',
-      'VAI DIZENDO O QUE FAZER.',
+      L('A DONA DULCE ENTREGA A CARTEIRA', 'DONA DULCE HANDS OVER THE LICENSE'),
+      L('DEPOIS DO VOO DE TESTE: DECOLE,', 'AFTER THE TEST FLIGHT: TAKE OFF,'),
+      L('PULVERIZE A SOJA DE TESTE AO SUL', 'SPRAY THE TEST SOY SOUTH OF'),
+      L('DA PISTA (90%) E POUSE. O RÁDIO', 'THE STRIP (90%) AND LAND. THE RADIO'),
+      L('VAI DIZENDO O QUE FAZER.', 'TELLS YOU WHAT TO DO.'),
       '',
-      `HORAS DE VOO: ${pilot.hours} H`,
-      `AERONAVE: ${pilot.aircraft}, ESTÁGIO ${pilot.stage}`,
+      L(`HORAS DE VOO: ${pilot.hours} H`, `FLIGHT HOURS: ${pilot.hours} H`),
+      L(`AERONAVE: ${pilot.aircraft}, ESTÁGIO ${pilot.stage}`, `AIRCRAFT: ${pilot.aircraft}, STAGE ${pilot.stage}`),
     ]) {
       drawText(c, line, x, y, INK);
       y += 12;
     }
     // Who already knows how to fly skips the test: the licence waits at the base.
     const skip = this.deps.skipTest;
-    if (skip) this.button(c, x, y + 4, wideFor('PULAR O TESTE', 96), 'PULAR O TESTE', () => skip());
+    if (skip) this.button(c, x, y + 4, wideFor(L('PULAR O TESTE', 'SKIP THE TEST'), 96), L('PULAR O TESTE', 'SKIP THE TEST'), () => skip());
   }
 
   /** CONTAS: the notebook of money, the totals and the statement's last lines. */
@@ -729,14 +730,14 @@ export class Clipboard {
     const x = paper.x + 10;
     const right = paper.x + paper.w - 12;
     let y = Math.max(paper.y + 6, this.rects.clip.y + this.rects.clip.h + 3);
-    drawText(c, 'CADERNETA DE CONTAS', x, y, RED);
+    drawText(c, L('CADERNETA DE CONTAS', 'ACCOUNT BOOK'), x, y, RED);
     y += 14;
     const owed = ledger.owed.reduce((sum, item) => sum + item.value, 0);
     const totals: [string, number, string][] = [
-      ['NO BOLSO', ledger.cash, '#2f5a2a'],
-      ['DEVE À DONA DULCE', ledger.debt, RED],
-      ['FIADO NO BAR', ledger.tab, INK],
-      ['A RECEBER NA COOPERATIVA', owed, '#2f5a2a'],
+      [L('NO BOLSO', 'IN POCKET'), ledger.cash, '#2f5a2a'],
+      [L('DEVE À DONA DULCE', 'OWED TO DONA DULCE'), ledger.debt, RED],
+      [L('FIADO NO BAR', 'BAR TAB'), ledger.tab, INK],
+      [L('A RECEBER NA COOPERATIVA', 'DUE FROM THE CO-OP'), owed, '#2f5a2a'],
     ];
     for (const [label, value, colour] of totals) {
       drawText(c, label, x, y, INK);
@@ -746,12 +747,12 @@ export class Clipboard {
     y += 4;
     rect(c, x, y, right - x, 1, '#8a7a5a');
     y += 5;
-    drawText(c, 'EXTRATO', x, y, RED);
+    drawText(c, L('EXTRATO', 'STATEMENT'), x, y, RED);
     y += 12;
     const room = Math.max(1, Math.floor((paper.y + paper.h - WIDE_H - 10 - y) / 10));
     const lines = ledger.entries.slice(-room).reverse();
     for (const entry of lines) {
-      drawText(c, `DIA ${entry.day}`, x, y, '#4a3a2a');
+      drawText(c, L(`DIA ${entry.day}`, `DAY ${entry.day}`), x, y, '#4a3a2a');
       drawText(c, entry.text.slice(0, 30), x + 44, y, INK);
       const shown = entry.value === 0 ? '-' : entry.value > 0 ? `+${reais(entry.value)}` : reais(entry.value);
       drawText(c, shown, right, y, entry.value < 0 ? RED : '#2f5a2a', 'right');
@@ -792,38 +793,38 @@ export class Clipboard {
     const gpu = this.deps.menu.gpu();
     const x = paper.x + 10;
     let y = Math.max(paper.y + 6, this.rects.clip.y + this.rects.clip.h + 3);
-    drawText(c, 'JOGO LENTO? A PLACA DE VÍDEO', x, y, RED);
+    drawText(c, L('JOGO LENTO? A PLACA DE VÍDEO', 'GAME SLOW? THE GRAPHICS CARD'), x, y, RED);
     y += 14;
-    drawText(c, 'O JOGO ESTÁ DESENHANDO NA:', x, y, INK);
+    drawText(c, L('O JOGO ESTÁ DESENHANDO NA:', 'THE GAME IS DRAWING ON:'), x, y, INK);
     y += 11;
     drawText(c, gpu.name, x + 8, y, gpu.software || gpu.integrated ? RED : '#2f5a2a');
     y += 11;
     const verdict = gpu.software
-      ? ['SEM PLACA: O NAVEGADOR DESENHA NO PROCESSADOR.', 'LIGUE A ACELERAÇÃO DE HARDWARE (PASSO 3).']
+      ? [L('SEM PLACA: O NAVEGADOR DESENHA NO PROCESSADOR.', 'NO CARD: THE BROWSER DRAWS ON THE CPU.'), L('LIGUE A ACELERAÇÃO DE HARDWARE (PASSO 3).', 'TURN ON HARDWARE ACCELERATION (STEP 3).')]
       : gpu.integrated
-        ? ['ESSA É A PLACA DO PROCESSADOR, A MAIS FRACA.', 'SE O NOTEBOOK TEM OUTRA, SIGA OS PASSOS.']
-        : ['ESSA É A PLACA BOA. SE AINDA ESTIVER LENTO,', 'BAIXE A QUALIDADE AQUI NO MENU.'];
+        ? [L('ESSA É A PLACA DO PROCESSADOR, A MAIS FRACA.', "THAT'S THE CPU'S BUILT-IN CARD, THE WEAKER ONE."), L('SE O NOTEBOOK TEM OUTRA, SIGA OS PASSOS.', 'IF THE LAPTOP HAS ANOTHER, FOLLOW THE STEPS.')]
+        : [L('ESSA É A PLACA BOA. SE AINDA ESTIVER LENTO,', "THAT'S THE GOOD CARD. IF IT'S STILL SLOW,"), L('BAIXE A QUALIDADE AQUI NO MENU.', 'LOWER THE QUALITY HERE IN THE MENU.')];
     for (const line of verdict) {
       drawText(c, line, x, y, INK);
       y += 11;
     }
     y += 5;
     for (const line of [
-      'NOTEBOOK COM DUAS PLACAS: MANDE O NAVEGADOR',
-      'PARA A FORTE.',
-      '1. WINDOWS: CONFIGURAÇÕES > SISTEMA > TELA >',
-      '   GRÁFICOS > O NAVEGADOR > ALTO DESEMPENHO.',
-      '2. OU NO PAINEL DA PLACA DE VÍDEO: CONFIGURAR',
-      '   3D > POR PROGRAMA > O NAVEGADOR > ALTO DESEMPENHO.',
-      '3. NO NAVEGADOR: CONFIGURAÇÕES > SISTEMA >',
-      '   ACELERAÇÃO DE HARDWARE LIGADA.',
-      '4. FECHE E ABRA O NAVEGADOR. PARA CONFERIR,',
-      '   DIGITE CHROME://GPU OU EDGE://GPU NO ENDEREÇO.',
+      L('NOTEBOOK COM DUAS PLACAS: MANDE O NAVEGADOR', 'LAPTOP WITH TWO CARDS: SEND THE BROWSER'),
+      L('PARA A FORTE.', 'TO THE STRONG ONE.'),
+      L('1. WINDOWS: CONFIGURAÇÕES > SISTEMA > TELA >', '1. WINDOWS: SETTINGS > SYSTEM > DISPLAY >'),
+      L('   GRÁFICOS > O NAVEGADOR > ALTO DESEMPENHO.', '   GRAPHICS > THE BROWSER > HIGH PERFORMANCE.'),
+      L('2. OU NO PAINEL DA PLACA DE VÍDEO: CONFIGURAR', "2. OR IN THE GRAPHICS CARD'S PANEL: MANAGE"),
+      L('   3D > POR PROGRAMA > O NAVEGADOR > ALTO DESEMPENHO.', '   3D > PER PROGRAM > THE BROWSER > HIGH PERFORMANCE.'),
+      L('3. NO NAVEGADOR: CONFIGURAÇÕES > SISTEMA >', '3. IN THE BROWSER: SETTINGS > SYSTEM >'),
+      L('   ACELERAÇÃO DE HARDWARE LIGADA.', '   HARDWARE ACCELERATION ON.'),
+      L('4. FECHE E ABRA O NAVEGADOR. PARA CONFERIR,', '4. CLOSE AND REOPEN THE BROWSER. TO CHECK,'),
+      L('   DIGITE CHROME://GPU OU EDGE://GPU NO ENDEREÇO.', '   TYPE CHROME://GPU OR EDGE://GPU IN THE ADDRESS BAR.'),
     ]) {
       drawText(c, line, x, y, INK);
       y += 11;
     }
-    this.button(c, x, y + 4, wideFor('VOLTAR', 64), 'VOLTAR', () => {
+    this.button(c, x, y + 4, wideFor(L('VOLTAR', 'BACK'), 64), L('VOLTAR', 'BACK'), () => {
       this.gpuHelp = false;
     });
   }
@@ -863,34 +864,34 @@ export class Clipboard {
       return at;
     };
     if (this.menuPage === 'video') {
-      const qualityY = row('QUALIDADE', 'qualidade');
+      const qualityY = row(L('QUALIDADE', 'QUALITY'), 'qualidade');
       this.button(c, control, qualityY, 96, menu.quality(), () => menu.cycleQuality());
-      const lookY = row('VISUAL', 'video');
+      const lookY = row(L('VISUAL', 'LOOK'), 'video');
       this.button(c, control, lookY, 96, menu.look(), () => menu.toggleLook());
-      if (menu.lookPending()) drawText(c, 'AO REINICIAR', control + 100, lookY + 6, RED);
-      const guidesY = row('GUIAS NA TELA', 'video');
+      if (menu.lookPending()) drawText(c, L('AO REINICIAR', 'ON RESTART'), control + 100, lookY + 6, RED);
+      const guidesY = row(L('GUIAS NA TELA', 'ON-SCREEN GUIDES'), 'video');
       this.toggle(c, control, guidesY + 3, menu.guides(), () => menu.toggleGuides());
-      const dioramaY = row('EFEITO MAQUETE', 'video');
+      const dioramaY = row(L('EFEITO MAQUETE', 'TILT-SHIFT'), 'video');
       this.toggle(c, control, dioramaY + 3, menu.diorama(), () => menu.toggleDiorama());
-      if (menu.diorama() && !menu.dioramaShows()) drawText(c, 'SÓ NA ALTA', control + SWITCH.w + 6, dioramaY + 6, RED);
-      const fullY = row('TELA CHEIA', 'tela-cheia');
+      if (menu.diorama() && !menu.dioramaShows()) drawText(c, L('SÓ NA ALTA', 'HIGH ONLY'), control + SWITCH.w + 6, dioramaY + 6, RED);
+      const fullY = row(L('TELA CHEIA', 'FULL SCREEN'), 'tela-cheia');
       this.toggle(c, control, fullY + 3, menu.fullscreen(), () => menu.toggleFullscreen());
-      const gpuY = row('PLACA DE VÍDEO', 'video');
-      this.button(c, control, gpuY, 96, 'AJUDA', () => {
+      const gpuY = row(L('PLACA DE VÍDEO', 'GRAPHICS CARD'), 'video');
+      this.button(c, control, gpuY, 96, L('AJUDA', 'HELP'), () => {
         this.gpuHelp = true;
       });
       const weak = menu.gpu();
-      if (weak.integrated || weak.software) drawText(c, 'JOGO LENTO?', control + 100, gpuY + 6, RED);
+      if (weak.integrated || weak.software) drawText(c, L('JOGO LENTO?', 'GAME SLOW?'), control + 100, gpuY + 6, RED);
       if (menu.debug()) {
-        const at = row('CONSERVAÇÃO (DEBUG)');
+        const at = row(L('CONSERVAÇÃO (DEBUG)', 'CONDITION (DEBUG)'));
         this.button(c, control, at, 140, menu.conservation(), () => menu.cycleConservation());
       }
       return;
     }
     if (this.menuPage === 'som') {
-      const engineY = row('SOM DO MOTOR', 'som');
+      const engineY = row(L('SOM DO MOTOR', 'ENGINE SOUND'), 'som');
       this.button(c, control, engineY, 96, menu.engine(), () => menu.toggleEngine());
-      for (const [kind, label, name] of [['master', 'VOLUME GERAL', 'som'], ['radio', 'VOLUME DO RÁDIO', 'radio'], ['voices', 'VOLUME DAS VOZES', 'radio'], ['music', 'VOLUME DA MÚSICA', 'som']] as const) {
+      for (const [kind, label, name] of [['master', L('VOLUME GERAL', 'MASTER VOLUME'), 'som'], ['radio', L('VOLUME DO RÁDIO', 'RADIO VOLUME'), 'radio'], ['voices', L('VOLUME DAS VOZES', 'VOICES VOLUME'), 'radio'], ['music', L('VOLUME DA MÚSICA', 'MUSIC VOLUME'), 'som']] as const) {
         const at = row(label, name);
         this.sliderRow(c, control, at, menu.volume(kind), (value) => menu.setVolume(kind, value));
         drawText(c, percent(menu.volume(kind)), control + 166, at + 6, INK, 'right');
@@ -898,11 +899,11 @@ export class Clipboard {
       return;
     }
     // CONTROLES.
-    const pitchY = row('MOUSE: CIMA/BAIXO INVERTIDO', 'mouse');
+    const pitchY = row(L('MOUSE: CIMA/BAIXO INVERTIDO', 'MOUSE: INVERT UP/DOWN'), 'mouse');
     this.toggle(c, control + 60, pitchY + 3, menu.invertPitch(), () => menu.toggleInvertPitch());
-    const rollY = row('MOUSE: LADOS INVERTIDOS', 'mouse');
+    const rollY = row(L('MOUSE: LADOS INVERTIDOS', 'MOUSE: INVERT SIDES'), 'mouse');
     this.toggle(c, control + 60, rollY + 3, menu.invertRoll(), () => menu.toggleInvertRoll());
-    const shakeY = row('SACUDIDA DA CÂMERA', 'sacudida');
+    const shakeY = row(L('SACUDIDA DA CÂMERA', 'CAMERA SHAKE'), 'sacudida');
     this.sliderRow(c, control, shakeY, menu.shake(), (value) => {
       // Three stops: none, half, all.
       const stop = value < 0.25 ? 0 : value < 0.75 ? 0.5 : 1;
@@ -910,8 +911,8 @@ export class Clipboard {
     });
     drawText(c, `${Math.round(menu.shake() * 100)}%`, control + 166, shakeY + 6, INK, 'right');
     if (this.solo) return;
-    const quitY = row('SAIR DO JOGO');
-    this.button(c, control, quitY, wideFor('CLIQUE DE NOVO', 96), this.quitArmed ? 'CLIQUE DE NOVO' : 'SAIR', () => {
+    const quitY = row(L('SAIR DO JOGO', 'QUIT GAME'));
+    this.button(c, control, quitY, wideFor(L('CLIQUE DE NOVO', 'CLICK AGAIN'), 96), this.quitArmed ? L('CLIQUE DE NOVO', 'CLICK AGAIN') : L('SAIR', 'QUIT'), () => {
       if (this.quitArmed) menu.quit();
       this.quitArmed = !this.quitArmed;
     }, this.quitArmed ? RED : undefined);
@@ -936,11 +937,11 @@ export class Clipboard {
         this.listening = waiting ? null : action.id;
       }, waiting ? RED : undefined);
     });
-    this.button(c, x, bottom, wideFor('PADRÃO', 60), 'PADRÃO', () => {
+    this.button(c, x, bottom, wideFor(L('PADRÃO', 'DEFAULT'), 60), L('PADRÃO', 'DEFAULT'), () => {
       menu.resetKeys();
       this.listening = null;
     });
-    if (this.listening) drawText(c, 'APERTE A TECLA · ESC DESISTE', x + 70, bottom + 6, RED);
+    if (this.listening) drawText(c, L('APERTE A TECLA · ESC DESISTE', 'PRESS THE KEY · ESC CANCELS'), x + 70, bottom + 6, RED);
   }
 
   private thumb(state: SaveState): HTMLImageElement | null {
@@ -965,7 +966,7 @@ export class Clipboard {
   private drawSaves(c: Ctx): void {
     const paper = this.rects.paper;
     const top = Math.max(paper.y + 6, this.rects.clip.y + this.rects.clip.h + 3);
-    drawText(c, 'SALVAR E CARREGAR', paper.x + 10, top, RED);
+    drawText(c, L('SALVAR E CARREGAR', 'SAVE AND LOAD'), paper.x + 10, top, RED);
     const slots = this.deps.slots();
     const pw = POLAROID.w * 2;
     const ph = POLAROID.h * 2;
@@ -991,20 +992,20 @@ export class Clipboard {
     const by = y0 + ph + 10;
     this.saveRow = by;
     let bx = paper.x + 8;
-    this.button(c, bx, by, wideFor('SALVAR'), 'SALVAR', () => {
-      this.note(this.deps.save(this.picked) ? `SALVO NO ESPAÇO ${this.picked + 1}` : 'NÃO DEU PARA SALVAR');
+    this.button(c, bx, by, wideFor(L('SALVAR', 'SAVE')), L('SALVAR', 'SAVE'), () => {
+      this.note(this.deps.save(this.picked) ? L(`SALVO NO ESPAÇO ${this.picked + 1}`, `SAVED IN SLOT ${this.picked + 1}`) : L('NÃO DEU PARA SALVAR', 'COULD NOT SAVE'));
     });
-    bx += wideFor('SALVAR') + 4;
+    bx += wideFor(L('SALVAR', 'SAVE')) + 4;
     if (slot) {
-      this.button(c, bx, by, wideFor('CARREGAR'), 'CARREGAR', () => {
-        if (!this.deps.load(this.picked)) this.note('NÃO DEU PARA CARREGAR');
+      this.button(c, bx, by, wideFor(L('CARREGAR', 'LOAD')), L('CARREGAR', 'LOAD'), () => {
+        if (!this.deps.load(this.picked)) this.note(L('NÃO DEU PARA CARREGAR', 'COULD NOT LOAD'));
       });
-      bx += wideFor('CARREGAR') + 4;
-      const label = this.eraseArmed ? 'DE NOVO' : 'APAGAR';
+      bx += wideFor(L('CARREGAR', 'LOAD')) + 4;
+      const label = this.eraseArmed ? L('DE NOVO', 'AGAIN') : L('APAGAR', 'DELETE');
       this.button(c, bx, by, wideFor(label, 48), label, () => {
         if (this.eraseArmed) {
           this.deps.erase(this.picked);
-          this.note(`ESPAÇO ${this.picked + 1} APAGADO`);
+          this.note(L(`ESPAÇO ${this.picked + 1} APAGADO`, `SLOT ${this.picked + 1} DELETED`));
         }
         this.eraseArmed = !this.eraseArmed;
       }, this.eraseArmed ? RED : undefined);
@@ -1028,7 +1029,7 @@ export class Clipboard {
     if (picture) c.drawImage(picture, px0, py0, photo.w * k, photo.h * k);
     else if (!slot) {
       for (let py = 0; py < photo.h * k; py += 4) for (let px = (py / 4) % 2 ? 2 : 0; px < photo.w * k; px += 4) dot(c, px0 + px, py0 + py, '#2c2622');
-      drawText(c, 'VAZIO', px0 + (photo.w * k) / 2, py0 + (photo.h * k) / 2 - 3, PAPER_SHADE, 'center');
+      drawText(c, L('VAZIO', 'EMPTY'), px0 + (photo.w * k) / 2, py0 + (photo.h * k) / 2 - 3, PAPER_SHADE, 'center');
     }
     const when = slot ? polaroidDate(slot.savedAt) : null;
     drawText(c, when ? `${when.day} ${when.time}` : '--/--/--', x + (strip.x + strip.w / 2) * k, y + strip.y * k + Math.floor((strip.h * k - 7) / 2), '#4a3a2a', 'center');

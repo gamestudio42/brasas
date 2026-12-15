@@ -13,6 +13,7 @@
  *
  * Pure: no DOM. It runs in the tests.
  */
+import { L } from './lang.ts';
 /** The expressions the story's lines ask for; each person's sheet has its own, and NEAREST picks. */
 export type Mood = 'neutro' | 'alegre' | 'rindo' | 'serio' | 'bravo' | 'surpreso' | 'preocupado' | 'pensativo';
 /** A line's expression: a mood, or one of the speaker's own (SHEETS). */
@@ -71,14 +72,14 @@ export const CAST: Record<Character, CastMember> = {
   rosalia: { name: 'DONA ROSÁLIA', side: 'right' },
   ozias: { name: 'SEU OZIAS', side: 'right' },
   bile: { name: 'BILÉ', side: 'right' },
-  haroldo: { name: 'DOUTOR HAROLDO', side: 'right' },
+  haroldo: { name: L('DOUTOR HAROLDO', 'DR. HAROLDO'), side: 'right' },
   cida: { name: 'CIDA', side: 'right' },
-  bar: { name: 'O DONO DO BAR', side: 'right' },
+  bar: { name: L('O DONO DO BAR', 'THE BAR OWNER'), side: 'right' },
   kaminski: { name: 'SEU KAMINSKI', side: 'right' },
-  vidal: { name: 'CAPITÃO VIDAL', side: 'right' },
+  vidal: { name: L('CAPITÃO VIDAL', 'CAPTAIN VIDAL'), side: 'right' },
   tiao: { name: 'TIÃO', side: 'right' },
   nenem: { name: 'NENÉM', side: 'right' },
-  mulher: { name: 'A MULHER', side: 'right' },
+  mulher: { name: L('A MULHER', 'THE WOMAN'), side: 'right' },
 };
 
 /** The face of `who`'s sheet for `wanted`: their own if they have it, else the nearest to the mood. */

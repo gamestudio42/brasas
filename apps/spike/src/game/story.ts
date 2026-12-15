@@ -16,6 +16,7 @@
  * Pure: no DOM. It runs in the tests.
  */
 import type { Character, Expression } from './portraits';
+import { L } from './lang.ts';
 
 /** What a screen is drawn as in code, until its art comes (photo-novel.ts). */
 export type StoryScene = 'tow' | 'hangar' | 'sunset' | 'plain' | 'night' | 'paper';
@@ -38,10 +39,10 @@ export interface Chapter {
 }
 
 export const CHAPTERS: readonly Chapter[] = [
-  { n: 1, title: 'O TESTE', goal: 'VOO DE TESTE: A SOJA AO SUL DA PISTA (90%) E POUSAR' },
-  { n: 2, title: 'CAINDO AOS PEDAÇOS', goal: 'REVISAR O MOTOR E TROCAR O RÁDIO: ESTÁGIO 1' },
-  { n: 3, title: 'A CIDADE DE OLHO', goal: 'ALINHAR A ASA E TROCAR OS CABOS: ESTÁGIO 2' },
-  { n: 4, title: 'SERIEMA ZERO', goal: 'BARRA, BICOS E PAINEL (ESTÁGIO 3) E A DÍVIDA PAGA' },
+  { n: 1, title: L('O TESTE', 'THE TEST'), goal: L('VOO DE TESTE: A SOJA AO SUL DA PISTA (90%) E POUSAR', 'TEST FLIGHT: THE SOY SOUTH OF THE STRIP (90%), THEN LAND') },
+  { n: 2, title: L('CAINDO AOS PEDAÇOS', 'FALLING TO PIECES'), goal: L('REVISAR O MOTOR E TROCAR O RÁDIO: ESTÁGIO 1', 'OVERHAUL THE ENGINE AND SWAP THE RADIO: STAGE 1') },
+  { n: 3, title: L('A CIDADE DE OLHO', 'THE TOWN IS WATCHING'), goal: L('ALINHAR A ASA E TROCAR OS CABOS: ESTÁGIO 2', 'TRUE THE WING AND SWAP THE CABLES: STAGE 2') },
+  { n: 4, title: L('SERIEMA ZERO', 'SERIEMA LIKE NEW'), goal: L('BARRA, BICOS E PAINEL (ESTÁGIO 3) E A DÍVIDA PAGA', 'BOOM, NOZZLES AND PANEL (STAGE 3), AND THE DEBT PAID') },
 ];
 
 /** What the story needs to know of the game. */
@@ -128,47 +129,47 @@ export const LETTERS: readonly Letter[] = [
     n: 1,
     chapter: 2,
     from: 5,
-    name: 'CARTA DA DONA DULCE',
+    name: L('CARTA DA DONA DULCE', 'LETTER FROM DONA DULCE'),
     art: 'hud/cartas/carta-1.png',
     area: { x: 148, y: 40, w: 330, h: 272 },
-    lines: ['SANTA BRASA, MARÇO DE 1973.', '', 'MÃE, O SERIEMA CHEGOU: VERDE, FAIXA CREME,', 'CHEIRANDO A TINTA. VOEI SOZINHA SOBRE O CHAPADÃO.', 'NO BAR DISSERAM QUE MULHER NÃO AGUENTA UMA SAFRA.', 'VOU AGUENTAR DEZ.', '', 'DA SUA DULCE.'],
+    lines: [L('SANTA BRASA, MARÇO DE 1973.', 'SANTA BRASA, MARCH 1973.'), '', L('MÃE, O SERIEMA CHEGOU: VERDE, FAIXA CREME,', 'MOM, THE SERIEMA CAME: GREEN, CREAM STRIPE,'), L('CHEIRANDO A TINTA. VOEI SOZINHA SOBRE O CHAPADÃO.', 'SMELLING OF PAINT. I FLEW ALONE OVER THE CHAPADÃO.'), L('NO BAR DISSERAM QUE MULHER NÃO AGUENTA UMA SAFRA.', "AT THE BAR THEY SAY A WOMAN WON'T LAST A HARVEST."), L('VOU AGUENTAR DEZ.', "I'LL LAST TEN."), '', L('DA SUA DULCE.', 'YOUR DULCE.')],
   },
   {
     n: 2,
     chapter: 2,
     from: 10,
-    name: 'CARTA DA DONA DULCE',
+    name: L('CARTA DA DONA DULCE', 'LETTER FROM DONA DULCE'),
     art: 'hud/cartas/carta-2.png',
     area: { x: 158, y: 46, w: 210, h: 256 },
-    lines: ['SANTA BRASA, AGOSTO DE 1976.', '', 'MÃE, GEADA AÍ, SECA AQUI.', 'ANO MAGRO. O OZIAS MONTA O MOTOR', 'COM O QUE ACHA NO FERRO-VELHO', 'DO BILÉ. DIZ QUE O SERIEMA É', 'TEIMOSO IGUAL À DONA.', '', 'D.'],
+    lines: [L('SANTA BRASA, AGOSTO DE 1976.', 'SANTA BRASA, AUGUST 1976.'), '', L('MÃE, GEADA AÍ, SECA AQUI.', 'MOM, FROST THERE, DROUGHT HERE.'), L('ANO MAGRO. O OZIAS MONTA O MOTOR', 'LEAN YEAR. OZIAS BUILDS THE ENGINE'), L('COM O QUE ACHA NO FERRO-VELHO', "FROM WHAT HE FINDS AT BILÉ'S"), L('DO BILÉ. DIZ QUE O SERIEMA É', 'SCRAPYARD. SAYS THE SERIEMA IS'), L('TEIMOSO IGUAL À DONA.', 'AS STUBBORN AS ITS OWNER.'), '', 'D.'],
   },
   {
     n: 3,
     chapter: 3,
     from: 18,
-    name: 'CARTA DA DONA DULCE',
+    name: L('CARTA DA DONA DULCE', 'LETTER FROM DONA DULCE'),
     art: 'hud/cartas/carta-1.png',
     area: { x: 148, y: 40, w: 330, h: 272 },
-    lines: ['SANTA BRASA, NOVEMBRO DE 1978.', '', 'MÃE, UM TAL CAPITÃO VIDAL ABRIU EMPRESA', 'NA CIDADE E LEVOU METADE DOS MEUS CLIENTES.', 'NO BAR ELE ME CHAMA DE VOVÓ DO AR.', 'NÃO FAZ MAL: O SERIEMA AINDA É', 'O MAIS BONITO DO CÉU.', '', 'D.'],
+    lines: [L('SANTA BRASA, NOVEMBRO DE 1978.', 'SANTA BRASA, NOVEMBER 1978.'), '', L('MÃE, UM TAL CAPITÃO VIDAL ABRIU EMPRESA', 'MOM, SOME CAPTAIN VIDAL OPENED A COMPANY'), L('NA CIDADE E LEVOU METADE DOS MEUS CLIENTES.', 'IN TOWN AND TOOK HALF MY CUSTOMERS.'), L('NO BAR ELE ME CHAMA DE VOVÓ DO AR.', 'AT THE BAR HE CALLS ME GRANNY OF THE SKIES.'), L('NÃO FAZ MAL: O SERIEMA AINDA É', 'NEVER MIND: THE SERIEMA IS STILL'), L('O MAIS BONITO DO CÉU.', 'THE PRETTIEST THING IN THE SKY.'), '', 'D.'],
   },
   {
     n: 4,
     chapter: 4,
     from: 22,
-    name: 'RECIBO DO BILÉ',
+    name: L('RECIBO DO BILÉ', "BILÉ'S RECEIPT"),
     art: 'hud/cartas/carta-2.png',
     area: { x: 158, y: 46, w: 210, h: 256 },
-    lines: ['FERRO-VELHO DO BILÉ', 'SANTA BRASA, AGOSTO DE 1979.', '', '1 BOMBA DE COMBUSTÍVEL, USADA.', 'VEIO DE AVIÃO DE DEPUTADO.', '', 'PAGO À VISTA: OZIAS.', 'GARANTIA: NENHUMA.'],
+    lines: [L('FERRO-VELHO DO BILÉ', "BILÉ'S SCRAPYARD"), L('SANTA BRASA, AGOSTO DE 1979.', 'SANTA BRASA, AUGUST 1979.'), '', L('1 BOMBA DE COMBUSTÍVEL, USADA.', '1 FUEL PUMP, USED.'), L('VEIO DE AVIÃO DE DEPUTADO.', "CAME OFF A CONGRESSMAN'S PLANE."), '', L('PAGO À VISTA: OZIAS.', 'PAID IN CASH: OZIAS.'), L('GARANTIA: NENHUMA.', 'WARRANTY: NONE.')],
   },
   {
     n: 5,
     chapter: 4,
     from: 26,
-    name: 'FOTO DA DONA DULCE',
+    name: L('FOTO DA DONA DULCE', "DONA DULCE'S PHOTO"),
     art: 'hud/cartas/carta-3.png',
     // The photo fills the picture: the words go on a note pinned over its corner.
     area: { x: 14, y: 190, w: 250, h: 160, note: true },
-    lines: ['NATAL DE 1979. ESSA NÃO VAI PRO CORREIO.', '', 'O MOTOR PAROU EM CIMA DO RIO. POUSEI', 'NA VÁRZEA, NINGUÉM SE MACHUCOU. MAS A MÃO', 'TREMEU, E O VIDAL CONTOU PRA CIDADE TODA.', 'GUARDEI O MACACÃO DEBAIXO DA LONA.', 'NUNCA TIVE CORAGEM DE ABRIR O MOTOR.', 'QUEM CONSERTAR, QUE ME DIGA O QUE FOI.', '', 'D.'],
+    lines: [L('NATAL DE 1979. ESSA NÃO VAI PRO CORREIO.', 'CHRISTMAS 1979. THIS ONE STAYS UNMAILED.'), '', L('O MOTOR PAROU EM CIMA DO RIO. POUSEI', 'THE ENGINE QUIT OVER THE RIVER. I LANDED'), L('NA VÁRZEA, NINGUÉM SE MACHUCOU. MAS A MÃO', 'IN THE FLOODPLAIN, NOBODY HURT. BUT MY HAND'), L('TREMEU, E O VIDAL CONTOU PRA CIDADE TODA.', 'SHOOK, AND VIDAL TOLD THE WHOLE TOWN.'), L('GUARDEI O MACACÃO DEBAIXO DA LONA.', 'I PUT MY COVERALLS AWAY UNDER THE TARP.'), L('NUNCA TIVE CORAGEM DE ABRIR O MOTOR.', 'I NEVER HAD THE NERVE TO OPEN THE ENGINE.'), L('QUEM CONSERTAR, QUE ME DIGA O QUE FOI.', 'WHOEVER FIXES IT, TELL ME WHAT IT WAS.'), '', 'D.'],
   },
 ];
 
@@ -184,18 +185,18 @@ export function lettersFound(facts: StoryFacts): Letter[] {
 /** The notice before the title, the lore's words, on a sheet. `name` is the player's first name. */
 export function disclaimer(name: string): string[] {
   return [
-    'BRASAS É UMA OBRA DE FICÇÃO.',
-    'SANTA BRASA, A AERO BRASA E TODO MUNDO QUE MORA LÁ',
-    `SÃO INVENTADOS, INCLUSIVE O ${name},`,
-    'QUE NÃO É EXEMPLO PRA NINGUÉM.',
+    L('BRASAS É UMA OBRA DE FICÇÃO.', 'BRASAS IS A WORK OF FICTION.'),
+    L('SANTA BRASA, A AERO BRASA E TODO MUNDO QUE MORA LÁ', 'SANTA BRASA, AERO BRASA AND EVERYONE WHO LIVES THERE'),
+    L(`SÃO INVENTADOS, INCLUSIVE O ${name},`, `ARE MADE UP, ${name} INCLUDED,`),
+    L('QUE NÃO É EXEMPLO PRA NINGUÉM.', "WHO IS NOBODY'S ROLE MODEL."),
     '',
-    'O JOGO NÃO INCENTIVA O USO DE DROGAS',
-    'NEM A AVIAÇÃO IRRESPONSÁVEL.',
-    'AVIÃO AGRÍCOLA DE VERDADE É COISA SÉRIA,',
-    'PILOTADO POR GENTE TREINADA, SÓBRIA E DENTRO DA LEI.',
-    'AQUI É SÓ BRINCADEIRA.',
+    L('O JOGO NÃO INCENTIVA O USO DE DROGAS', 'THE GAME DOES NOT ENCOURAGE DRUG USE'),
+    L('NEM A AVIAÇÃO IRRESPONSÁVEL.', 'OR RECKLESS FLYING.'),
+    L('AVIÃO AGRÍCOLA DE VERDADE É COISA SÉRIA,', 'REAL CROP DUSTING IS SERIOUS BUSINESS,'),
+    L('PILOTADO POR GENTE TREINADA, SÓBRIA E DENTRO DA LEI.', 'FLOWN BY TRAINED, SOBER PEOPLE, WITHIN THE LAW.'),
+    L('AQUI É SÓ BRINCADEIRA.', 'THIS IS JUST FOR FUN.'),
     '',
-    'APERTE O CINTO.',
+    L('APERTE O CINTO.', 'BUCKLE UP.'),
   ];
 }
 
@@ -207,16 +208,16 @@ export function disclaimer(name: string): string[] {
 export function authorNote(): string[] {
   // The sheet holds 12 lines, as the notice's first.
   return [
-    'UMA CONFISSÃO DO AUTOR:',
-    'AS IMAGENS SAÍRAM DO GPT; A MÚSICA, DO SUNO.',
-    'O CÓDIGO E A MONTAGEM, DO CLAUDE (QUE É UM LINDO).',
-    'DE MIM, AS IDEIAS E HORAS E HORAS DE CONSERTO.',
-    'OS SONS, DE GRAVAÇÕES LIVRES DO FREESOUND.',
-    'O SONHO? CONTRATAR DEVS E ILUSTRADORES.',
-    'MAS ISSO ESTÁ TÃO LONGE QUANTO',
-    'AS MONTANHAS DO CHAPADÃO.',
-    'FICA O AVISO AOS MAIS SENSÍVEIS',
-    'À DESTRUIÇÃO DO PLANETA PELAS BIGTECHS.',
+    L('UMA CONFISSÃO DO AUTOR:', 'A CONFESSION FROM THE AUTHOR:'),
+    L('AS IMAGENS SAÍRAM DO GPT; A MÚSICA, DO SUNO.', 'THE PICTURES CAME FROM GPT, THE MUSIC FROM SUNO.'),
+    L('O CÓDIGO E A MONTAGEM, DO CLAUDE (QUE É UM LINDO).', 'THE CODE AND THE ASSEMBLY FROM CLAUDE (A SWEETHEART).'),
+    L('DE MIM, AS IDEIAS E HORAS E HORAS DE CONSERTO.', 'FROM ME, THE IDEAS AND HOURS AND HOURS OF FIXING.'),
+    L('OS SONS, DE GRAVAÇÕES LIVRES DO FREESOUND.', 'THE SOUNDS FROM FREE RECORDINGS ON FREESOUND.'),
+    L('O SONHO? CONTRATAR DEVS E ILUSTRADORES.', 'THE DREAM? TO HIRE DEVS AND ILLUSTRATORS.'),
+    L('MAS ISSO ESTÁ TÃO LONGE QUANTO', "BUT THAT'S AS FAR AWAY AS"),
+    L('AS MONTANHAS DO CHAPADÃO.', 'THE MOUNTAINS OF THE CHAPADÃO.'),
+    L('FICA O AVISO AOS MAIS SENSÍVEIS', 'A WORD TO THE MORE SENSITIVE'),
+    L('À DESTRUIÇÃO DO PLANETA PELAS BIGTECHS.', 'ABOUT BIG TECH WRECKING THE PLANET.'),
     '',
     'GITHUB @PARZEWSKI',
   ];
@@ -234,63 +235,63 @@ export function screenPanels(n: number, name: string, registration: string): Sto
   switch (n) {
     case 1:
       return [
-        s('plain', undefined, undefined, 'NO SUL, NO FIM DO INVERNO DE 1986.'),
-        { ...s('plain', 'mulher', 'bravo', 'E LEVA ESSE CHAPÉU FEDIDO!'), face: { x: 498, y: 86, w: 32, h: 32 } },
-        s('plain', 'juvenal', 'envergonhado', 'CALMA, BEM... EU VOLTO RICO!'),
+        s('plain', undefined, undefined, L('NO SUL, NO FIM DO INVERNO DE 1986.', 'DOWN SOUTH, LATE WINTER, 1986.')),
+        { ...s('plain', 'mulher', 'bravo', L('E LEVA ESSE CHAPÉU FEDIDO!', 'AND TAKE THAT STINKING HAT!')), face: { x: 498, y: 86, w: 32, h: 32 } },
+        s('plain', 'juvenal', 'envergonhado', L('CALMA, BEM... EU VOLTO RICO!', "EASY, HONEY... I'LL COME BACK RICH!")),
       ];
     case 2:
       return [
-        s('plain', undefined, undefined, 'SETEMBRO DE 1986. SANTA BRASA DO CHAPADÃO, GOIÁS.'),
-        s('plain', 'juvenal', 'alegre', 'PELO MENOS O CALCÁRIO NÃO COBROU A PASSAGEM.'),
+        s('plain', undefined, undefined, L('SETEMBRO DE 1986. SANTA BRASA DO CHAPADÃO, GOIÁS.', 'SEPTEMBER 1986. SANTA BRASA DO CHAPADÃO, GOIÁS.')),
+        s('plain', 'juvenal', 'alegre', L('PELO MENOS O CALCÁRIO NÃO COBROU A PASSAGEM.', "AT LEAST THE LIME TRUCK DIDN'T CHARGE FOR THE RIDE.")),
       ];
     case 3:
       return [
-        s('hangar', 'dulce', 'serio', 'AERO BRASA. PRECISO DE PILOTO, NÃO DE CONVERSA.', 'VOO DE TESTE: A SOJA AO SUL DA PISTA, 90%.'),
-        s('hangar', 'juvenal', 'rindo', 'NASCI PRA ISSO, DONA!'),
-        s('hangar', 'dulce', 'neutro', 'O SERIEMA NOVO TÁ NA CABECEIRA. NÃO ME RISCA ELE.'),
+        s('hangar', 'dulce', 'serio', L('AERO BRASA. PRECISO DE PILOTO, NÃO DE CONVERSA.', 'AERO BRASA. I NEED A PILOT, NOT A TALKER.'), L('VOO DE TESTE: A SOJA AO SUL DA PISTA, 90%.', 'TEST FLIGHT: THE SOY SOUTH OF THE STRIP, 90%.')),
+        s('hangar', 'juvenal', 'rindo', L('NASCI PRA ISSO, DONA!', "I WAS BORN FOR THIS, MA'AM!")),
+        s('hangar', 'dulce', 'neutro', L('O SERIEMA NOVO TÁ NA CABECEIRA. NÃO ME RISCA ELE.', "THE NEW SERIEMA'S AT THE RUNWAY END. DON'T SCRATCH IT.")),
       ];
     case 4:
       return [
-        s('hangar', 'dulce', 'alegre', `PASSOU NO TESTE, ${name}!`, 'A SOJA DE TESTE FICOU NO PONTO.'),
-        s('hangar', 'dulce', 'serio', 'AQUI ESTÁ SUA CARTEIRA DE PILOTO.', `REGISTRO ${registration}.`),
-        s('hangar', 'juvenal', 'orgulhoso', 'E O SERIEMA NOVO, FICA COMIGO?'),
-        s('hangar', 'dulce', 'rindo', 'O NOVO É MEU. O SEU É AQUELE, LÁ NO FUNDO, DEBAIXO DA LONA.', 'DEZOITO MIL, EM SUAVES PRESTAÇÕES.'),
-        s('hangar', 'juvenal', 'preocupado', 'E ELE... AINDA VOA?'),
-        s('hangar', 'dulce', 'saudosa', 'JÁ VOOU MAIS QUE MUITO PILOTO POR AÍ.', 'TIRA ELE DO CHÃO, QUE O OZIAS TE AJUDA.'),
-        s('hangar', 'juvenal', 'orgulhoso', 'VELHO, MAS VOA. BORA TRABALHAR.'),
+        s('hangar', 'dulce', 'alegre', L(`PASSOU NO TESTE, ${name}!`, `YOU PASSED, ${name}!`), L('A SOJA DE TESTE FICOU NO PONTO.', 'THE TEST SOY CAME OUT JUST RIGHT.')),
+        s('hangar', 'dulce', 'serio', L('AQUI ESTÁ SUA CARTEIRA DE PILOTO.', "HERE'S YOUR PILOT'S LICENSE."), L(`REGISTRO ${registration}.`, `REGISTRATION ${registration}.`)),
+        s('hangar', 'juvenal', 'orgulhoso', L('E O SERIEMA NOVO, FICA COMIGO?', 'AND THE NEW SERIEMA, IS IT MINE?')),
+        s('hangar', 'dulce', 'rindo', L('O NOVO É MEU. O SEU É AQUELE, LÁ NO FUNDO, DEBAIXO DA LONA.', "THE NEW ONE'S MINE. YOURS IS BACK THERE, UNDER THE TARP."), L('DEZOITO MIL, EM SUAVES PRESTAÇÕES.', 'EIGHTEEN THOUSAND, IN EASY INSTALLMENTS.')),
+        s('hangar', 'juvenal', 'preocupado', L('E ELE... AINDA VOA?', 'AND IT... STILL FLIES?')),
+        s('hangar', 'dulce', 'saudosa', L('JÁ VOOU MAIS QUE MUITO PILOTO POR AÍ.', "IT'S FLOWN MORE THAN MOST PILOTS AROUND."), L('TIRA ELE DO CHÃO, QUE O OZIAS TE AJUDA.', 'GET IT OFF THE GROUND, OZIAS WILL HELP YOU.')),
+        s('hangar', 'juvenal', 'orgulhoso', L('VELHO, MAS VOA. BORA TRABALHAR.', "OLD, BUT IT FLIES. LET'S GET TO WORK.")),
       ];
     case 5:
       return [
-        s('plain', 'kaminski', 'serio', 'O SENHOR É O PILOTO NOVO? COM AQUELE AVIÃO VELHO?'),
-        s('plain', 'juvenal', 'alegre', 'PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.'),
-        s('plain', 'kaminski', 'serio', 'T1 E T2. SE SUJAR A CASA OU O RIO, NÃO PAGO.'),
+        s('plain', 'kaminski', 'serio', L('O SENHOR É O PILOTO NOVO? COM AQUELE AVIÃO VELHO?', "YOU'RE THE NEW PILOT? WITH THAT OLD PLANE?")),
+        s('plain', 'juvenal', 'alegre', L('PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.', 'TRUST ME, I WAS ONCE THE BEST IN THE SOUTH.')),
+        s('plain', 'kaminski', 'serio', L('T1 E T2. SE SUJAR A CASA OU O RIO, NÃO PAGO.', "T1 AND T2. DIRTY THE HOUSE OR THE RIVER AND I DON'T PAY.")),
       ];
     case 6:
-      return [s('plain', 'rosalia', 'rindo', 'ATENÇÃO, SANTA BRASA: NÃO É QUEIMADA,', 'É O BRASA VOANDO.')];
+      return [s('plain', 'rosalia', 'rindo', L('ATENÇÃO, SANTA BRASA: NÃO É QUEIMADA,', "HEADS UP, SANTA BRASA: THAT'S NO BRUSH FIRE,"), L('É O BRASA VOANDO.', "IT'S BRASA FLYING."))];
     case 7:
       return [
-        s('plain', 'bile', 'vendendo', 'ESSA VEIO DE AVIÃO DE DEPUTADO.'),
-        s('plain', 'juvenal', 'preocupado', 'E O DEPUTADO, CHEGOU INTEIRO?'),
+        s('plain', 'bile', 'vendendo', L('ESSA VEIO DE AVIÃO DE DEPUTADO.', "THIS ONE CAME OFF A CONGRESSMAN'S PLANE.")),
+        s('plain', 'juvenal', 'preocupado', L('E O DEPUTADO, CHEGOU INTEIRO?', 'AND THE CONGRESSMAN, DID HE MAKE IT IN ONE PIECE?')),
       ];
     case 8:
       return [
-        s('night', 'rosalia', 'fofocando', 'BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.'),
-        s('night', 'juvenal', 'envergonhado', 'É O REPELENTE, DONA ROSÁLIA.'),
+        s('night', 'rosalia', 'fofocando', L('BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.', 'EVENING, BRASA. SMELLS LIKE SOME HERB, HUH.')),
+        s('night', 'juvenal', 'envergonhado', L('É O REPELENTE, DONA ROSÁLIA.', "IT'S THE BUG SPRAY, DONA ROSÁLIA.")),
       ];
     case 9:
       return [
-        s('hangar', 'vidal', 'alegre', 'VENDE PRA MIM, QUE EU FAÇO UM VASO DE PLANTA.'),
-        s('hangar', 'juvenal', 'orgulhoso', 'ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.'),
+        s('hangar', 'vidal', 'alegre', L('VENDE PRA MIM, QUE EU FAÇO UM VASO DE PLANTA.', "SELL IT TO ME, I'LL MAKE IT A FLOWER POT.")),
+        s('hangar', 'juvenal', 'orgulhoso', L('ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.', 'THAT POT WILL OUTFLY YOU YET, CAPTAIN.')),
       ];
     case 10:
       return [
-        s('sunset', 'rosalia', 'rindo', 'E NÃO É QUE O BRASA PAGOU?'),
-        s('sunset', 'dulce', 'pensativo', `TÁ QUITE, ${name}.`, 'E ELE TÁ IGUAL AO DIA EM QUE CHEGOU.'),
-        s('sunset', 'ozias', 'resmungando', 'DULCE... A BOMBA QUE PAROU EM 79 FUI EU QUE PUS.', 'USADA, DO BILÉ. ACHEI ELA NA REFORMA DO MOTOR.'),
-        s('sunset', 'dulce', 'saudosa', 'SETE ANOS ACHANDO QUE A MÃO TINHA SIDO MINHA...'),
-        s('sunset', 'dulce', 'rindo', `AMANHÃ CEDO O SERIEMA É MEU, ${name}.`, 'UMA VOLTA SÓ.'),
-        s('sunset', 'juvenal', 'orgulhoso', 'SERIEMA ZERO. DÍVIDA ZERO.', 'E A DONA DULCE DE VOLTA PRO AR.'),
-        s('sunset', undefined, undefined, 'FIM DO PRIMEIRO ATO.', 'O JOGO CONTINUA: A SAFRA NÃO ESPERA.'),
+        s('sunset', 'rosalia', 'rindo', L('E NÃO É QUE O BRASA PAGOU?', 'WELL, WHAT DO YOU KNOW, BRASA PAID UP!')),
+        s('sunset', 'dulce', 'pensativo', L(`TÁ QUITE, ${name}.`, `WE'RE SQUARE, ${name}.`), L('E ELE TÁ IGUAL AO DIA EM QUE CHEGOU.', 'AND IT LOOKS JUST LIKE THE DAY IT CAME.')),
+        s('sunset', 'ozias', 'resmungando', L('DULCE... A BOMBA QUE PAROU EM 79 FUI EU QUE PUS.', "DULCE... THE PUMP THAT QUIT IN '79, I PUT IT IN."), L('USADA, DO BILÉ. ACHEI ELA NA REFORMA DO MOTOR.', 'A USED ONE, FROM BILÉ. I FOUND IT IN THE OVERHAUL.')),
+        s('sunset', 'dulce', 'saudosa', L('SETE ANOS ACHANDO QUE A MÃO TINHA SIDO MINHA...', 'SEVEN YEARS THINKING IT WAS MY HAND...')),
+        s('sunset', 'dulce', 'rindo', L(`AMANHÃ CEDO O SERIEMA É MEU, ${name}.`, `TOMORROW MORNING THE SERIEMA'S MINE, ${name}.`), L('UMA VOLTA SÓ.', 'JUST ONE LAP.')),
+        s('sunset', 'juvenal', 'orgulhoso', L('SERIEMA ZERO. DÍVIDA ZERO.', 'SERIEMA LIKE NEW. DEBT AT ZERO.'), L('E A DONA DULCE DE VOLTA PRO AR.', 'AND DONA DULCE BACK IN THE AIR.')),
+        s('sunset', undefined, undefined, L('FIM DO PRIMEIRO ATO.', 'END OF THE FIRST ACT.'), L('O JOGO CONTINUA: A SAFRA NÃO ESPERA.', "THE GAME GOES ON: THE HARVEST WON'T WAIT.")),
       ];
     default:
       return [];

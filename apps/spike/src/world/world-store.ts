@@ -1,6 +1,7 @@
 import { GRID_SIDE, SHADE_SIDE, type OuterBake, type WorldGrid } from './terrain-data';
 import { VEG_BAKE_SIDE, type KindRaster } from './spots';
 import type { BakeRequest, BakeResponse } from './bake.worker';
+import { L } from '../game/lang.ts';
 
 /**
  * The world, generated once and kept on the player's machine.
@@ -152,7 +153,7 @@ async function bake(raster: KindRaster, density: number, progress: Progress): Pr
       heightBands,
       (index, worker) =>
         bakers.ask(worker, { type: 'heights', first: index * band, last: Math.min(GRID_SIDE, (index + 1) * band) }),
-      (share) => progress(share * 0.5, 'relevo'),
+      (share) => progress(share * 0.5, L('relevo', 'terrain')),
     );
     const heights = new Float32Array(GRID_SIDE * GRID_SIDE);
     heightRows.forEach((response, index) => heights.set(response.rows as Float32Array, index * band * GRID_SIDE));
@@ -164,7 +165,7 @@ async function bake(raster: KindRaster, density: number, progress: Progress): Pr
       shadeBands,
       (index, worker) =>
         bakers.ask(worker, { type: 'shade', first: index * band, last: Math.min(SHADE_SIDE, (index + 1) * band) }),
-      (share) => progress(0.5 + share * 0.1, 'chão'),
+      (share) => progress(0.5 + share * 0.1, L('chão', 'ground')),
     );
     const shade = new Uint8Array(SHADE_SIDE * SHADE_SIDE);
     shadeRows.forEach((response, index) => shade.set(response.rows as Uint8Array, index * band * SHADE_SIDE));
@@ -185,7 +186,7 @@ async function bake(raster: KindRaster, density: number, progress: Progress): Pr
           type: 'vegetation',
           tiles: Array.from({ length: VEG_BAKE_SIDE }, (_, tx) => [tx, tz] as const),
         }),
-      (share) => progress(0.6 + share * 0.35, 'plantas'),
+      (share) => progress(0.6 + share * 0.35, L('plantas', 'plants')),
     );
     const tiles = rows.flatMap((response) => response.tiles ?? []);
     const offsets = new Uint32Array(tiles.length + 1);
@@ -198,7 +199,7 @@ async function bake(raster: KindRaster, density: number, progress: Progress): Pr
     const vegetation = new Uint16Array(total * 3);
     tiles.forEach((tile, index) => vegetation.set(tile, offsets[index]! * 3));
 
-    progress(0.96, 'horizonte');
+    progress(0.96, L('horizonte', 'horizon'));
     const outer = (await outerJob).outer!;
     return { grid: { heights, shade }, vegetation, vegetationOffsets: offsets, outer };
   } finally {
@@ -220,18 +221,18 @@ export async function loadWorld(
   const key = `${BAKE_VERSION}|density=${density}`;
   const db = await openStore();
   if (db && !fresh) {
-    progress(0.1, 'lendo o mundo salvo');
+    progress(0.1, L('lendo o mundo salvo', 'reading the saved world'));
     const cached = await readCache(db, key);
     if (cached) {
-      progress(1, 'pronto');
+      progress(1, L('pronto', 'ready'));
       return { world: cached, report: { fromCache: true, ms: performance.now() - started, bytes: sizeOf(cached) } };
     }
   }
   const world = await bake(raster, density, progress);
   if (db) {
-    progress(0.98, 'salvando');
+    progress(0.98, L('salvando', 'saving'));
     await writeCache(db, key, world);
   }
-  progress(1, 'pronto');
+  progress(1, L('pronto', 'ready'));
   return { world, report: { fromCache: false, ms: performance.now() - started, bytes: sizeOf(world) } };
 }

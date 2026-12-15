@@ -5,6 +5,7 @@
  */
 import { CREAM, GREEN, INK, OCHRE, RED, rect } from './pixel-draw';
 import { drawText, textWidth } from './pixel-font';
+import { L } from './lang.ts';
 
 export type Touch = 'macio' | 'firme' | 'duro' | 'quicou';
 
@@ -16,10 +17,10 @@ export function touchOf(sink: number): Touch {
 }
 
 const WORDS: Record<Touch, { text: string; colour: string }> = {
-  macio: { text: 'POUSO MACIO', colour: GREEN },
-  firme: { text: 'POUSO FIRME', colour: OCHRE },
-  duro: { text: 'POUSO DURO', colour: RED },
-  quicou: { text: 'QUICOU!', colour: RED },
+  macio: { text: L('POUSO MACIO', 'SOFT LANDING'), colour: GREEN },
+  firme: { text: L('POUSO FIRME', 'FIRM LANDING'), colour: OCHRE },
+  duro: { text: L('POUSO DURO', 'HARD LANDING'), colour: RED },
+  quicou: { text: L('QUICOU!', 'BOUNCED!'), colour: RED },
 };
 
 const W = 160;

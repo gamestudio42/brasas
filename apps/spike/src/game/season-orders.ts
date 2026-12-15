@@ -13,6 +13,7 @@
  *
  * Pure: no Three, no DOM. The tests read it.
  */
+import { L } from './lang.ts';
 
 export interface Service {
   /** What is sprayed, as the order writes it. */
@@ -22,14 +23,14 @@ export interface Service {
 }
 
 const SOY: Record<number, Service> = {
-  9: { product: 'DESSECAÇÃO', rate: 0.9 },
-  10: { product: 'DESSECAÇÃO', rate: 0.9 },
-  11: { product: 'HERBICIDA', rate: 1 },
-  12: { product: 'INSETICIDA (LAGARTA)', rate: 1 },
-  1: { product: 'FUNGICIDA', rate: 1.15 },
-  2: { product: 'INSETICIDA (PERCEVEJO)', rate: 1 },
-  3: { product: 'FUNGICIDA', rate: 1.15 },
-  4: { product: 'DESSECAÇÃO PRÉ-COLHEITA', rate: 0.9 },
+  9: { product: L('DESSECAÇÃO', 'DESICCATION'), rate: 0.9 },
+  10: { product: L('DESSECAÇÃO', 'DESICCATION'), rate: 0.9 },
+  11: { product: L('HERBICIDA', 'HERBICIDE'), rate: 1 },
+  12: { product: L('INSETICIDA (LAGARTA)', 'INSECTICIDE (CATERPILLAR)'), rate: 1 },
+  1: { product: L('FUNGICIDA', 'FUNGICIDE'), rate: 1.15 },
+  2: { product: L('INSETICIDA (PERCEVEJO)', 'INSECTICIDE (STINK BUG)'), rate: 1 },
+  3: { product: L('FUNGICIDA', 'FUNGICIDE'), rate: 1.15 },
+  4: { product: L('DESSECAÇÃO PRÉ-COLHEITA', 'PRE-HARVEST DESICCATION'), rate: 0.9 },
 };
 
 /** Per contract, the months it is on the board and the service then. */
@@ -37,18 +38,18 @@ const ORDERS: Record<number, Record<number, Service>> = {
   0: SOY,
   1: SOY,
   2: {
-    11: { product: 'HERBICIDA', rate: 0.7 },
-    12: { product: 'HERBICIDA', rate: 0.7 },
-    1: { product: 'HERBICIDA', rate: 0.7 },
-    2: { product: 'HERBICIDA', rate: 0.7 },
-    3: { product: 'HERBICIDA', rate: 0.7 },
+    11: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
+    12: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
+    1: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
+    2: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
+    3: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
   },
   3: {
-    10: { product: 'HERBICIDA', rate: 1 },
-    11: { product: 'HERBICIDA', rate: 1 },
-    12: { product: 'FUNGICIDA', rate: 1.15 },
-    1: { product: 'FUNGICIDA (BRUSONE)', rate: 1.15 },
-    2: { product: 'INSETICIDA', rate: 1 },
+    10: { product: L('HERBICIDA', 'HERBICIDE'), rate: 1 },
+    11: { product: L('HERBICIDA', 'HERBICIDE'), rate: 1 },
+    12: { product: L('FUNGICIDA', 'FUNGICIDE'), rate: 1.15 },
+    1: { product: L('FUNGICIDA (BRUSONE)', 'FUNGICIDE (BLAST)'), rate: 1.15 },
+    2: { product: L('INSETICIDA', 'INSECTICIDE'), rate: 1 },
   },
   4: { 11: SOY[11]!, 12: SOY[12]!, 1: SOY[1]!, 2: SOY[2]!, 3: SOY[3]! },
 };

@@ -19,6 +19,7 @@
  * Pure: no Three.js, no DOM, no clock.
  */
 import type { InstructorConfig } from './instructor';
+import { L } from './lang.ts';
 
 export type Surface = 'strip' | 'open' | 'hazard';
 export type Touch = 'good' | 'hard' | 'crash';
@@ -42,10 +43,10 @@ export const TOUCH = {
 export type Damage = 'trem-torto' | 'helice-lascada' | 'tela-rasgada' | 'arranhado';
 export const DAMAGES: readonly Damage[] = ['trem-torto', 'helice-lascada', 'tela-rasgada'];
 export const DAMAGE_NAMES: Record<Damage, string> = {
-  'trem-torto': 'TREM TORTO',
-  'helice-lascada': 'HÉLICE LASCADA',
-  'tela-rasgada': 'TELA RASGADA',
-  arranhado: 'ARRANHADO',
+  'trem-torto': L('TREM TORTO', 'BENT GEAR'),
+  'helice-lascada': L('HÉLICE LASCADA', 'CHIPPED PROP'),
+  'tela-rasgada': L('TELA RASGADA', 'TORN FABRIC'),
+  arranhado: L('ARRANHADO', 'SCRATCHED'),
 };
 
 export interface Burden {
@@ -100,13 +101,13 @@ export interface TouchInput {
 }
 
 export function classifyTouch(input: TouchInput): { touch: Touch; reason: string } {
-  if (input.surface === 'hazard') return { touch: 'crash', reason: 'TERRENO RUIM' };
-  if (input.sink > TOUCH.hardSink) return { touch: 'crash', reason: 'TOQUE FORTE DEMAIS' };
-  if (Math.abs(input.bank) > TOUCH.wingBank) return { touch: 'crash', reason: 'A ASA BATEU NO CHÃO' };
-  if (input.sink > TOUCH.goodSink) return { touch: 'hard', reason: 'DESCIDA RÁPIDA' };
-  if (Math.abs(input.bank) > TOUCH.goodBank) return { touch: 'hard', reason: 'ASA BAIXA' };
-  if (input.speed > input.minSpeed + TOUCH.fastMargin) return { touch: 'hard', reason: 'RÁPIDO DEMAIS' };
-  if (Math.abs(input.crab) > TOUCH.crabHard) return { touch: 'hard', reason: 'DE LADO' };
+  if (input.surface === 'hazard') return { touch: 'crash', reason: L('TERRENO RUIM', 'ROUGH GROUND') };
+  if (input.sink > TOUCH.hardSink) return { touch: 'crash', reason: L('TOQUE FORTE DEMAIS', 'TOUCHED DOWN TOO HARD') };
+  if (Math.abs(input.bank) > TOUCH.wingBank) return { touch: 'crash', reason: L('A ASA BATEU NO CHÃO', 'THE WING HIT THE GROUND') };
+  if (input.sink > TOUCH.goodSink) return { touch: 'hard', reason: L('DESCIDA RÁPIDA', 'SINKING TOO FAST') };
+  if (Math.abs(input.bank) > TOUCH.goodBank) return { touch: 'hard', reason: L('ASA BAIXA', 'WING LOW') };
+  if (input.speed > input.minSpeed + TOUCH.fastMargin) return { touch: 'hard', reason: L('RÁPIDO DEMAIS', 'TOO FAST') };
+  if (Math.abs(input.crab) > TOUCH.crabHard) return { touch: 'hard', reason: L('DE LADO', 'SIDEWAYS') };
   return { touch: 'good', reason: '' };
 }
 
@@ -212,7 +213,7 @@ export function rollStep(roll: Roll, input: RollInput, dt: number): RollEvent {
   roll.z += (fz * roll.speed + rz * roll.side) * dt;
 
   const surface = input.surfaceAt(roll.x, roll.z);
-  if (surface === 'hazard' && roll.speed > 3) return { kind: 'crash', reason: 'BATEU FORA DA PISTA' };
+  if (surface === 'hazard' && roll.speed > 3) return { kind: 'crash', reason: L('BATEU FORA DA PISTA', 'CRASHED OFF THE STRIP') };
   if (surface !== 'strip' && !roll.offField && roll.speed > EXCURSION_SPEED) {
     roll.offField = true;
     return { kind: 'excursion' };

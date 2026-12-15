@@ -6,6 +6,7 @@
  *
  * Kept in the browser (brasas.teclas). Pure: no DOM beyond the Storage handed in.
  */
+import { L } from './lang.ts';
 
 export interface KeyAction {
   /** The key the game's code reads (the default). */
@@ -15,26 +16,26 @@ export interface KeyAction {
 
 /** What can be changed, in the order the TECLAS page lists them. */
 export const KEY_ACTIONS: readonly KeyAction[] = [
-  { id: 'w', label: 'NARIZ PARA BAIXO' },
-  { id: 's', label: 'NARIZ PARA CIMA' },
-  { id: 'a', label: 'ROLAR À ESQUERDA' },
-  { id: 'd', label: 'ROLAR À DIREITA' },
-  { id: 'q', label: 'LEME À ESQUERDA' },
-  { id: 'e', label: 'LEME À DIREITA' },
-  { id: 'z', label: 'NIVELAR' },
-  { id: '+', label: 'MAIS POTÊNCIA' },
-  { id: '-', label: 'MENOS POTÊNCIA' },
-  { id: ' ', label: 'PULVERIZAR' },
-  { id: 'p', label: 'ELÁSTICO' },
-  { id: 'f', label: 'ENCHER' },
-  { id: 'm', label: 'MAPA' },
-  { id: 'c', label: 'OLHAR EM VOLTA' },
-  { id: 'v', label: 'CÂMERA' },
-  { id: 'n', label: 'RÁDIO' },
-  { id: 'b', label: 'RADINHO (MÚSICA)' },
-  { id: 'l', label: 'LUZES' },
-  { id: 'g', label: 'CHAVE DO MOTOR' },
-  { id: 't', label: 'DICA' },
+  { id: 'w', label: L('NARIZ PARA BAIXO', 'NOSE DOWN') },
+  { id: 's', label: L('NARIZ PARA CIMA', 'NOSE UP') },
+  { id: 'a', label: L('ROLAR À ESQUERDA', 'ROLL LEFT') },
+  { id: 'd', label: L('ROLAR À DIREITA', 'ROLL RIGHT') },
+  { id: 'q', label: L('LEME À ESQUERDA', 'RUDDER LEFT') },
+  { id: 'e', label: L('LEME À DIREITA', 'RUDDER RIGHT') },
+  { id: 'z', label: L('NIVELAR', 'LEVEL OFF') },
+  { id: '+', label: L('MAIS POTÊNCIA', 'MORE THROTTLE') },
+  { id: '-', label: L('MENOS POTÊNCIA', 'LESS THROTTLE') },
+  { id: ' ', label: L('PULVERIZAR', 'SPRAY') },
+  { id: 'p', label: L('ELÁSTICO', 'BUNGEE') },
+  { id: 'f', label: L('ENCHER', 'REFILL') },
+  { id: 'm', label: L('MAPA', 'MAP') },
+  { id: 'c', label: L('OLHAR EM VOLTA', 'LOOK AROUND') },
+  { id: 'v', label: L('CÂMERA', 'CAMERA') },
+  { id: 'n', label: L('RÁDIO', 'RADIO') },
+  { id: 'b', label: L('RADINHO (MÚSICA)', 'WALKMAN (MUSIC)') },
+  { id: 'l', label: L('LUZES', 'LIGHTS') },
+  { id: 'g', label: L('CHAVE DO MOTOR', 'IGNITION KEY') },
+  { id: 't', label: L('DICA', 'HINT') },
 ];
 
 const KEY = 'brasas.teclas';
@@ -110,8 +111,8 @@ export function remap(bindings: KeyBindings, key: string): string {
 /** A key as the page writes it. */
 export function keyName(key: string): string {
   const names: Record<string, string> = {
-    ' ': 'ESPAÇO', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', shift: 'SHIFT', control: 'CTRL', alt: 'ALT',
-    backspace: 'APAGAR', insert: 'INSERT', delete: 'DELETE', home: 'HOME', end: 'END', pageup: 'PG UP', pagedown: 'PG DOWN',
+    ' ': L('ESPAÇO', 'SPACE'), arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', shift: 'SHIFT', control: 'CTRL', alt: 'ALT',
+    backspace: L('APAGAR', 'BACKSPACE'), insert: 'INSERT', delete: 'DELETE', home: 'HOME', end: 'END', pageup: 'PG UP', pagedown: 'PG DOWN',
   };
   return names[key] ?? key.toUpperCase();
 }

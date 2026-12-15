@@ -7,6 +7,7 @@
  * Pure: the resolver from action to key name is handed in by the game (main.ts), so a rebound
  * key shows at once, and the tests give their own.
  */
+import { L } from './lang.ts';
 
 /** Action names a text may use, and the default key each stands for (keys.ts KEY_ACTIONS ids). */
 export const KEY_ALIASES: Readonly<Record<string, string>> = {
@@ -43,7 +44,7 @@ export function actionOf(name: string): string {
 }
 
 /** The default: the key as it is, ESPAÇO for the space bar. */
-let resolve: Resolve = (action) => (action === ' ' ? 'ESPAÇO' : action.toUpperCase());
+let resolve: Resolve = (action) => (action === ' ' ? L('ESPAÇO', 'SPACE') : action.toUpperCase());
 
 /** The game's resolver: the key the player has for an action now, as a label. */
 export function setKeyResolver(fn: Resolve): void {

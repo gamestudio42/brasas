@@ -43,6 +43,7 @@ import {
 } from '../world/map-mvp';
 import { drawText, textWidth } from './pixel-font';
 import { CREAM, INK, METAL, PAPER_DARK, PAPER_SHADE, RED, YELLOW, disc, dot, compassStep, handCursor, hash2, line, planeTop, rect, ring, scratch, stampRotated, type Ctx } from './pixel-draw';
+import { L } from './lang.ts';
 
 /** The sheet: public/hud/papel-mapa.png when there is one (scripts/hud-prancheta.py), else drawn here. */
 const W = 346;
@@ -286,7 +287,7 @@ export class PaperMap {
     const [aeroX, aeroY] = toMap(STRIPS[0]!.from.x, STRIPS[0]!.from.z);
     label(c, 'AERO BRASA', aeroX - 4, aeroY + 4, -0.04, INK);
     const [chapX, chapY] = toMap(STRIPS[1]!.from.x, STRIPS[1]!.from.z);
-    label(c, 'PISTA CHAPADÃO', chapX - 18, chapY - 12, 0.05, INK);
+    label(c, L('PISTA CHAPADÃO', 'CHAPADÃO STRIP'), chapX - 18, chapY - 12, 0.05, INK);
     const [townX, townY] = toMap(TOWN_CENTRE.x, TOWN_CENTRE.z);
     rect(c, townX - 1, townY - 3, 3, 1, INK);
     rect(c, townX, townY - 4, 1, 3, INK);
@@ -301,7 +302,7 @@ export class PaperMap {
       label(c, name, lx, ly, (hash2(sx, sy) - 0.5) * 0.12, '#4a3a2a');
     }
     hazard(c, COOPERATIVA, 'SILOS', 4, -11);
-    hazard(c, RADIO_MAST, 'TORRE', -30, -21);
+    hazard(c, RADIO_MAST, L('TORRE', 'TOWER'), -30, -21);
     // The talhões, named.
     CONTRACT_FIELDS.forEach((field) => {
       let sx = 0;
@@ -341,7 +342,7 @@ export class PaperMap {
         dot(c, cx + Math.cos(a) * rx * wobble, cy + Math.sin(a) * ry * wobble, RED);
         dot(c, cx + Math.cos(a) * rx * wobble + 1, cy + Math.sin(a) * ry * wobble, RED);
       }
-      label(c, `SERVIÇO ${contract + 1}`, cx - rx - 8, cy + ry + 1, -0.08, RED);
+      label(c, L(`SERVIÇO ${contract + 1}`, `JOB ${contract + 1}`), cx - rx - 8, cy + ry + 1, -0.08, RED);
     }
     // The folds: one across, one down, a light and a dark line each.
     const fx = Math.round(W / 2);
@@ -360,8 +361,8 @@ export class PaperMap {
     line(c, MAP.x - 1, MAP.y - 1, MAP.x - 1, MAP.y + MAP.size, INK);
     line(c, MAP.x + MAP.size, MAP.y - 1, MAP.x + MAP.size, MAP.y + MAP.size, INK);
     const col = MAP.x + MAP.size + 8;
-    label(c, 'MAPA DA', col, 12, -0.03, INK);
-    label(c, 'REGIÃO', col, 22, -0.03, INK);
+    label(c, L('MAPA DA', 'MAP OF THE'), col, 12, -0.03, INK);
+    label(c, L('REGIÃO', 'REGION'), col, 22, -0.03, INK);
     drawText(c, 'STA. BRASA', col, 36, '#4a3a2a');
     drawText(c, 'DO CHAPADÃO', col, 46, '#4a3a2a');
     // North arrow.
@@ -376,19 +377,19 @@ export class PaperMap {
     rect(c, col + Math.round(kmPx), 96, 1, 6, INK);
     drawText(c, '1 KM', col, 104, INK);
     const legend: [string, (x: number, y: number) => void][] = [
-      ['RIO', (x, y) => rect(c, x, y + 3, 8, 2, '#3f6f9a')],
-      ['ESTRADA', (x, y) => rect(c, x, y + 3, 8, 1, '#7a5a3a')],
-      ['REDE ELÉTR.', (x, y) => line(c, x, y + 3, x + 8, y + 3, INK, [2, 2])],
-      ['EUCALIPTO', (x, y) => {
+      [L('RIO', 'RIVER'), (x, y) => rect(c, x, y + 3, 8, 2, '#3f6f9a')],
+      [L('ESTRADA', 'ROAD'), (x, y) => rect(c, x, y + 3, 8, 1, '#7a5a3a')],
+      [L('REDE ELÉTR.', 'POWER LINE'), (x, y) => line(c, x, y + 3, x + 8, y + 3, INK, [2, 2])],
+      [L('EUCALIPTO', 'EUCALYPTUS'), (x, y) => {
         for (let i = 0; i < 9; i += 3) rect(c, x + i, y + 2, 2, 2, EUCALYPTUS);
       }],
-      ['ESCARPA', (x, y) => {
+      [L('ESCARPA', 'ESCARPMENT'), (x, y) => {
         rect(c, x, y + 2, 8, 1, '#7a4a2a');
         for (let i = 0; i < 8; i += 3) rect(c, x + i, y + 3, 1, 2, '#9a6a44');
       }],
-      ['PERIGO', (x, y) => warning(c, x + 4, y + 5)],
-      ['LIMITE 3,6 KM', (x, y) => line(c, x, y + 3, x + 8, y + 3, RED, [3, 3])],
-      ['SERVIÇO', (x, y) => ring(c, x + 4, y + 3, 3, RED)],
+      [L('PERIGO', 'DANGER'), (x, y) => warning(c, x + 4, y + 5)],
+      [L('LIMITE 3,6 KM', 'LIMIT 3.6 KM'), (x, y) => line(c, x, y + 3, x + 8, y + 3, RED, [3, 3])],
+      [L('SERVIÇO', 'JOB'), (x, y) => ring(c, x + 4, y + 3, 3, RED)],
     ];
     legend.forEach(([name, swatch], index) => {
       const y = 118 + index * 11;
@@ -397,7 +398,7 @@ export class PaperMap {
     });
     rect(c, CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h, INK);
     rect(c, CLOSE.x + 1, CLOSE.y + 1, CLOSE.w - 2, CLOSE.h - 3, METAL);
-    drawText(c, 'FECHAR', CLOSE.x + 4, CLOSE.y + 3, INK);
+    drawText(c, L('FECHAR', 'CLOSE'), CLOSE.x + 4, CLOSE.y + 3, INK);
     rect(c, CLOSE.x + 45, CLOSE.y + 2, 9, 9, '#14100d');
     drawText(c, 'M', CLOSE.x + 47, CLOSE.y + 3, YELLOW);
     void km;

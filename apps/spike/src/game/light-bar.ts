@@ -7,6 +7,7 @@
  * Pure: the reading from the aircraft and the swath (cockpit.ts finds the
  * swath, `findNextSwath`).
  */
+import { L } from './lang.ts';
 
 /** A swath's line on the ground: `a` its reference corner, `n` across (unit), `d` its middle's offset, m. */
 export interface SwathLine {
@@ -45,7 +46,7 @@ export function barReading(line: SwathLine | null, x: number, z: number, heading
   const offset = -across * right;
   const step = Math.round(offset / LED_METRES);
   const led = Math.max(-LEDS_SIDE, Math.min(LEDS_SIDE, step));
-  return { led, offset, label: `FAIXA ${line.band + 1}/${line.bands}` };
+  return { led, offset, label: L(`FAIXA ${line.band + 1}/${line.bands}`, `SWATH ${line.band + 1}/${line.bands}`) };
 }
 
 /** An LED's colour by its place: green the middle, amber the first three each side, red past them. */

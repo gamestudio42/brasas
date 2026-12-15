@@ -6,6 +6,7 @@
  * Pure: what each stage means, in numbers the panel and the airframe read.
  * Where it is kept (the browser's storage, for now) is main.ts's business.
  */
+import { L } from './lang.ts';
 
 export type Conservation = 0 | 1 | 2 | 3;
 
@@ -14,7 +15,7 @@ export const CONSERVATION_STAGES = 4;
 export const CONSERVATION_START: Conservation = 0;
 
 /** What each stage is called, from the art's labels. */
-export const CONSERVATION_NAMES = ['MUITO VELHO', 'USADO', 'OPERACIONAL', 'NOVO'] as const;
+export const CONSERVATION_NAMES = [L('MUITO VELHO', 'VERY OLD'), L('USADO', 'USED'), L('OPERACIONAL', 'SERVICEABLE'), L('NOVO', 'NEW')] as const;
 
 export interface Defects {
   /** How far the dial needles shake, as a fraction of the dial's sweep. */

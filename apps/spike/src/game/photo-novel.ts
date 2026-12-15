@@ -20,6 +20,7 @@ import { plainText, typedMarks } from './key-marks';
 import { CREAM, EARTH, INK, METAL, METAL_DARK, OCHRE, RED, YELLOW, card, disc, dot, hash2, rect, scratch, type Ctx } from './pixel-draw';
 import type { SheetArea } from './story';
 import { CAST, MOUTH_BOX, MOUTH_SHEETS, expressionOf, mouthAt, mouthFile, mouthFrame, mouthOver, mouthPlace, portraitFile, typedLetters, type Character, type Expression } from './portraits';
+import { L } from './lang.ts';
 
 export type Scene = 'tow' | 'hangar' | 'sunset' | 'plain' | 'night' | 'paper';
 export type { Character, Expression };
@@ -44,16 +45,16 @@ export interface Panel {
 
 /** The screen's titles, as the placeholder names them. */
 export const SCREEN_TITLES: Record<number, string> = {
-  1: 'EXPULSO DE CASA',
-  2: 'CHEGADA',
-  3: 'O TESTE',
-  4: 'A SURPRESA',
-  5: 'O PRIMEIRO CONTRATO',
-  6: 'O PRIMEIRO VOO',
-  7: 'O FERRO-VELHO',
-  8: 'NOITE EM CASA',
-  9: 'O RIVAL',
-  10: 'AVIÃO ZERO, DÍVIDA PAGA',
+  1: L('EXPULSO DE CASA', 'THROWN OUT'),
+  2: L('CHEGADA', 'ARRIVAL'),
+  3: L('O TESTE', 'THE TEST'),
+  4: L('A SURPRESA', 'THE SURPRISE'),
+  5: L('O PRIMEIRO CONTRATO', 'THE FIRST CONTRACT'),
+  6: L('O PRIMEIRO VOO', 'THE FIRST FLIGHT'),
+  7: L('O FERRO-VELHO', 'THE SCRAPYARD'),
+  8: L('NOITE EM CASA', 'A NIGHT AT HOME'),
+  9: L('O RIVAL', 'THE RIVAL'),
+  10: L('AVIÃO ZERO, DÍVIDA PAGA', 'PLANE LIKE NEW, DEBT PAID'),
 };
 
 /** The canvas, in its pixels: 3 to a screen pixel on a 1920 x 1080 window. */
@@ -351,7 +352,7 @@ export class PhotoNovel {
     }
     this.woodFrame(c, panel.screen ? SCREEN_TITLES[panel.screen] ?? '' : '');
     if (panel.screen && !art) {
-      const label = 'ARTE EM BREVE';
+      const label = L('ARTE EM BREVE', 'ART COMING SOON');
       card(c, PIC.x + 6, PIC.y + 6, textWidth(label) + 12, 15, '#f5ead0');
       drawText(c, label, PIC.x + 12, PIC.y + 10, INK);
     }

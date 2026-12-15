@@ -6,6 +6,7 @@
  * Pure: the name comes in as the browser gives it (main.ts reads it from
  * WebGL), and goes out short and readable.
  */
+import { L } from './lang.ts';
 export interface GpuInfo {
   /** Short, capitals, at most 44 letters. */
   name: string;
@@ -34,7 +35,7 @@ export function gpuInfo(raw: string): GpuInfo {
     .replace(/\s+/g, ' ')
     .trim()
     .toLocaleUpperCase('pt-BR');
-  if (!name) name = 'DESCONHECIDA';
+  if (!name) name = L('DESCONHECIDA', 'UNKNOWN');
   if (name.length > 44) name = name.slice(0, 44).trim();
   const software = SOFTWARE.test(raw);
   return { name, software, integrated: !software && INTEGRATED.test(raw) };

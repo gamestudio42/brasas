@@ -6,6 +6,7 @@
  *
  * Pure: no Three, no DOM beyond the Storage handed in.
  */
+import { L } from './lang.ts';
 export type Quality = 'baixa' | 'media' | 'alta';
 export type Look = 'pixel' | 'limpo';
 
@@ -26,7 +27,7 @@ export interface Settings {
 }
 
 export const QUALITIES: readonly Quality[] = ['baixa', 'media', 'alta'];
-export const QUALITY_NAMES: Record<Quality, string> = { baixa: 'BAIXA', media: 'MÉDIA', alta: 'ALTA' };
+export const QUALITY_NAMES: Record<Quality, string> = { baixa: L('BAIXA', 'LOW'), media: L('MÉDIA', 'MEDIUM'), alta: L('ALTA', 'HIGH') };
 
 /** What a quality sets: one game pixel in screen pixels, the vegetation's reach (×), the blob shadow. */
 export const QUALITY: Record<Quality, { pixel: number; reach: number; shadow: boolean }> = {

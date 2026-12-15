@@ -9,6 +9,7 @@
  *
  * Pure: no Three, no DOM. It runs in the tests.
  */
+import { L } from './lang.ts';
 export const ECONOMY = {
   /** Day 1: a little in the pocket, a big debt to Dona Dulce for the aircraft. */
   startCash: 400,
@@ -40,9 +41,9 @@ export const ECONOMY = {
    * in cash: Dona Dulce lends for the repairs, not for the improvements.
    */
   overhauls: [
-    { stage: 1, name: 'MOTOR REVISADO E RÁDIO NOVO', price: 2500 },
-    { stage: 2, name: 'ASA ALINHADA E CABOS NOVOS', price: 3800 },
-    { stage: 3, name: 'BARRA, BICOS E PAINEL', price: 5200 },
+    { stage: 1, name: L('MOTOR REVISADO E RÁDIO NOVO', 'ENGINE OVERHAUL AND NEW RADIO'), price: 2500 },
+    { stage: 2, name: L('ASA ALINHADA E CABOS NOVOS', 'WING TRUED AND NEW CABLES'), price: 3800 },
+    { stage: 3, name: L('BARRA, BICOS E PAINEL', 'BOOM, NOZZLES AND PANEL'), price: 5200 },
   ],
   /** How many lines the statement keeps. */
   lines: 40,
@@ -66,7 +67,7 @@ export interface Ledger {
 }
 
 export function newLedger(): Ledger {
-  return { cash: ECONOMY.startCash, debt: ECONOMY.startDebt, tab: 0, owed: [], entries: [{ day: 1, text: 'SALDO INICIAL', value: ECONOMY.startCash }] };
+  return { cash: ECONOMY.startCash, debt: ECONOMY.startDebt, tab: 0, owed: [], entries: [{ day: 1, text: L('SALDO INICIAL', 'OPENING BALANCE'), value: ECONOMY.startCash }] };
 }
 
 /** A ledger read back from a save: whatever is missing or broken starts fresh. */
@@ -109,7 +110,7 @@ export function spend(ledger: Ledger, day: number, text: string, value: number):
   line(ledger, day, text, -amount);
   if (short > 0) {
     ledger.debt += short;
-    line(ledger, day, 'DONA DULCE ADIANTOU', short);
+    line(ledger, day, L('DONA DULCE ADIANTOU', 'DONA DULCE ADVANCED'), short);
   }
   return short;
 }
@@ -136,7 +137,7 @@ export function collect(ledger: Ledger, day: number): number {
 export function onTab(ledger: Ledger, day: number, text: string, value: number): Ledger {
   const amount = Math.max(0, Math.round(value));
   ledger.tab += amount;
-  line(ledger, day, `${text} (FIADO)`, 0);
+  line(ledger, day, L(`${text} (FIADO)`, `${text} (ON CREDIT)`), 0);
   return ledger;
 }
 
@@ -146,7 +147,7 @@ export function payTab(ledger: Ledger, day: number): number {
   if (amount <= 0) return 0;
   ledger.cash -= amount;
   ledger.tab -= amount;
-  line(ledger, day, 'FIADO PAGO NO BAR', -amount);
+  line(ledger, day, L('FIADO PAGO NO BAR', 'BAR TAB PAID'), -amount);
   return amount;
 }
 
@@ -156,7 +157,7 @@ export function payDebt(ledger: Ledger, day: number, value: number): number {
   if (amount <= 0) return 0;
   ledger.cash -= amount;
   ledger.debt -= amount;
-  line(ledger, day, 'PAGO À DONA DULCE', -amount);
+  line(ledger, day, L('PAGO À DONA DULCE', 'PAID TO DONA DULCE'), -amount);
   return amount;
 }
 
@@ -191,11 +192,14 @@ export function repairBill(damage: readonly string[]): { items: { name: string; 
 }
 
 /** A day in short: what came in, what went out (the tab apart), from the statement. */
+/** The day's lines that are no work: the advance and the opening, in either language (a save keeps the words it was made in). */
+const NOT_EARNED = ['DONA DULCE ADIANTOU', 'DONA DULCE ADVANCED', 'SALDO INICIAL', 'OPENING BALANCE'];
+
 export function daySummary(ledger: Ledger, day: number): { earned: number; spent: number; cash: number } {
   let earned = 0;
   let spent = 0;
   for (const entry of ledger.entries) {
-    if (entry.day !== day || entry.text === 'DONA DULCE ADIANTOU' || entry.text === 'SALDO INICIAL') continue;
+    if (entry.day !== day || NOT_EARNED.includes(entry.text)) continue;
     if (entry.value > 0) earned += entry.value;
     else spent -= entry.value;
   }

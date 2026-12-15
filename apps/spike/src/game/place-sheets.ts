@@ -10,6 +10,7 @@
  */
 import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
 import { CREAM, INK, RED, card, rect, ring, type Ctx } from './pixel-draw';
+import { L } from './lang.ts';
 
 export type SheetArt =
   | 'quadro-contratos'
@@ -199,5 +200,5 @@ export function drawStamp(c: Ctx, x: number, y: number, r: number, word: string,
 
 /** The hint under the sheet. */
 export function drawSheetHint(c: Ctx, width: number, height: number): void {
-  drawText(c, 'CLIQUE FORA DO PAPEL PARA FECHAR', width - 6, height - 12, CREAM, 'right');
+  drawText(c, L('CLIQUE FORA DO PAPEL PARA FECHAR', 'CLICK OFF THE PAPER TO CLOSE'), width - 6, height - 12, CREAM, 'right');
 }
