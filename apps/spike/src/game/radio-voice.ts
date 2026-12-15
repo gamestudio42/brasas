@@ -34,8 +34,14 @@ export const ADVICE: Record<Lang, readonly string[]> = {
 const RED_KEY: Record<Lang, string> = { pt: 'A TECLA VERMELHA', en: 'THE RED KEY' };
 /** Lines better said another way than read off the display. */
 const SAY_INSTEAD: Record<Lang, Record<string, string>> = {
-  pt: { 'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.' },
-  en: { 'KEY THE ENGINE ON: {k:ignition}. LIGHTS ARE ON {k:lights}.': 'Key the engine on with the red key. The lights are on the other one.' },
+  pt: {
+    'LIGA O MOTOR NA CHAVE: {k:ignition}. AS LUZES SÃO NO {k:lights}.': 'Liga o motor na chave, na tecla vermelha. As luzes ficam na outra.',
+    'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.': 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.',
+  },
+  en: {
+    'KEY THE ENGINE ON: {k:ignition}. LIGHTS ARE ON {k:lights}.': 'Key the engine on with the red key. The lights are on the other one.',
+    "HERE'S YOUR PILOT'S LICENSE. REGISTRATION AB-0427.": "Here's your pilot's license. Registration A B, zero four two seven.",
+  },
 };
 
 const WIND: Record<Lang, RegExp> = {

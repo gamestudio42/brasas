@@ -100,6 +100,8 @@ export class PhotoNovel {
   private spoken = 0;
   /** Each letter as it shows, with who says it (the murmur). */
   onLetter: ((who: string, text: string, index: number) => void) | null = null;
+  /** Each panel as it starts, with who says it and its whole line (the spoken voice); `who` undefined when the story closes. */
+  onPanel: ((who: string | undefined, text: string) => void) | null = null;
   open = false;
 
   constructor() {
@@ -213,7 +215,18 @@ export class PhotoNovel {
     this.began = performance.now();
     this.skipped = false;
     this.spoken = 0;
+    const panel = this.panels[this.index];
+    this.tellPanel(panel?.who, plainText(panel?.lines.join(' ') ?? ''));
     this.tick();
+  }
+
+  /** The voice never stops the story, as the murmur (tick). */
+  private tellPanel(who: string | undefined, text: string): void {
+    try {
+      this.onPanel?.(who, text);
+    } catch (error) {
+      console.warn('photo-novel: the panel\'s voice failed', error);
+    }
   }
 
   /** Redraws while the line types (the letters, the mouth), then once more and stops. */
@@ -265,6 +278,7 @@ export class PhotoNovel {
     this.open = false;
     cancelAnimationFrame(this.frame);
     this.root.style.display = 'none';
+    this.tellPanel(undefined, '');
     const done = this.done;
     this.done = null;
     done?.();

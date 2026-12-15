@@ -433,6 +433,10 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   (murmúrio). Sem arquivo, a fala murmura; `?voz=0` volta ao murmúrio. **Fala nova do rádio no código:**
   `node tools/voz-radio/falas.ts > tools/voz-radio/falas.json` e `python scripts/voz-radio.py --clonar
   para-gerar-eventos/voz-radio/gravadas` (detalhe em `docs/jogo/som.md`).
+  **Fotonovela falada (15/12, noite, "quer fazer o restante das vozes?"):** cada quadrinho com personagem diz a fala
+  inteira de um arquivo, de cara (sem rádio), e não murmura; sem arquivo, murmura como antes. Já falam Dulce,
+  Rosália e Juvenal (31 quadrinhos). **Faltam referências** de Ozias, Kaminski, Bilé, Vidal e a mulher do Juvenal
+  (textos para gerar na thread da voz): chegando `referencia <nome>.wav` na mesma pasta, é só rodar o `--clonar`.
 - **Assistência e rádio menor (15/12, feedback dos testadores):** branch `assistencia`, junto no `main` em 15/12.
   MENU > CONTROLES > ASSISTÊNCIA: CAMINHO NO AR, ligada de fábrica (a missão de teste vem toda
   assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do

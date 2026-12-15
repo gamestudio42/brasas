@@ -155,7 +155,7 @@ def import_folder(folder: Path) -> None:
 
 
 def clone(folder: Path) -> None:
-    """The Portuguese lines said in the voices of `folder`'s two references, then brought in."""
+    """The Portuguese lines said in the voices of `folder`'s references (`referencia <who>.wav`), then brought in; a voice with no reference is skipped."""
     import torch
     import torchaudio
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -163,16 +163,23 @@ def clone(folder: Path) -> None:
     model = ChatterboxMultilingualTTS.from_pretrained(device='cuda' if torch.cuda.is_available() else 'cpu')
     index_path = PUBLIC / 'pt' / 'index.json'
     have = {} if '--todas' in sys.argv or not index_path.exists() else json.loads(index_path.read_text())
+    missing: set[str] = set()
     with tempfile.TemporaryDirectory() as tmp:
         for clip in json.loads(SCRIPT.read_text(encoding='utf-8')):
             if clip['lang'] != 'pt' or clip['id'] in have:
                 continue
+            reference = folder / f"referencia {clip['who']}.wav"
+            if not reference.exists():
+                missing.add(clip['who'])
+                continue
             # The same seed for every line: the same take of the voice, line after line.
             torch.manual_seed(7)
-            wav = model.generate(clip['say'], language_id='pt', audio_prompt_path=str(folder / f"referencia {clip['who']}.wav"))
+            wav = model.generate(clip['say'], language_id='pt', audio_prompt_path=str(reference))
             torchaudio.save(str(Path(tmp) / f"{clip['id']}.wav"), wav, model.sr)
             print(f"{clip['who']}: {clip['say']}")
         import_folder(Path(tmp))
+    for who in sorted(missing):
+        print(f'sem "referencia {who}.wav": as falas de {who} ficam no murmúrio')
 
 
 def main() -> None:

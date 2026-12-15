@@ -54,3 +54,12 @@ test('every radio line in the script has its words, and none is left with a ${..
     assert.ok(!clip.key.includes('${') && !clip.say.includes('{k:'), clip.key);
   }
 });
+
+test('the photo-novel speaks a panel whole, keyed as the panel shows it, the registration read letter by letter', () => {
+  const script = JSON.parse(readFileSync(new URL('../../../tools/voz-radio/falas.json', import.meta.url), 'utf8')) as { id: string; lang: 'pt' | 'en'; who: string; key: string; say: string }[];
+  const panel = script.find((clip) => clip.lang === 'pt' && clip.who === 'kaminski' && clip.key.startsWith('O SENHOR É O PILOTO NOVO?'));
+  assert.ok(panel);
+  assert.equal(panel.id, clipId('pt', 'kaminski', 'O SENHOR É O PILOTO NOVO? COM AQUELE AVIÃO VELHO?'));
+  assert.equal(speakable('pt', 'AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.'), 'Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.');
+  for (const who of ['juvenal', 'ozias', 'kaminski', 'bile', 'vidal', 'mulher']) assert.ok(script.some((clip) => clip.who === who), who);
+});

@@ -1,5 +1,5 @@
-// The radio's script: every clip the radio's voice needs, in both languages and
-// both voices, as JSON for scripts/voz-radio.py to record (and for the owner to
+// The voices' script: every clip the radio's voices need, and the photo-novel's
+// panels (every character), in both languages, as JSON for scripts/voz-radio.py to record (and for the owner to
 // record elsewhere, if he likes: who says it, the words read aloud).
 //
 //   node tools/voz-radio/falas.ts > tools/voz-radio/falas.json
@@ -7,19 +7,22 @@
 // The fixed lines are read from the source, where they are written as
 // L('português', 'English') (or T in the cockpit): every say(...) of main.ts, the
 // guided test's steps (game/tutorial.ts), the cockpit's tips and the weather's
-// bulletins. A line with a ${...} in it is left to game/radio-voice.ts
+// bulletins; and the photo-novel's panels with someone speaking (game/story.ts,
+// game/off-days.ts and main.ts), one panel a clip. A line with a ${...} in it is left to game/radio-voice.ts
 // (the wind, the order, the payment, said whole without the number), except the player's name and the compass
-// point, spelled out here.
+// point (and the plane's registration), spelled out here.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { POINTS, changingKeys, clipId, lineKey, speakable } from '../../apps/spike/src/game/radio-voice.ts';
 import type { Lang } from '../../apps/spike/src/game/lang.ts';
+import { REGISTRATION } from '../../apps/spike/src/game/campaign.ts';
 
 const SRC = fileURLToPath(new URL('../../apps/spike/src/', import.meta.url));
 const read = (path: string): string => readFileSync(join(SRC, path), 'utf8');
 
-type Who = 'dulce' | 'rosalia';
+/** The radio's two voices, and the photo-novel's people. */
+type Who = string;
 interface Line {
   who: Who;
   pt: string;
@@ -64,6 +67,21 @@ for (const row of read('game/tutorial.ts').split('\n')) {
 const cockpit = read('game/cockpit.ts');
 const tips = cockpit.slice(cockpit.indexOf('private tips('), cockpit.indexOf('private drawPlate('));
 for (const row of tips.split('\n')) if (row.includes("{ who: '")) found.push(...lines(row, whoIn(row), 'cockpit.ts (dicas)'));
+// The photo-novel: each panel with a who, all its lines as one clip (game/photo-novel.ts speaks the panel whole).
+const panel = (row: string, who: string, from: string): void => {
+  const all = pairs(row);
+  if (all.length) found.push({ who, pt: all.map((p) => p[0]).join(' '), en: all.map((p) => p[1]).join(' '), from });
+};
+for (const row of read('game/story.ts').split('\n')) {
+  const who = /\bs\('[a-z]+', '([a-z]+)'/.exec(row);
+  if (who) panel(row, who[1]!, 'story.ts (fotonovela)');
+}
+for (const [path, from] of [['game/off-days.ts', 'off-days.ts (folga)'], ['main.ts', 'main.ts (fotonovela)']] as const) {
+  for (const row of read(path).split('\n')) {
+    const who = /\bwho: '([a-z]+)'.*\blines: \[L\(/.exec(row);
+    if (who && !row.includes('cockpit.say(')) panel(row, who[1]!, from);
+  }
+}
 // The weather's bulletins.
 const weather = read('world/weather.ts');
 const says = weather.slice(weather.indexOf('const SAYS'), weather.indexOf('};', weather.indexOf('const SAYS')));
@@ -71,7 +89,7 @@ for (const row of says.split('\n')) if (row.includes('[L(')) found.push(...lines
 
 /** A line with ${...}: the player's name and the compass point spelled out; anything else is the pieces'. */
 function spelled(text: string, lang: Lang): string[] {
-  let texts = [text.replaceAll('${PLAYER.first}', 'JUVENAL')];
+  let texts = [text.replace(/\$\{(PLAYER\.first|first|name)\}/g, 'JUVENAL').replaceAll('${registration}', REGISTRATION)];
   if (texts[0]!.includes('${from}')) texts = POINTS[lang].map((point) => texts[0]!.replaceAll('${from}', point));
   return texts.filter((t) => !t.includes('${'));
 }

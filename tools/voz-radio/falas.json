@@ -656,6 +656,630 @@
   "from": "cockpit.ts (dicas)"
  },
  {
+  "id": "eef388f4",
+  "lang": "pt",
+  "who": "mulher",
+  "key": "E LEVA ESSE CHAPÉU FEDIDO!",
+  "say": "E leva esse chapéu fedido!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "994cf78b",
+  "lang": "en",
+  "who": "mulher",
+  "key": "AND TAKE THAT STINKING HAT!",
+  "say": "And take that stinking hat!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "111702d6",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "CALMA, BEM... EU VOLTO RICO!",
+  "say": "Calma, bem... Eu volto rico!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "05654098",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "EASY, HONEY... I'LL COME BACK RICH!",
+  "say": "Easy, honey... I'll come back rich!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d330574b",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "PELO MENOS O CALCÁRIO NÃO COBROU A PASSAGEM.",
+  "say": "Pelo menos o calcário não cobrou a passagem.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a29fd8b8",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AT LEAST THE LIME TRUCK DIDN'T CHARGE FOR THE RIDE.",
+  "say": "At least the lime truck didn't charge for the ride.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "83fecd00",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "AERO BRASA. PRECISO DE PILOTO, NÃO DE CONVERSA. VOO DE TESTE: A SOJA AO SUL DA PISTA, 90%.",
+  "say": "Aero Brasa. Preciso de piloto, não de conversa. Voo de teste: a soja ao sul da pista, noventa por cento.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "4de7896b",
+  "lang": "en",
+  "who": "dulce",
+  "key": "AERO BRASA. I NEED A PILOT, NOT A TALKER. TEST FLIGHT: THE SOY SOUTH OF THE STRIP, 90%.",
+  "say": "Aero Brasa. I need a pilot, not a talker. Test flight: the soy south of the strip, ninety percent.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "583a0910",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "NASCI PRA ISSO, DONA!",
+  "say": "Nasci pra isso, Dona!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "43d5cfeb",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "I WAS BORN FOR THIS, MA'AM!",
+  "say": "I was born for this, ma'am!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e2ba3702",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "O SERIEMA NOVO TÁ NA CABECEIRA. NÃO ME RISCA ELE.",
+  "say": "O Seriema novo tá na cabeceira. Não me risca ele.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d6b4dbc0",
+  "lang": "en",
+  "who": "dulce",
+  "key": "THE NEW SERIEMA'S AT THE RUNWAY END. DON'T SCRATCH IT.",
+  "say": "The new Seriema's at the runway end. Don't scratch it.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "1037ee92",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "PASSOU NO TESTE, JUVENAL! A SOJA DE TESTE FICOU NO PONTO.",
+  "say": "Passou no teste, Juvenal! A soja de teste ficou no ponto.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "426fb34e",
+  "lang": "en",
+  "who": "dulce",
+  "key": "YOU PASSED, JUVENAL! THE TEST SOY CAME OUT JUST RIGHT.",
+  "say": "You passed, Juvenal! The test soy came out just right.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "730da6a6",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "AQUI ESTÁ SUA CARTEIRA DE PILOTO. REGISTRO AB-0427.",
+  "say": "Aqui está sua carteira de piloto. Registro A B, zero quatro dois sete.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a156259d",
+  "lang": "en",
+  "who": "dulce",
+  "key": "HERE'S YOUR PILOT'S LICENSE. REGISTRATION AB-0427.",
+  "say": "Here's your pilot's license. Registration A B, zero four two seven.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "2b9d2888",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E O SERIEMA NOVO, FICA COMIGO?",
+  "say": "E o Seriema novo, fica comigo?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "56570f74",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND THE NEW SERIEMA, IS IT MINE?",
+  "say": "And the new Seriema, is it mine?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "87268155",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "O NOVO É MEU. O SEU É AQUELE, LÁ NO FUNDO, DEBAIXO DA LONA. DEZOITO MIL, EM SUAVES PRESTAÇÕES.",
+  "say": "O novo é meu. O seu é aquele, lá no fundo, debaixo da lona. Dezoito mil, em suaves prestações.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "c75dc964",
+  "lang": "en",
+  "who": "dulce",
+  "key": "THE NEW ONE'S MINE. YOURS IS BACK THERE, UNDER THE TARP. EIGHTEEN THOUSAND, IN EASY INSTALLMENTS.",
+  "say": "The new one's mine. Yours is back there, under the tarp. Eighteen thousand, in easy installments.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "68427e49",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E ELE... AINDA VOA?",
+  "say": "E ele... Ainda voa?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "67a77447",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND IT... STILL FLIES?",
+  "say": "And it... Still flies?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "af97c340",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "JÁ VOOU MAIS QUE MUITO PILOTO POR AÍ. TIRA ELE DO CHÃO, QUE O OZIAS TE AJUDA.",
+  "say": "Já voou mais que muito piloto por aí. Tira ele do chão, que o Ozias te ajuda.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8d32c0af",
+  "lang": "en",
+  "who": "dulce",
+  "key": "IT'S FLOWN MORE THAN MOST PILOTS AROUND. GET IT OFF THE GROUND, OZIAS WILL HELP YOU.",
+  "say": "It's flown more than most pilots around. Get it off the ground, Ozias will help you.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6bcac564",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "VELHO, MAS VOA. BORA TRABALHAR.",
+  "say": "Velho, mas voa. Bora trabalhar.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "567abeae",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "OLD, BUT IT FLIES. LET'S GET TO WORK.",
+  "say": "Old, but it flies. Let's get to work.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f5f8d81d",
+  "lang": "pt",
+  "who": "kaminski",
+  "key": "O SENHOR É O PILOTO NOVO? COM AQUELE AVIÃO VELHO?",
+  "say": "O senhor é o piloto novo? Com aquele avião velho?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "2cbac40b",
+  "lang": "en",
+  "who": "kaminski",
+  "key": "YOU'RE THE NEW PILOT? WITH THAT OLD PLANE?",
+  "say": "You're the new pilot? With that old plane?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "91d6937f",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "PODE CONFIAR, EU JÁ FUI O MELHOR DO SUL.",
+  "say": "Pode confiar, eu já fui o melhor do sul.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ba276d86",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "TRUST ME, I WAS ONCE THE BEST IN THE SOUTH.",
+  "say": "Trust me, i was once the best in the south.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d149c36b",
+  "lang": "pt",
+  "who": "kaminski",
+  "key": "T1 E T2. SE SUJAR A CASA OU O RIO, NÃO PAGO.",
+  "say": "Tê um e tê dois. Se sujar a casa ou o rio, não pago.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "dc3e19c0",
+  "lang": "en",
+  "who": "kaminski",
+  "key": "T1 AND T2. DIRTY THE HOUSE OR THE RIVER AND I DON'T PAY.",
+  "say": "Tee one and tee two. Dirty the house or the river and i don't pay.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ff793ac4",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ATENÇÃO, SANTA BRASA: NÃO É QUEIMADA, É O BRASA VOANDO.",
+  "say": "Atenção, Santa Brasa: não é queimada, é o Brasa voando.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8eb732e4",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "HEADS UP, SANTA BRASA: THAT'S NO BRUSH FIRE, IT'S BRASA FLYING.",
+  "say": "Heads up, Santa Brasa: that's no brush fire, it's Brasa flying.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f10ad59b",
+  "lang": "pt",
+  "who": "bile",
+  "key": "ESSA VEIO DE AVIÃO DE DEPUTADO.",
+  "say": "Essa veio de avião de deputado.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9d342fc4",
+  "lang": "en",
+  "who": "bile",
+  "key": "THIS ONE CAME OFF A CONGRESSMAN'S PLANE.",
+  "say": "This one came off a congressman's plane.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "933e9862",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E O DEPUTADO, CHEGOU INTEIRO?",
+  "say": "E o deputado, chegou inteiro?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "0d060420",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND THE CONGRESSMAN, DID HE MAKE IT IN ONE PIECE?",
+  "say": "And the congressman, did he make it in one piece?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "77358038",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.",
+  "say": "Boa noite, Brasa. Que cheirinho de mato, hein.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9d3b7bcb",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "EVENING, BRASA. SMELLS LIKE SOME HERB, HUH.",
+  "say": "Evening, Brasa. Smells like some herb, huh.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b6d0a1ad",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "É O REPELENTE, DONA ROSÁLIA.",
+  "say": "É o repelente, Dona Rosália.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "fc2a8ea4",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "IT'S THE BUG SPRAY, DONA ROSÁLIA.",
+  "say": "It's the bug spray, Dona Rosália.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a914fad2",
+  "lang": "pt",
+  "who": "vidal",
+  "key": "VENDE PRA MIM, QUE EU FAÇO UM VASO DE PLANTA.",
+  "say": "Vende pra mim, que eu faço um vaso de planta.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "bafd97e6",
+  "lang": "en",
+  "who": "vidal",
+  "key": "SELL IT TO ME, I'LL MAKE IT A FLOWER POT.",
+  "say": "Sell it to me, i'll make it a flower pot.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "95d8f5fd",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.",
+  "say": "Esse vaso ainda vai te passar, capitão.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "50af90c7",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "THAT POT WILL OUTFLY YOU YET, CAPTAIN.",
+  "say": "That pot will outfly you yet, captain.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "aaee669a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "E NÃO É QUE O BRASA PAGOU?",
+  "say": "E não é que o Brasa pagou?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d83fcf1b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "WELL, WHAT DO YOU KNOW, BRASA PAID UP!",
+  "say": "Well, what do you know, Brasa paid up!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "de64c1a6",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "TÁ QUITE, JUVENAL. E ELE TÁ IGUAL AO DIA EM QUE CHEGOU.",
+  "say": "Tá quite, Juvenal. E ele tá igual ao dia em que chegou.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b7ccf1b2",
+  "lang": "en",
+  "who": "dulce",
+  "key": "WE'RE SQUARE, JUVENAL. AND IT LOOKS JUST LIKE THE DAY IT CAME.",
+  "say": "We're square, Juvenal. And it looks just like the day it came.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "adcbbe6a",
+  "lang": "pt",
+  "who": "ozias",
+  "key": "DULCE... A BOMBA QUE PAROU EM 79 FUI EU QUE PUS. USADA, DO BILÉ. ACHEI ELA NA REFORMA DO MOTOR.",
+  "say": "Dulce... A bomba que parou em setenta e nove fui eu que pus. Usada, do Bilé. Achei ela na reforma do motor.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "3c9a82dd",
+  "lang": "en",
+  "who": "ozias",
+  "key": "DULCE... THE PUMP THAT QUIT IN '79, I PUT IT IN. A USED ONE, FROM BILÉ. I FOUND IT IN THE OVERHAUL.",
+  "say": "Dulce... The pump that quit in 'seventy-nine, i put it in. A used one, from Bilé. I found it in the overhaul.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "5174821e",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "SETE ANOS ACHANDO QUE A MÃO TINHA SIDO MINHA...",
+  "say": "Sete anos achando que a mão tinha sido minha...",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "cff4f227",
+  "lang": "en",
+  "who": "dulce",
+  "key": "SEVEN YEARS THINKING IT WAS MY HAND...",
+  "say": "Seven years thinking it was my hand...",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b2122765",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "AMANHÃ CEDO O SERIEMA É MEU, JUVENAL. UMA VOLTA SÓ.",
+  "say": "Amanhã cedo o Seriema é meu, Juvenal. Uma volta só.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "df11fb00",
+  "lang": "en",
+  "who": "dulce",
+  "key": "TOMORROW MORNING THE SERIEMA'S MINE, JUVENAL. JUST ONE LAP.",
+  "say": "Tomorrow morning the Seriema's mine, Juvenal. Just one lap.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "23f2d714",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "SERIEMA ZERO. DÍVIDA ZERO. E A DONA DULCE DE VOLTA PRO AR.",
+  "say": "Seriema zero. Dívida zero. E a Dona Dulce de volta pro ar.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "1898c60f",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "SERIEMA LIKE NEW. DEBT AT ZERO. AND DONA DULCE BACK IN THE AIR.",
+  "say": "Seriema like new. Debt at zero. And Dona Dulce back in the air.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "093d067a",
+  "lang": "pt",
+  "who": "ozias",
+  "key": "VELHO, MAS TÁ TUDO NO LUGAR. DEI UMA GERAL. PODE VOAR SOSSEGADO.",
+  "say": "Velho, mas tá tudo no lugar. Dei uma geral. Pode voar sossegado.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "ca2df0e8",
+  "lang": "en",
+  "who": "ozias",
+  "key": "OLD, BUT EVERYTHING'S IN PLACE. I GAVE IT A GOOD LOOK. FLY EASY.",
+  "say": "Old, but everything's in place. I gave it a good look. Fly easy.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "75b28b6f",
+  "lang": "pt",
+  "who": "ozias",
+  "key": "ACORDA, JUVENAL! TÁ PUXANDO A SUA LINHA!",
+  "say": "Acorda, Juvenal! Tá puxando a sua linha!",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "ce3b585e",
+  "lang": "en",
+  "who": "ozias",
+  "key": "WAKE UP, JUVENAL! SOMETHING'S ON YOUR LINE!",
+  "say": "Wake up, Juvenal! Something's on your line!",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "e96fc8ad",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.",
+  "say": "Deixa ele puxar, Ozias. O peixe também tem direito de descansar.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "0bc69266",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "LET IT PULL, OZIAS. FISH HAVE A RIGHT TO REST TOO.",
+  "say": "Let it pull, Ozias. Fish have a right to rest too.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "d48f609b",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "VEM DANÇAR, JUVENAL! AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?",
+  "say": "Vem dançar, Juvenal! Avião você pilota, e um arrasta-pé, não?",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "2a57edf4",
+  "lang": "en",
+  "who": "dulce",
+  "key": "COME DANCE, JUVENAL! YOU CAN FLY A PLANE BUT NOT A TWO-STEP?",
+  "say": "Come dance, Juvenal! You can fly a plane but not a two-step?",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "2e05d9b4",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "SÓ SE A SENHORA FOR NA FRENTE MOSTRANDO O CAMINHO, DONA DULCE.",
+  "say": "Só se a senhora for na frente mostrando o caminho, Dona Dulce.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "0f5ede60",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "ONLY IF YOU LEAD THE WAY, DONA DULCE.",
+  "say": "Only if you lead the way, Dona Dulce.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "ba88e6d7",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "FARMÁCIA, FERRAGEM, CORREIO E BANCO. É RAPIDINHO, VOCÊ NEM DESLIGA O MOTOR.",
+  "say": "Farmácia, ferragem, correio e banco. É rapidinho, você nem desliga o motor.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "5291670a",
+  "lang": "en",
+  "who": "dulce",
+  "key": "PHARMACY, HARDWARE STORE, POST OFFICE AND BANK. JUST A QUICK ONE, DON'T EVEN SHUT THE ENGINE OFF.",
+  "say": "Pharmacy, hardware store, post office and bank. Just a quick one, don't even shut the engine off.",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "491daaf7",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "TRÊS HORAS DEPOIS...",
+  "say": "Três horas depois...",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "5ceed0ea",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "THREE HOURS LATER...",
+  "say": "Three hours later...",
+  "from": "off-days.ts (folga)"
+ },
+ {
+  "id": "9d8b9462",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "AMANHÃ CEDO TEM MAIS. VAI DESCANSAR, MENINO.",
+  "say": "Amanhã cedo tem mais. Vai descansar, menino.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
+  "id": "5b8543fb",
+  "lang": "en",
+  "who": "dulce",
+  "key": "MORE TOMORROW MORNING. GO GET SOME REST, KID.",
+  "say": "More tomorrow morning. Go get some rest, kid.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
+  "id": "44a8eb9c",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "JÁ TÁ TARDE, JUVENAL. A PARCELA ESPERA. AMANHÃ A GENTE CONTINUA.",
+  "say": "Já tá tarde, Juvenal. A parcela espera. Amanhã a gente continua.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
+  "id": "aa2e87d6",
+  "lang": "en",
+  "who": "dulce",
+  "key": "IT'S LATE, JUVENAL. THE INSTALLMENT CAN WAIT. WE GO ON TOMORROW.",
+  "say": "It's late, Juvenal. The installment can wait. We go on tomorrow.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
+  "id": "8683273a",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BOM DIA! O KAMINSKI LIGOU, A SOJA DELE TÁ ESPERANDO.",
+  "say": "Bom dia! O Kaminski ligou, a soja dele tá esperando.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
+  "id": "75c0e9cc",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "MORNING! KAMINSKI CALLED, HIS SOY IS WAITING.",
+  "say": "Morning! Kaminski called, his soy is waiting.",
+  "from": "main.ts (fotonovela)"
+ },
+ {
   "id": "a131034a",
   "lang": "pt",
   "who": "rosalia",

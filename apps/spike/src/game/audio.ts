@@ -8,7 +8,7 @@ export const ENGINE_LIFT = 10 ** (4.4 / 20);
 import { plan, syllableOf, voiceOf, type Syllable } from './murmur';
 import { BASE_URL } from '../env';
 import { lang } from './lang';
-import { clipId, clipKey } from './radio-voice';
+import { clipId, clipKey, lineKey } from './radio-voice';
 
 /**
  * The sound. Made here with WebAudio: the piston engine
@@ -640,6 +640,28 @@ export class GameAudio {
     });
   }
 
+  /**
+   * A photo-novel panel said in words, face to face (no radio): `who`'s clip for the
+   * panel's whole `text`, if one was recorded. True when there is one (the panel's
+   * murmur then stays quiet); false, the letters murmur as before. Cuts what was speaking.
+   */
+  sayPanel(who: string, text: string): boolean {
+    this.hush();
+    const turn = this.radioTurn;
+    const clips = this.radioClips;
+    const id = clipId(lang(), who, lineKey(text));
+    if (!clips || !(id in clips)) return false;
+    void this.radioClip(id).then((buffer) => {
+      if (turn !== this.radioTurn || !buffer) return;
+      try {
+        this.playPanelClip(buffer);
+      } catch (error) {
+        console.warn('sayPanel: the panel\'s sound failed', error);
+      }
+    });
+    return true;
+  }
+
   /** Whether the radio speaks in words now (the index loaded; the tests). */
   get radioSpeaks(): boolean {
     return this.radioClips !== null;
@@ -661,6 +683,20 @@ export class GameAudio {
       this.radioClipBuffers.set(id, loading);
     }
     return loading;
+  }
+
+  /** A panel's clip, clean, with the other voices (not through the radio). */
+  private playPanelClip(buffer: AudioBuffer): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.voiceGain) return;
+    const level = ctx.createGain();
+    level.gain.value = GameAudio.CLIP_LEVEL;
+    level.connect(this.voiceGain);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(level);
+    source.start(ctx.currentTime + 0.05);
+    this.speaking.push(source);
   }
 
   /** A clip over the radio: the key's squelch, the hiss under it, the squelch again. */

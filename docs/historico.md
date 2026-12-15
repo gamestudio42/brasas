@@ -34,6 +34,13 @@ sessão escreveu no topo do bloco em que estava.
   clonou as duas e disse as 82 falas em português, uns 25 s por fala na CPU do container ("gostei viu"). O modelo
   veio do Hugging Face (o dono liberou huggingface.co e os servidores de arquivos dele no ambiente). Inglês só no
   texto. Conferido no Chrome headless: o vento, a tecla e o pagamento tocam o arquivo; fala fora do roteiro murmura.
+  **Fotonovela falada** (15/12, noite, "quer fazer o restante das vozes?"): `PhotoNovel.onPanel` avisa cada quadrinho
+  que começa; `GameAudio.sayPanel` toca o arquivo do quadrinho inteiro, limpo, junto das outras vozes, e o murmúrio
+  daquele quadrinho fica quieto. O `falas.ts` agora lê também os quadrinhos com `who` de `story.ts`, `off-days.ts`
+  e `main.ts` (38 quadrinhos, 8 personagens; `${name}`/`${first}` viram JUVENAL, a matrícula é lida letra a letra).
+  O `--clonar` pula quem não tem referência. Clonados: Dulce, Rosália e Juvenal (referência nova do dono). Faltam
+  Ozias, Kaminski, Bilé, Vidal e a mulher. Conferido no Chrome headless: Dulce e Juvenal tocam o arquivo, Kaminski
+  murmura. 1 teste novo.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).

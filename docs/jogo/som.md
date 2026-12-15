@@ -86,6 +86,11 @@ Chatterbox Multilingual (Resemble AI, MIT) disse as falas em português (83 com 
 murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks de YouTube"). O roteiro
 `docs/jogo/voz-radio.md` continua valendo para gravar num serviço de voz, se um dia mudar.
 
+**A fotonovela também fala** (15/12, noite): cada quadrinho com personagem tem um arquivo com todas as falas dele
+(mesma pasta e índice, chave = o texto do quadrinho), tocado limpo, com as outras vozes, sem a banda do rádio; o
+quadrinho com arquivo não murmura. Cada personagem precisa da sua referência (`referencia <who>.wav`, com o nome do
+código: juvenal, ozias, kaminski, bile, vidal, mulher); `--clonar` pula quem ainda não tem e diz quem faltou.
+
 - **Uma fala, um arquivo, sempre a frase inteira** (`game/radio-voice.ts`, puro e testado). A chave é o texto da
   fala; o nome do arquivo é um FNV-1a de idioma, voz e texto. As falas que mudam são ditas inteiras, sem o número:
   o vento ("Vento nordeste. Tá bom pra voar, vai.", 8 pontos × 3 conselhos), a ordem ("Ordem nova na prancheta.") e
