@@ -9,6 +9,7 @@ ambiente CC-BY-4.0; árvores são obra do próprio dono (Refloreste).
 | Peça | Origem no Prestes | Estado aqui |
 | --- | --- | --- |
 | Kernel determinístico (RNG, hash, ruído) | `packages/kernel` | copiado |
+| Leitor do CHANGELOG da cartinha de novidades | `apps/game/src/ui/menu/changelog.ts` (`parseChangelog`) | copiado em 2026-12-15 para `game/changelog.ts`; o desenho da folha é próprio (`game/version-notes.ts`) |
 | Milho, cana, capim, scrub (geometria em código) | `packages/view3d/src/plant-meshes.ts` | reescrito como "speck" (6 tris) e "blob" (8 tris) |
 | Impostor de árvore (~30 tris) | `environment-models.ts` (`impostorGeometry`) | reimplementado |
 | Terreno pintado por vértice + listras de linha no shader | `painted-ground.ts` (ideia), `docs/decisions/0002` | novo, mesma ideia |

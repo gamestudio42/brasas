@@ -52,6 +52,18 @@ Preparado em 13/12/2026, **só local**: nada foi enviado, nenhum repositório fo
    "Clique para pilotar" nem o botão DEBUG) antes de publicar.
 7. **O que fica fora do git:** `docs/arte/geracao/geradas/` (~87 MB de originais) continua fora.
 
+## A cartinha de cada versão (15/12)
+
+Toda versão publicada ganha uma entrada na cartinha de novidades, que o jogador abre pelo envelope da tela de
+título (e que ganha um lacre vermelho até ele ler). Antes de publicar uma versão:
+
+1. Subir o número em `package.json` e em `VERSION` (`apps/spike/src/env.ts`); `test/version.test.ts` segura os dois.
+   Correção é `0.1.1`; lote grande de novidades é `0.2.0`.
+2. Escrever a entrada no topo de `CHANGELOG.md` e de `CHANGELOG.en.md`: `## Alfa 0.2.0 (dia de mês de ano)` /
+   `## Alpha 0.2.0 (Month day, year)`, uma frase, grupos em negrito e uma linha por novidade, do ponto de vista de
+   quem joga. Sem aspas duplas nem ponto e vírgula (a letra do jogo não tem). `pnpm test` confere as duas línguas.
+3. Commit `[ADD] release: BRasas 0.2.0`, etiqueta `v0.2.0-alpha` no git e, com o ok do dono, push.
+
 ## Passo a passo, quando o dono disser
 
 A revisão de 14/12 e os passos exatos estão em `docs/PARECER-0.1.0.md`.

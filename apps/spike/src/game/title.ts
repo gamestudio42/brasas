@@ -10,6 +10,7 @@ import { drawText } from './pixel-font';
 import { CREAM, OCHRE, handCursor, scratch, type Ctx } from './pixel-draw';
 import { WIDE_H, onSheet, wideButton } from './ui-sheet';
 import { VERSION } from '../env';
+import { VersionNotes } from './version-notes';
 
 const W = 640;
 const H = 360;
@@ -36,6 +37,11 @@ export class TitleScreen {
   private saved: string | null = null;
   private time = 0;
   private blinkOn = true;
+  /** The letter of news, by the version (owner, 15/12). */
+  readonly notes = new VersionNotes();
+  private news = false;
+  private hoverEnvelope = false;
+  private hoverClose = false;
   open = false;
 
   constructor(private readonly deps: TitleDeps) {
@@ -57,16 +63,44 @@ export class TitleScreen {
     };
     image.src = 'hud/logo.png';
     canvas.addEventListener('pointermove', (event) => {
-      const id = this.buttonAt(event)?.id ?? null;
-      if (id !== this.hover) {
+      const at = this.pointAt(event);
+      const letter = this.notes.open;
+      const id = letter ? null : (this.buttonAt(event)?.id ?? null);
+      const envelope = !letter && this.notes.hitEnvelope(at.x, at.y);
+      const close = letter && this.notes.hitClose(at.x, at.y);
+      if (id !== this.hover || envelope !== this.hoverEnvelope || close !== this.hoverClose) {
         this.hover = id;
-        canvas.style.cursor = id ? handCursor() : 'default';
+        this.hoverEnvelope = envelope;
+        this.hoverClose = close;
+        canvas.style.cursor = id || envelope || close ? handCursor() : 'default';
+        canvas.title = envelope ? this.notes.tip() : '';
         this.draw();
       }
     });
+    canvas.addEventListener(
+      'wheel',
+      (event) => {
+        if (!this.notes.open) return;
+        event.preventDefault();
+        this.notes.wheel(event.deltaY);
+        this.draw();
+      },
+      { passive: false },
+    );
     canvas.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       event.stopPropagation();
+      if (this.settingsOpen()) return;
+      // The letter of news: open, it takes every click (X or outside the paper closes it).
+      const at = this.pointAt(event);
+      if (this.notes.open) {
+        if (this.notes.hitClose(at.x, at.y) || !this.notes.hitPage(at.x, at.y)) this.closeNotes();
+        return;
+      }
+      if (this.notes.hitEnvelope(at.x, at.y)) {
+        this.openNotes();
+        return;
+      }
       const button = this.buttonAt(event) ?? (this.saved ? null : this.buttons[0]);
       if (this.settingsOpen()) return;
       if (button) this.choose(button.id);
@@ -74,6 +108,15 @@ export class TitleScreen {
     window.addEventListener(
       'keydown',
       (event) => {
+        if (this.open && this.notes.open) {
+          if (this.notes.key(event.key)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!this.notes.open) this.closeNotes();
+            else this.draw();
+          }
+          return;
+        }
         if (!this.open || this.settingsOpen() || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -87,6 +130,7 @@ export class TitleScreen {
   show(): void {
     this.open = true;
     this.saved = this.deps.saved();
+    this.news = this.notes.news(this.saved !== null);
     const y = 270;
     this.buttons = this.saved
       ? [
@@ -113,6 +157,23 @@ export class TitleScreen {
     this.deps.start(id === 'continuar');
   }
 
+  /** Opens the letter of news (the envelope; the tests call it too). The seal goes. */
+  openNotes(): void {
+    if (!this.open) return;
+    this.notes.show();
+    this.news = false;
+    this.hoverEnvelope = false;
+    this.canvas.title = '';
+    this.draw();
+  }
+
+  closeNotes(): void {
+    this.notes.close();
+    this.hoverClose = false;
+    this.canvas.style.cursor = 'default';
+    this.draw();
+  }
+
   /** Set by the game: whether the settings board is over the title (it takes the clicks). */
   settingsOpen: () => boolean = () => false;
 
@@ -127,10 +188,13 @@ export class TitleScreen {
     }
   }
 
-  private buttonAt(event: PointerEvent): Button | undefined {
+  private pointAt(event: PointerEvent): { x: number; y: number } {
     const box = this.canvas.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * W;
-    const y = ((event.clientY - box.top) / box.height) * H;
+    return { x: ((event.clientX - box.left) / box.width) * W, y: ((event.clientY - box.top) / box.height) * H };
+  }
+
+  private buttonAt(event: PointerEvent): Button | undefined {
+    const { x, y } = this.pointAt(event);
     return this.buttons.find((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
   }
 
@@ -156,5 +220,8 @@ export class TitleScreen {
     if (this.saved) drawText(c, this.saved, W / 2, 300, OCHRE, 'center');
     // The version where the tagline was (owner, 13/12).
     drawText(c, `V${VERSION.toUpperCase()}`, W / 2, H - 18, OCHRE, 'center');
+    // Next to it, the envelope with the letter of news; over everything, the letter when open.
+    this.notes.drawEnvelope(c, this.hoverEnvelope, this.news);
+    if (this.notes.open) this.notes.draw(c, this.hoverClose ? 'hover' : 'normal');
   }
 }

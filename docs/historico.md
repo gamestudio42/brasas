@@ -7,6 +7,19 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Cartinha de novidades** (15/12, "quero criar um role para essas atualizações no jogo, no prestes fizemos uma
+  cartinha"). Como no Prestes (`VersionNotes.tsx` e `changelog.ts` de lá): `CHANGELOG.md` e `CHANGELOG.en.md` na raiz,
+  lidos no build com `?raw` (`src/raw.d.ts`) e partidos por versão (`game/changelog.ts`, o parser do Prestes). Na
+  tela de título, um envelope desenhado em código no canto de baixo à direita, ao lado da versão; o clique abre a
+  folha (`game/version-notes.ts`) no próprio canvas do título, nas letras do HUD, com rolagem (roda, setas, PgUp/PgDn,
+  Home/End) e X, Esc, Enter ou clique fora para fechar. O ritual: versão que o jogador ainda não leu põe um lacre
+  vermelho e NOVO! no envelope até a cartinha ser aberta (`brasas.novidades-lidas` no localStorage). Primeira visita
+  sem jogo salvo conta como lida. A língua vem de uma função no construtor (`'pt'` por enquanto). Testes
+  (`test/changelog.test.ts`): o parser, os dois arquivos com as mesmas versões e o mesmo número de linhas, a mais nova
+  igual à do título, toda letra desenhável pela fonte do HUD (sem aspas duplas nem ponto e vírgula), a quebra de linha
+  e o lacre. Conferido num clone limpo: typecheck, 195 testes, build `/brasas/`, e capturas no Chrome headless em
+  português e em inglês, sem erro no console.
+
 - **Travou depois do teste, online** (13/12 à noite, o dono no gamestudio42.com.br/brasas: "quando passei do teste
   começou a dar pau nos textos e travou, nem quando aperto F5 destrava"). Causa achada no console do build publicado:
   a fala da fotonovela (`syllable` em `game/audio.ts`) começava o vibrato até 0,2 s antes da sílaba; com o som recém

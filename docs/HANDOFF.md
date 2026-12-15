@@ -197,6 +197,7 @@ da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá prec
 | Pulverização | `game/drift.ts`, `game/spray-effects.ts`, `world/spray.ts` | deriva, cobertura, névoa |
 | Avião | `game/conservation.ts`, `game/aircraft-model.ts`, `game/aircraft-wear.ts`, `game/aircraft-shadow.ts` | estágios, modelo, desgaste, sombra |
 | Dia | `game/day.ts`, `game/campaign.ts`, `game/save-game.ts` | relógio, calendário, saves |
+| Novidades | `CHANGELOG.md`, `CHANGELOG.en.md`, `game/changelog.ts`, `game/version-notes.ts` | a cartinha de cada versão, aberta pelo envelope do título |
 | Dinheiro | `game/economy.ts` | caixa, dívida, fiado, reformas |
 | Campanha | `game/story.ts`, `game/photo-novel.ts`, `game/portraits.ts` | roteiro, fotonovela, retratos e bocas |
 | HUD | `game/hud.ts`, `game/cockpit.ts`, `game/height-ruler.ts`, `game/landing-card.ts`, `game/pause.ts` | painel 2D, rádio, régua, carimbo, pausa |
@@ -405,6 +406,12 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
 - **Conserto da trava depois do teste (14/12):** `317e7ea`, no `main` e **publicado** (o dono mandou,
   14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
   travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.
+- **Cartinha de novidades (15/12, pedido do dono, como no Prestes):** branch `novidades`, a partir do `main`. Um
+  envelope no canto de baixo à direita da tela de título abre uma folha com todas as versões, lidas de
+  `CHANGELOG.md` e `CHANGELOG.en.md` (raiz) no build. Versão não lida põe lacre vermelho e NOVO! no envelope
+  (`brasas.novidades-lidas`). **Toda versão nova ganha entrada nos dois CHANGELOGs** (passo a passo em
+  `docs/PUBLICAR.md`). O idioma ainda é fixo em português: a thread do inglês liga `lang()` no `new VersionNotes()`
+  de `game/title.ts`. Detalhe em `docs/historico.md`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 
