@@ -41,6 +41,10 @@ sessão escreveu no topo do bloco em que estava.
   O `--clonar` pula quem não tem referência. Clonados primeiro Dulce, Rosália e Juvenal; minutos depois o dono
   mandou as referências de Ozias, Kaminski, Bilé, Vidal e da mulher, e os 38 quadrinhos ficaram com voz. Conferido no
   Chrome headless: o quadrinho com arquivo toca o arquivo; sem arquivo, murmura. 1 teste novo.
+  Escuta do dono: "ele da umas pausas estranhas... deixa ele puxar.... ozias, ai nesse caso nao precisaria da
+  virgula que tem na gramatica mas nao tem na fala". O `speakable` (pt) tira a vírgula antes de quem é chamado
+  (Ozias, Dona Dulce, menino, capitão, Brasa...) e antes do "hein" final; as 22 falas que mudaram (rádio e
+  fotonovela) foram regravadas. O texto na tela continua com a vírgula. 1 teste novo.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).

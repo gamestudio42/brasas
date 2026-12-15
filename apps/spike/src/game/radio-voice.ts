@@ -165,6 +165,12 @@ export function speakable(lang: Lang, key: string): string {
   text = text.replace(/\b(DE|FROM) (N|NE|L|E|SE|S|SO|SW|O|W|NO|NW):/g, (_, of: string, p: string) => `${of === 'DE' ? 'do' : 'from the'} ${POINT_WORDS[lang][p] ?? p}:`);
   text = text.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
   for (const name of NAMES) text = text.replace(new RegExp(`(^|[^\\p{L}])${name.toLowerCase()}(?![\\p{L}])`, 'gu'), (_, before: string) => before + name);
+  // Speech has no comma where grammar puts one before the person called or after a
+  // closing "hein" (owner, 15/12: "deixa ele puxar, Ozias" paused where no one pauses).
+  if (lang === 'pt') text = text.replace(VOCATIVE, ' $1').replace(/, (hein)(?=[.!?]|$)/g, ' $1');
   text = text.replace(/\s+/g, ' ').trim();
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
+
+/** The person called at the end of a sentence, after a comma: "..., Ozias." / "..., Dona Dulce!". */
+const VOCATIVE = /, ((?:Dona |Seu )?(?:Juvenal|Ozias|Dulce|Rosália|Kaminski|Bilé|Vidal|Brasa|Santa Brasa|Dona|capitão|menino|bem))(?=[.!?:]|$)/g;

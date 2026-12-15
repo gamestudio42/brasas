@@ -36,7 +36,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "TÁ BOM, JUVENAL: A CARTEIRA TE ESPERA NO HANGAR.",
-  "say": "Tá bom, Juvenal: a carteira te espera no hangar.",
+  "say": "Tá bom Juvenal: a carteira te espera no hangar.",
   "from": "main.ts"
  },
  {
@@ -84,7 +84,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "EITA! CHEGOU DE UMA VEZ SÓ, HEIN.",
-  "say": "Eita! Chegou de uma vez só, hein.",
+  "say": "Eita! Chegou de uma vez só hein.",
   "from": "main.ts (pouso)"
  },
  {
@@ -116,7 +116,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "TÁ CHOVENDO AÍ? ESPERA PASSAR, MENINO.",
-  "say": "Tá chovendo aí? Espera passar, menino.",
+  "say": "Tá chovendo aí? Espera passar menino.",
   "from": "main.ts"
  },
  {
@@ -180,7 +180,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "DESCENDO RÁPIDO, BRASA! LEVANTA ESSE NARIZ!",
-  "say": "Descendo rápido, Brasa! Levanta esse nariz!",
+  "say": "Descendo rápido Brasa! Levanta esse nariz!",
   "from": "main.ts"
  },
  {
@@ -196,7 +196,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "TESTE RÁPIDO, JUVENAL: DECOLA, PULVERIZA E POUSA.",
-  "say": "Teste rápido, Juvenal: decola, pulveriza e pousa.",
+  "say": "Teste rápido Juvenal: decola, pulveriza e pousa.",
   "from": "tutorial.ts"
  },
  {
@@ -308,7 +308,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "PASSA DENTRO DE DOIS ARCOS E SOLTA O MOUSE, BRASA.",
-  "say": "Passa dentro de dois arcos e solta o mouse, Brasa.",
+  "say": "Passa dentro de dois arcos e solta o mouse Brasa.",
   "from": "tutorial.ts"
  },
  {
@@ -644,7 +644,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "CALDA NO AR É DINHEIRO JOGADO FORA, JUVENAL",
-  "say": "Calda no ar é dinheiro jogado fora, Juvenal.",
+  "say": "Calda no ar é dinheiro jogado fora Juvenal.",
   "from": "cockpit.ts (dicas)"
  },
  {
@@ -676,7 +676,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "CALMA, BEM... EU VOLTO RICO!",
-  "say": "Calma, bem... Eu volto rico!",
+  "say": "Calma bem... Eu volto rico!",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -724,7 +724,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "NASCI PRA ISSO, DONA!",
-  "say": "Nasci pra isso, Dona!",
+  "say": "Nasci pra isso Dona!",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -756,7 +756,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "PASSOU NO TESTE, JUVENAL! A SOJA DE TESTE FICOU NO PONTO.",
-  "say": "Passou no teste, Juvenal! A soja de teste ficou no ponto.",
+  "say": "Passou no teste Juvenal! A soja de teste ficou no ponto.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -916,7 +916,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "ATENÇÃO, SANTA BRASA: NÃO É QUEIMADA, É O BRASA VOANDO.",
-  "say": "Atenção, Santa Brasa: não é queimada, é o Brasa voando.",
+  "say": "Atenção Santa Brasa: não é queimada, é o Brasa voando.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -964,7 +964,7 @@
   "lang": "pt",
   "who": "rosalia",
   "key": "BOA NOITE, BRASA. QUE CHEIRINHO DE MATO, HEIN.",
-  "say": "Boa noite, Brasa. Que cheirinho de mato, hein.",
+  "say": "Boa noite Brasa. Que cheirinho de mato hein.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -980,7 +980,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "É O REPELENTE, DONA ROSÁLIA.",
-  "say": "É o repelente, Dona Rosália.",
+  "say": "É o repelente Dona Rosália.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1012,7 +1012,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "ESSE VASO AINDA VAI TE PASSAR, CAPITÃO.",
-  "say": "Esse vaso ainda vai te passar, capitão.",
+  "say": "Esse vaso ainda vai te passar capitão.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1044,7 +1044,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "TÁ QUITE, JUVENAL. E ELE TÁ IGUAL AO DIA EM QUE CHEGOU.",
-  "say": "Tá quite, Juvenal. E ele tá igual ao dia em que chegou.",
+  "say": "Tá quite Juvenal. E ele tá igual ao dia em que chegou.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1092,7 +1092,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "AMANHÃ CEDO O SERIEMA É MEU, JUVENAL. UMA VOLTA SÓ.",
-  "say": "Amanhã cedo o Seriema é meu, Juvenal. Uma volta só.",
+  "say": "Amanhã cedo o Seriema é meu Juvenal. Uma volta só.",
   "from": "story.ts (fotonovela)"
  },
  {
@@ -1140,7 +1140,7 @@
   "lang": "pt",
   "who": "ozias",
   "key": "ACORDA, JUVENAL! TÁ PUXANDO A SUA LINHA!",
-  "say": "Acorda, Juvenal! Tá puxando a sua linha!",
+  "say": "Acorda Juvenal! Tá puxando a sua linha!",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1156,7 +1156,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "DEIXA ELE PUXAR, OZIAS. O PEIXE TAMBÉM TEM DIREITO DE DESCANSAR.",
-  "say": "Deixa ele puxar, Ozias. O peixe também tem direito de descansar.",
+  "say": "Deixa ele puxar Ozias. O peixe também tem direito de descansar.",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1172,7 +1172,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "VEM DANÇAR, JUVENAL! AVIÃO VOCÊ PILOTA, E UM ARRASTA-PÉ, NÃO?",
-  "say": "Vem dançar, Juvenal! Avião você pilota, e um arrasta-pé, não?",
+  "say": "Vem dançar Juvenal! Avião você pilota, e um arrasta-pé, não?",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1188,7 +1188,7 @@
   "lang": "pt",
   "who": "juvenal",
   "key": "SÓ SE A SENHORA FOR NA FRENTE MOSTRANDO O CAMINHO, DONA DULCE.",
-  "say": "Só se a senhora for na frente mostrando o caminho, Dona Dulce.",
+  "say": "Só se a senhora for na frente mostrando o caminho Dona Dulce.",
   "from": "off-days.ts (folga)"
  },
  {
@@ -1236,7 +1236,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "AMANHÃ CEDO TEM MAIS. VAI DESCANSAR, MENINO.",
-  "say": "Amanhã cedo tem mais. Vai descansar, menino.",
+  "say": "Amanhã cedo tem mais. Vai descansar menino.",
   "from": "main.ts (fotonovela)"
  },
  {
@@ -1252,7 +1252,7 @@
   "lang": "pt",
   "who": "dulce",
   "key": "JÁ TÁ TARDE, JUVENAL. A PARCELA ESPERA. AMANHÃ A GENTE CONTINUA.",
-  "say": "Já tá tarde, Juvenal. A parcela espera. Amanhã a gente continua.",
+  "say": "Já tá tarde Juvenal. A parcela espera. Amanhã a gente continua.",
   "from": "main.ts (fotonovela)"
  },
  {
