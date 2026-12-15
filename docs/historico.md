@@ -48,6 +48,15 @@ sessão escreveu no topo do bloco em que estava.
     seguia a curva invisível de Dubins e, no teste, deu uma volta grande e bateu. Medido no Chrome headless, sem mouse,
     com potência: de 550 m antes, 70 m ao lado e 20° fora, o avião passa a 31 m sobre os eucaliptos, mergulha e voa a
     faixa inteira a 3–7 m de barra, a menos de 5 m da linha. Depois da faixa ele segue reto: a curva é do jogador.
+  - **Dois arcos por dentro** (15/12, noite; o dono: "garanta que precisa realmente passar dentro do retângulo para
+    ele assumir"; "ele deveria acertar os dois primeiros, pq aí garantimos que o avião não está vindo numa
+    diagonal"). A mão só pega a linha depois de o avião cruzar **dois arcos seguidos** dela por dentro
+    (`AssistTrail.through`: o plano do arco cruzado entre um quadro e o outro, dentro de 16 × 10 m; cruzou do lado,
+    por cima ou por baixo, a conta volta a zero; `ASSIST_GATES` em `main.ts`). Antes disso a passagem nunca era vista:
+    o arco a menos de 8 m do avião saía da lista junto com o desenho, bem no quadro em que ele passava. Na primeira
+    missão, um passo novo do rádio depois do rumo (`arcos`, só com a assistência ligada): "PASSA DENTRO DE DOIS ARCOS /
+    E SOLTA O MOUSE, BRASA."; passa quando a mão pegou ou em 45 s. Medido no Chrome headless: alinhado, a mão pega no
+    segundo arco; 25 m ao lado, nada até o avião entrar nos arcos.
   - **Testes:** `test/assist-path.test.ts` (7): Dubins chega no ponto e no rumo pedidos em 300 casos; ida, faixa e
     curva; a curva para a faixa vizinha; a faixa segura enquanto o croqui muda; a final; as marcas paradas no mundo.
     Conferido num clone limpo: typecheck, 197 testes, build `/brasas/` e capturas no Chrome headless (fora, cabine,

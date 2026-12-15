@@ -30,8 +30,20 @@ test('the flight goes step by step, from the strip to the hangar', () => {
   run({ ...parked, onGround: false, speed: 40, height: 5, toPlot: 50, coverage: 0.6 });
   run({ ...parked, onGround: false, speed: 40, height: 30, toPlot: 400, coverage: 0.9, passed: true });
   run({ ...parked, speed: 3, coverage: 0.9, passed: true });
-  assert.deepEqual(seen, TUTORIAL.map((step) => step.id));
+  assert.deepEqual(seen, TUTORIAL.filter((step) => !step.assist).map((step) => step.id));
   assert.equal(tutorial.spot, null);
+});
+
+test('with the ASSISTÊNCIA on, the radio teaches the arches, and goes on once through one', () => {
+  const tutorial = new Tutorial();
+  const at = TUTORIAL.findIndex((step) => step.id === 'rumo');
+  // Up to the heading to the plot.
+  let guard = 0;
+  while (tutorial.step?.id !== 'rumo' && guard++ < 50) tutorial.update(30, { ...parked, onGround: false, speed: 40, height: 50, lever: 1, assist: true });
+  assert.equal(tutorial.step?.id, TUTORIAL[at]!.id);
+  assert.equal(tutorial.update(0.5, { ...parked, onGround: false, speed: 40, height: 30, toPlot: 300, assist: true })?.id, 'arcos');
+  assert.equal(tutorial.update(0.5, { ...parked, onGround: false, speed: 40, height: 30, toPlot: 300, assist: true }), null);
+  assert.equal(tutorial.update(0.5, { ...parked, onGround: false, speed: 40, height: 30, toPlot: 300, assist: true, onArches: true })?.id, 'descer');
 });
 
 test('passing the plot early goes straight to the landing', () => {

@@ -411,8 +411,9 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   assistida), em todas as missões. Depois de o dono voar (17h): **arcos para passar dentro**, só na aproximação do
   campo (400 m alinhados com a próxima faixa, a 30 m por cima das árvores da borda, mergulhando na borda), na faixa (na
   altura da barra) e na final da pista; a ida e a curva ficam com o jogador. Perto dos arcos e rumando para eles, a
-  **mão na mira** puxa a mira para a linha (corrigindo o vento): acertou o primeiro arco e soltou o mouse, o avião
-  segue a faixa e é só segurar ESPAÇO. Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
+  **mão na mira** puxa a mira para a linha (corrigindo o vento), mas só depois de o avião passar **por dentro de
+  dois arcos seguidos** (passou do lado, a conta zera; assim ele não vem na diagonal); aí é soltar o mouse, o avião
+  segue a faixa e é só segurar ESPAÇO. Na primeira missão o rádio ensina ("PASSA DENTRO DE DOIS ARCOS"). Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
   fica em `game/assist-path.ts`; arcos em `world/assist-trail.ts`; a mão em `main.ts` (`ASSIST_*`). O balão do rádio
   ficou com metade do tamanho. Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em `docs/historico.md`.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,

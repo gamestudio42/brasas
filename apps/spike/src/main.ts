@@ -47,7 +47,7 @@ import { buildTown, withGlow } from './world/town';
 import { buildWindbreaks } from './world/windbreaks';
 import { Flaggers } from './world/flaggers';
 import { AssistTrail, SHOWN, markHeight } from './world/assist-trail';
-import { AssistPath } from './game/assist-path';
+import { AssistPath, lineKey } from './game/assist-path';
 import { wantMood, type Mood } from './game/music';
 import { DEV_TOOLS } from './env';
 import { buildAirport } from './world/airport';
@@ -332,6 +332,17 @@ const ASSIST_NEAR = 600;
 const ASSIST_WAIT = 0.6;
 const ASSIST_RATE = 2.2;
 let mouseAt = -Infinity;
+/**
+ * The line whose arches were flown through, two in a row: the hand takes only that line (owner, 15/12: "garanta que precisa
+ * realmente passar dentro do retângulo para ele assumir"); `assistOnLine` says it holds now (the radio's step).
+ */
+let assistLine: string | null = null;
+/** The line of the last arch flown through, and how many of its arches in a row (ASSIST_GATES hand it over). */
+let assistPending: string | null = null;
+let assistCount = 0;
+const ASSIST_GATES = 2;
+let assistOnLine = false;
+const assistFrom = new THREE.Vector3();
 let sprayTank = 1;
 /** The fuel, 0..1: it goes down slowly in flight; both tanks are filled on a strip. */
 let fuel = 1;
@@ -1040,6 +1051,8 @@ function updateTutorial(dt: number): void {
     passed: campaign.passed,
     looked: lookedAround,
     engineOn: aircraft.engineOn,
+    assist: settings.assist,
+    onArches: assistOnLine,
   });
   // A new step, said once: it stays on the radio's display until done (owner, 13/12: "fica repetindo sem parar").
   const now = tutorial.step;
@@ -2885,11 +2898,22 @@ function updateCockpit(dt: number): void {
   const assisting = settings.assist && !inHangar && (!reading.onGround || reading.speed > 8 || onStrip(p.x, p.z));
   if (assisting) assistPath.update({ me: { x: p.x, z: p.z, heading: s.heading }, onGround: reading.onGround, height: s.height, swath: cockpit.swathGuide, land: contractDone || sprayTank <= 0.01, strips: STRIPS });
   const floorAt = (x: number, z: number): number => terrainHeightAt(x, z) + cropTopAt(x, z);
+  // Through an arch since the last frame: the hand may take its line (the arches as they stood then).
+  // Two in a row, inside, of the same line (owner, 15/12: "ele deveria acertar os dois primeiros pq ai garantimos que
+  // o avião não está vindo numa diagonal"); one passed beside starts the count again.
+  const passed = assisting && !reading.onGround ? assistTrail.through(assistFrom, p) : null;
+  if (passed) {
+    assistCount = passed.inside ? (passed.line === assistPending ? assistCount + 1 : 1) : 0;
+    assistPending = passed.line;
+    if (assistCount >= ASSIST_GATES) assistLine = passed.line;
+  }
+  assistFrom.copy(p);
   assistTrail.update(assisting ? assistPath.points : null, p, terrainHeightAt, floorAt, elapsed);
-  // Onto the line of the arches (the approach and the swath, or the final), from up to ASSIST_NEAR m off it and
-  // heading its way; farther, or turned away, the way there is the player's.
+  // Along the line of the arches (the approach and the swath, or the final), once flown through two of them, while
+  // within ASSIST_NEAR m of it and heading its way; before the first arch, or turned away, it is the player's.
   const carrot = assisting && !reading.onGround && !aircraft.autopilot && !aircraft.elastic && !held.has('c') ? assistPath.lineCarrot({ x: p.x, z: p.z, heading: s.heading }, ASSIST_AHEAD, ASSIST_NEAR, SHOWN) : null;
-  if (carrot && !(carrot.kind === 'final' && s.height < 12)) {
+  assistOnLine = carrot !== null && lineKey(carrot) === assistLine;
+  if (carrot && assistOnLine && !(carrot.kind === 'final' && s.height < 12)) {
     // The aircraft's middle where the ball is: the boom under it at the ball's height.
     const y = markHeight(carrot, p.y, terrainHeightAt, floorAt) + 1.2;
     // Into the wind, as the test pilot does, or the aircraft drifts off the line.
@@ -3431,7 +3455,7 @@ if (DEV_TOOLS) Object.assign(window, {
         aircraft.aim.pitch = 0;
         rig.update(aircraft, cameraMode, 1);
       }
-      return { on: settings.assist, height: aircraft.position.y - terrainHeightAt(aircraft.position.x, aircraft.position.z), events: aircraft.events.slice(-3), swath: cockpit.swathGuide, plans: assistPath.plans, shown: assistTrail.mesh.count, points: assistPath.points.map((q) => ({ x: Math.round(q.x), z: Math.round(q.z), kind: q.kind })) };
+      return { on: settings.assist, onLine: assistOnLine, line: assistLine, gates: assistCount, height: aircraft.position.y - terrainHeightAt(aircraft.position.x, aircraft.position.z), events: aircraft.events.slice(-3), swath: cockpit.swathGuide, plans: assistPath.plans, shown: assistTrail.mesh.count, points: assistPath.points.map((q) => ({ x: Math.round(q.x), z: Math.round(q.z), kind: q.kind })) };
     },
     /** The guided test flight: its step and the panel item it points at. */
     tutorial: () => ({ step: tutorial.step?.id ?? null, focus: cockpit.focus, contract: CONTRACTS[contractIndex]!.name }),

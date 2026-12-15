@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { REACH, STEP, type PathPoint } from '../game/assist-path';
+import { REACH, STEP, lineKey, type PathPoint } from '../game/assist-path';
 
 /**
  * The assistance's arches in the air (game/assist-path.ts plans the way, this stands it up): square arches to fly
@@ -87,6 +87,31 @@ export class AssistTrail {
   private readonly dummy = new THREE.Object3D();
   private readonly colour = new THREE.Color();
   private readonly white = new THREE.Color(0xffffff);
+  /** The arches standing now (the line to fly now, not the paler next one): their middles, headings and lines. */
+  arches: { x: number; y: number; z: number; heading: number; line: string }[] = [];
+
+  /**
+   * The arch the aircraft crossed between `from` and `to`: its line, and whether it went inside the opening
+   * (not beside, over or under it); null when it crossed none (owner, 15/12: "garanta que precisa realmente passar dentro do retângulo para ele assumir").
+   */
+  through(from: THREE.Vector3, to: THREE.Vector3): { line: string; inside: boolean } | null {
+    for (const arch of this.arches) {
+      const ux = Math.sin(arch.heading);
+      const uz = Math.cos(arch.heading);
+      const a = (from.x - arch.x) * ux + (from.z - arch.z) * uz;
+      const b = (to.x - arch.x) * ux + (to.z - arch.z) * uz;
+      if (!(a < 0 && b >= 0)) continue;
+      const k = a / (a - b);
+      const x = from.x + (to.x - from.x) * k;
+      const y = from.y + (to.y - from.y) * k;
+      const z = from.z + (to.z - from.z) * k;
+      const side = (x - arch.x) * uz - (z - arch.z) * ux;
+      // Its plane crossed within a span or two of it: through, or beside / over / under it.
+      if (Math.abs(side) > ARCH_W * 2 || Math.abs(y - arch.y) > ARCH_H * 2) continue;
+      return { line: arch.line, inside: Math.abs(side) <= ARCH_W / 2 && Math.abs(y - arch.y) <= ARCH_H / 2 };
+    }
+    return null;
+  }
 
   constructor() {
     const count = Math.ceil(REACH / STEP) + 8;
@@ -104,10 +129,12 @@ export class AssistTrail {
    */
   update(points: readonly PathPoint[] | null, me: THREE.Vector3, ground: (x: number, z: number) => number, floor: (x: number, z: number) => number, time: number): void {
     if (!points || points.length === 0) {
+      this.arches = [];
       this.mesh.visible = false;
       return;
     }
     let count = 0;
+    this.arches = [];
     const pulse = Math.floor(time * 3);
     // Past the turn, the next line is paler and smaller: the one to fly now reads first.
     let afterTurn = false;
@@ -119,10 +146,12 @@ export class AssistTrail {
       // Arches on every fourth mark of their stretch (fixed in the world, so they do not slide as the way is cut).
       const mark = Math.round((p.s ?? 0) / STEP);
       if (mark % ARCH_EVERY !== 0) return;
-      if (Math.hypot(p.x - me.x, p.z - me.z) < NEAR) return;
       // Centred where the aircraft passes: its middle 1.2 m over the boom (main.ts, s.height).
       const y = markHeight(p, me.y, ground, floor) + 1.2;
       const gate = mark / ARCH_EVERY;
+      // Listed even when it is not drawn (right on top of the aircraft): that is when it is flown through.
+      if (!later) this.arches.push({ x: p.x, y, z: p.z, heading: p.heading, line: lineKey(p) });
+      if (Math.hypot(p.x - me.x, p.z - me.z) < NEAR) return;
       this.dummy.position.set(p.x, y, p.z);
       this.dummy.rotation.set(0, p.heading, 0);
       this.dummy.scale.setScalar(later ? 0.6 : 1);

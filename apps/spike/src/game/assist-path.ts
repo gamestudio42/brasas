@@ -174,6 +174,16 @@ export function dubinsAt(path: Dubins, s: number): Pose {
   return { x: path.start.x + x * path.radius, z: path.start.z + y * path.radius, heading: toHeading(theta) };
 }
 
+/**
+ * Which straight line of the way a mark is on: its heading and its offset across, rounded. The approach and the
+ * swath after it share one (the same heading, the same line), so an arch passed on the approach holds for both.
+ */
+export function lineKey(p: { x: number; z: number; heading: number }): string {
+  const across = p.x * Math.cos(p.heading) - p.z * Math.sin(p.heading);
+  return `${Math.round(wrapHeading(p.heading) * 100)}:${Math.round(across)}`;
+}
+const wrapHeading = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+
 /** A swath as the cockpit gives it: its two ends on the centre line, and the way the next one lies. */
 export interface SwathGuide {
   ends: readonly [P2, P2];
