@@ -15,6 +15,26 @@ Escreva sem aspas duplas nem ponto e vírgula: a letra do jogo não tem esses si
 
 ---
 
+## Alfa 0.2.0 (15 de dezembro de 2026)
+
+O BRasas também em inglês, um caminho desenhado no ar para quem está começando e esta cartinha.
+
+**Idioma**
+- O jogo agora também está em inglês. A língua se escolhe nas bandeirinhas da tela de título.
+
+**Assistência**
+- Em MENU > CONTROLES > ASSISTÊNCIA, o CAMINHO NO AR, ligado de saída: uma fila de bolinhas no ar mostra o caminho da decolagem até a próxima faixa, a faixa na altura da barra, a curva e a volta para a pista.
+- As curvas do caminho são abertas o bastante para fazer só com o mouse.
+
+**Rádio**
+- O balão do rádio ficou menor, com o retrato pela metade.
+
+**Novidades**
+- Esta cartinha: o envelope ao lado da versão, na tela de título, guarda o que mudou em cada versão e ganha um lacre vermelho quando sai versão nova.
+
+**Obrigado**
+- A @mondegrass, pelos feedbacks que ajudaram a fazer esta versão.
+
 ## Alfa 0.1.0 (13 de dezembro de 2026)
 
 A primeira versão pública. Setembro de 1986, Santa Brasa do Chapadão: o Juvenal paga a dívida com

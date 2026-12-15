@@ -9,6 +9,26 @@ Write without double quotes or semicolons: the game's lettering has no such sign
 
 ---
 
+## Alpha 0.2.0 (December 15, 2026)
+
+BRasas in English too, a way drawn in the air for beginners and this letter.
+
+**Language**
+- The game is now in English too. Pick the language with the little flags on the title screen.
+
+**Assist**
+- A new assist in the menu's controls, on from the start: a row of little balls in the air shows the way from the take-off to the next swath, down the swath at the boom's height, round the turn and back to the strip.
+- The turns along the way are wide enough to fly with the mouse alone.
+
+**Radio**
+- The radio balloon is smaller, with a portrait half as wide.
+
+**News**
+- This letter: the envelope by the version, on the title screen, keeps what changed in every version and gets a red seal when a new version comes out.
+
+**Thank you**
+- To @mondegrass, for the feedback that helped make this version.
+
 ## Alpha 0.1.0 (December 13, 2026)
 
 The first public version. September 1986, Santa Brasa do Chapadão: Juvenal pays his debt to Dona
@@ -16,7 +36,7 @@ Dulce by flying the old Carcará Seriema 260, one contract at a time.
 
 **The campaign**
 - The hiring test in the new Seriema, then the whole season from September to March, with the photo-novel, the letters and an ending.
-- Orders on the hangar board, payment at the co-op, credit and debt instalments with Dona Dulce.
+- Orders on the hangar board, payment at the co-op, credit and debt installments with Dona Dulce.
 - The workbench rebuilds the old plane, stage by stage.
 
 **Flying**
