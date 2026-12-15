@@ -410,11 +410,16 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   envelope no canto de baixo à direita da tela de título abre uma folha com todas as versões, lidas de
   `CHANGELOG.md` e `CHANGELOG.en.md` (raiz) no build. Versão não lida põe lacre vermelho e NOVO! no envelope
   (`brasas.novidades-lidas`). **Toda versão nova ganha entrada nos dois CHANGELOGs** (passo a passo em
-  `docs/PUBLICAR.md`). O idioma ainda é fixo em português: a thread do inglês liga `lang()` no `new VersionNotes()`
-  de `game/title.ts`. Detalhe em `docs/historico.md`.
+  `docs/PUBLICAR.md`). A cartinha segue o idioma do jogo (`new VersionNotes(lang)` em `game/title.ts`). Detalhe em `docs/historico.md`.
   **Entrada da Alfa 0.2.0 escrita (15/12):** inglês, assistência, rádio menor e a cartinha, com o agradecimento a
   @mondegrass pelos feedbacks (pedido do dono). `package.json` e `VERSION` já em `0.2.0-alpha`; a data da entrada
   é 15/12 e muda se a publicação for outro dia.
+- **Jogo em inglês (15/12, pedido do dono):** branch `idioma`, por cima do `novidades`. Bandeirinhas do Brasil e dos
+  EUA no canto de cima à direita do título; o clique guarda `brasas.idioma` e reabre a página direto no título.
+  **Todo texto novo que o jogador lê vai como `L('português', 'English')`** (`game/lang.ts`; em `cockpit.ts` é `T`,
+  porque `L` lá é o layout). Nomes e R$ não se traduzem. Palavras que também são chave (pontos do tutorial, faixa do
+  vento, avarias, motivo da batida) passam por `L` dos dois lados. Ficam em português: o painel de depuração (H) e
+  as artes com palavras pintadas. `test/lang-en.test.ts` confere que o inglês cabe no rádio e nas folhas.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 

@@ -7,6 +7,22 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
+  bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
+  `game/lang.ts`: `lang()`, `L(pt, en)`, `pick(pt, en)`, `switchLang()`. O idioma fica em `brasas.idioma`; sem nada
+  guardado, `navigator.languages` decide (pt-* é português, o resto inglês). As bandeirinhas são desenhadas em código
+  (22x15) no título; a do idioma em uso tem moldura creme. O clique guarda a escolha, marca `brasas.trocouIdioma` no
+  sessionStorage e recarrega: o `index.html` pula a abertura e o `main.ts` pula o aviso, direto no título (muito texto
+  é montado quando o módulo carrega, então recarregar é o jeito seguro). Uns 900 textos em 30 arquivos viraram
+  `L('pt', 'en')`, os dois lado a lado para revisar. Inglês americano, o rádio curto e mandão ("LAND IT"), os nomes
+  como estão (Seu Ozias, Dona Dulce, Juvenal "Brasa"), R$ e as datas dd/mm do jeito do Brasil. Os pontos cardeais
+  viram N/E/S/W. Chaves que também são texto passam por `L` dos dois lados; o extrato aceita as linhas nas duas
+  línguas (um save guarda as palavras do idioma em que foi feito). `tsconfig`: `allowImportingTsExtensions`, para os
+  módulos puros dos testes importarem `./lang.ts`. Testes novos em `test/lang-en.test.ts` (o rádio até 26 letras, a
+  previsão até 22, as folhas da história e das cartas). Conferido num clone limpo: typecheck, 200 testes, build e
+  capturas no Chrome headless do título, do aviso, do hangar, da bancada, da caderneta, do quadro e da cabine em
+  inglês, e da troca de bandeira. Ficam em português: o painel de depuração (H) e as artes com palavras pintadas.
+
 - **Cartinha de novidades** (15/12, "quero criar um role para essas atualizações no jogo, no prestes fizemos uma
   cartinha"). Como no Prestes (`VersionNotes.tsx` e `changelog.ts` de lá): `CHANGELOG.md` e `CHANGELOG.en.md` na raiz,
   lidos no build com `?raw` (`src/raw.d.ts`) e partidos por versão (`game/changelog.ts`, o parser do Prestes). Na
