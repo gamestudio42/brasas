@@ -386,6 +386,7 @@ O teste completo está em `docs/historico.md` ("Teste completo da jogabilidade")
   `gabarito-evento-1920x1080.png` e `folha-aviso-gabarito-1920x1080.png`). O que ele anexa está em
   `docs/arte/referencia/` (gabaritos, retratos, avião).
 - Aprovar o segredo da Dulce (`docs/jogo/dulce.md`), já nas cartas e na tela 10.
+- Gerar o lote da campanha longa até 18/12 (`docs/arte/geracao/prompts/LOTE-18-12.md`, fora do git, cópia na pasta do projeto `lote-sexta/`): 12 telas de fotonovela (tela-11 a 22), 4 retratos de clientes, 6 lugares, 3 folhas de ícones (gabarito `icones-16`), Anu e Tuiuiú em 4 fases, 2 músicas do Suno, 8 sons do Freesound, 4 vozes de referência e as 83 falas do rádio uma a uma (`LOTE-18-12-FALAS.md`/`.csv`, pelo id, para `--importar`).
 - Jogar para medir o equilíbrio do dinheiro.
 - Ouvir o boxer novo (o estouro com a fumaça, o murmúrio mais alto) e conferir a caixa de conversa.
 
@@ -411,7 +412,6 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   comerciais), vinheta GS42 no começo e cartão GS42 no fim (como os trailers do Prestes). Para refazer:
   `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
   rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
-- **Sem desenho feio na troca de tela (16/12, dono: "as vezes ao mudar de tela aparece um outro desenho feio por
 - **Pastas arrumadas (16/12, dono: "nossas pastas estão uma bagunça"):** sem mexer no `main` (a barra do galpão
   segue para a próxima leva). Git: saíram os `.git/stale-*` (~600 MB, cada bundle conferido antes) e os branches
   que já estavam no GitHub; os que tinham commits fora dele viraram etiquetas `arquivo/historico-completo`,
@@ -423,6 +423,7 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   `para-marcel/` entrou no `.gitignore`; saíram `apps/spike/dist`, `.claude-tmp-hud` e `.claude-visual`. As
   fichas antigas do Juvenal de boné e da Dulce saíram do repo e do `scripts/hud-personagens.py` (o jogo já usava
   as folhas novas).
+- **Sem desenho feio na troca de tela (16/12, dono: "as vezes ao mudar de tela aparece um outro desenho feio por
   tras"):** enquanto a arte carregava, a fotonovela, o hangar e as folhas dos lugares mostravam o rascunho em código.
   Agora fica o escuro até a arte chegar (a foto da tela escura também); o rascunho só aparece se a arte faltar ou com `?hud=codigo`. Detalhe em
   `docs/historico.md`. A barra ENCHENDO do hangar também não passa mais da borda direita. Sem commit no remoto.
