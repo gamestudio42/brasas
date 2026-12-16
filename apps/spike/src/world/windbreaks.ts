@@ -2,25 +2,24 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { terrainHeightAt } from './height';
 import { WINDBREAKS, type Point } from './map-mvp';
-import { painted, townMaterial } from './town';
+import { EUCALIPTO_HEIGHT, eucalipto } from './eucalipto';
+import { withGlow } from './town';
 
 /**
  * The windbreaks (B7, the obstacles of the job): rows of tall eucalyptus at the
  * edge of the crops, as the farms of the Chapadão planted them in the 80s. A
  * pass that ends toward one has to climb over it in time.
  *
- * One merged, vertex-coloured mesh, low poly like the town: a pale straight
- * trunk and a narrow crown of three blue-green lumps in its top half. A tree
- * every SPACING m, its height and lean varied by a hash.
+ * One merged, vertex-coloured mesh of eucalipto.ts' trees, in the Prestes
+ * kit's style (owner, 16/12; they were three lumps on a post, like the town's).
+ * A tree every SPACING m, its height, turn and lean varied by a hash. Still
+ * obstacles: the collision below did not change.
  */
 
 /** Metres between two trees of a row. */
 export const SPACING = 5;
 /** How far from a row's line its crowns reach, m: the aircraft closer than this, under the top, hits. */
 export const CROWN_REACH = 3.5;
-
-const TRUNK = 0xb4a890;
-const CROWNS = [0x5b7356, 0x4e6650, 0x66805c];
 
 const hash = (a: number, b: number): number => {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -58,22 +57,13 @@ export function buildWindbreaks(): Windbreaks {
     for (const tree of rowTrees(row.points, row.height)) {
       const y = terrainHeightAt(tree.x, tree.z) - 0.3;
       const lean = (hash(tree.z, tree.x) - 0.5) * 0.08;
-      const trunk = new THREE.CylinderGeometry(0.16, 0.3, tree.h * 0.8, 5);
-      trunk.translate(0, tree.h * 0.4, 0);
-      trunk.rotateZ(lean);
-      trunk.translate(tree.x, y, tree.z);
-      parts.push(painted(trunk, TRUNK));
-      for (let lump = 0; lump < 3; lump += 1) {
-        const k = hash(tree.x + lump, tree.z - lump);
-        const crown = new THREE.IcosahedronGeometry(1, 0);
-        const r = (2.4 - lump * 0.45) * (0.85 + 0.3 * k);
-        crown.scale(r, tree.h * (0.16 - lump * 0.02), r);
-        const up = tree.h * (0.6 + lump * 0.14);
-        crown.translate((k - 0.5) * 1.2 - Math.sin(lean) * up, up, (hash(k, lump) - 0.5) * 1.2);
-        crown.rotateY(k * Math.PI);
-        crown.translate(tree.x, y, tree.z);
-        parts.push(painted(crown, CROWNS[(lump + Math.floor(k * 3)) % 3]!));
-      }
+      const k = hash(tree.x, tree.z);
+      const part = eucalipto(Math.floor(k * 97)).clone();
+      part.scale(1, tree.h / EUCALIPTO_HEIGHT, 1);
+      part.rotateY(k * Math.PI * 2);
+      part.rotateZ(lean);
+      part.translate(tree.x, y, tree.z);
+      parts.push(part);
     }
   }
   const group = new THREE.Group();
@@ -81,7 +71,8 @@ export function buildWindbreaks(): Windbreaks {
   if (parts.length > 0) {
     const merged = mergeGeometries(parts)!;
     merged.computeBoundingSphere();
-    const mesh = new THREE.Mesh(merged, townMaterial(true));
+    // The same material as the Prestes trees of the town (main.ts): vertex colours, a little glow.
+    const mesh = new THREE.Mesh(merged, withGlow(new THREE.MeshLambertMaterial({ vertexColors: true })));
     mesh.name = 'eucaliptos';
     group.add(mesh);
   }

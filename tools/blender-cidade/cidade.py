@@ -646,8 +646,10 @@ def coreto(m):
 # ---------------------------------------------------------------------------
 # The yards: what is behind every house, so the blocks read green from the air.
 # A yard is 12 m wide and 22 m deep, its front (-Y) against the house's back,
-# its origin in its middle. Low walls on three sides; trees as balls on short
-# trunks; props a little big, so they read from above (a diorama's habit).
+# its origin in its middle. Low walls on three sides; props a little big, so they
+# read from above (a diorama's habit). The yards' trees are not drawn here: the game
+# plants the Prestes kit's trees in them (world/town-layout.ts, YARD_TREES; owner, 16/12).
+# The mangueira piece is kept for reference only: the game draws a kit tree instead.
 
 YARD_W, YARD_D = 12.0, 22.0
 
@@ -733,7 +735,6 @@ def lean_to(p: Piece, x, y) -> None:
 def quintal_a(m):
     p = Piece('quintal-a')
     yard_walls(p)
-    tree(p, -2.5, 4.5, 1.15)
     clothesline(p, 3.6, -4.5)
     garden(p, 2.5, 5.5)
     return p.finish(m)
@@ -742,7 +743,6 @@ def quintal_a(m):
 def quintal_b(m):
     p = Piece('quintal-b')
     yard_walls(p)
-    tree(p, 2.8, 6.5, 1.0, 'copa-clara')
     banana(p, -4.0, 1.0)
     banana(p, -4.2, 3.4)
     coop(p, -2.5, 8.6)
@@ -754,7 +754,6 @@ def quintal_c(m):
     p = Piece('quintal-c')
     yard_walls(p, 'grama-escura')
     lean_to(p, -3.5, 9.0)
-    tree(p, 2.6, 2.0, 1.25)
     banana(p, 4.2, 8.0)
     p.cylinder(0.9, 1.1, -3.6, -6.0, 2.0, 'caixa', sides=8)
     for x, y in ((-4.1, -6.5), (-3.1, -5.5)):
@@ -765,8 +764,6 @@ def quintal_c(m):
 def quintal_d(m):
     p = Piece('quintal-d')
     yard_walls(p)
-    tree(p, -2.8, 7.0, 1.05)
-    tree(p, 3.0, 2.0, 0.8, 'copa-clara')
     garden(p, -2.6, -3.0)
     coop(p, 3.2, 8.4)
     return p.finish(m)

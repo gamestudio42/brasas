@@ -7,6 +7,19 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Árvores todas no estilo do Prestes** (16/12, o dono: "a mistura dos dois não tá legal, minha preferência é do
+  prestes mas gostaria que ela renderizasse muito mais de longe"). Medido no PC do dono, na mata mais fechada: todas as
+  árvores até 600 m como modelo inteiro deram 3,4 M triângulos na tela e o mesmo quadro (~0,85 ms) que com os vultos.
+  `TREE_MODEL` foi de 150 m para 450 m (× alcance: MÉDIA 450, ALTA 585; BAIXA continua `TREE_MODEL_LOW` 150 × 0,7).
+  As árvores soltas agora são do kit (`world/kit-trees.ts`: `plantKitTree`, `shadeTree`; `main.ts` junta tudo numa
+  malha com as palmeiras): `tree()` do `airport.ts` (aeroporto e pomares dos sítios, que ficam `tree-broad`), as
+  árvores dos quintais (tiradas de `cidade.py`, que regera o `cidade.glb` sem elas; posições em `YARD_TREES` de
+  `town-layout.ts`) e as mangueiras do meio das quadras (`tree-broad` × 1,6). Eucalipto novo, feito em código no jeito
+  do kit (`world/eucalipto.ts`: tronco escuro embaixo e claro em cima, galhos, 14 bolinhas verde-azuladas; 4 variantes,
+  20 m, ~330 triângulos), nos quebra-ventos, com a mesma colisão. Colisão conferida: nenhuma árvore com caixa perto de
+  talhão; duas árvores da cerca do aeroporto estavam 100 m antes da cabeceira 09, na reta da pista, e foram afastadas.
+  Testes: 220 passam, typecheck verde; conferido num clone com Chrome sem tela (`brasas-teste/arvores/`).
+
 - **Nada de rascunho na troca de tela** (16/12, o dono: "as vezes ao mudar de tela aparece um outro desenho feio por
   tras"). A arte das telas é pedida na primeira vez que aparece; até chegar, `photo-novel.ts` desenhava a cena em
   código (`drawScene`: céu em faixas, trator, papel), `hangar.ts` o `placeholder` (paredes e caixas com os nomes) e o

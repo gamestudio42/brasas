@@ -258,7 +258,8 @@ export function buildFarmLife(): { group: THREE.Group; boxes: BuildingBox[]; smo
       const { x, z } = yard.orchard;
       for (let row = 0; row < 3; row += 1) {
         for (let column = 0; column < 4; column += 1) {
-          tree(parts, x - 7.5 + column * 5, z - 5 + row * 5, 0.55 + hash(row, column + index) * 0.15, row + column);
+          // An orchard: one fruit tree, the kit's round one, in rows.
+          tree(x - 7.5 + column * 5, z - 5 + row * 5, 0.55 + hash(row, column + index) * 0.15, row + column, 'tree-broad');
         }
       }
       boxes.push({ x, z, halfX: 10, halfZ: 7, top: 4 });

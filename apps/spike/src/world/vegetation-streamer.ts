@@ -33,12 +33,20 @@ import type { BakedWorld } from './world-store';
 export const CROP_FULL = 110;
 export const CROP_FAR = 260;
 /**
- * Trees: all to TREE_FULL, thinning to none at TREE_FAR. The full model is
- * heavy (hundreds of triangles), so only tiles inside TREE_MODEL draw it.
+ * Trees: all to TREE_FULL, thinning to none at TREE_FAR. Tiles inside
+ * TREE_MODEL (× the reach of MÉDIA and ALTA) draw the full Prestes model
+ * (400 to 740 triangles); past it the 20-triangle stand-in. The owner (16/12)
+ * did not want the wood to spend long as a heap of diamonds before it turned
+ * into trees: the model now goes to 450 m (585 m on ALTA), and the stand-in is
+ * left to the last stretch, where a tree is a few game pixels and dissolving.
+ * Measured on the owner's PC, every tree to 600 m as the full model (3.4 M
+ * triangles on screen) cost the same frame as the stand-ins (~0.85 ms). BAIXA,
+ * for a weak notebook, keeps the old TREE_MODEL_LOW.
  */
 export const TREE_FULL = 200;
 export const TREE_FAR = 600;
-export const TREE_MODEL = 150;
+export const TREE_MODEL = 450;
+export const TREE_MODEL_LOW = 150;
 /** Tiles are decoded this far past where they are drawn, so they are ready before they are seen. */
 const READY_MARGIN = 220;
 
@@ -317,7 +325,7 @@ export class VegetationStreamer {
         this.sphere.radius = VEG_BAKE_TILE * 0.71 + 20;
         entry.crop.visible = frustum.intersectsSphere(this.sphere);
       }
-      const near = distance < TREE_MODEL * Math.min(1, this.reachScale);
+      const near = distance < (this.reachScale < 1 ? TREE_MODEL_LOW * this.reachScale : TREE_MODEL * this.reachScale);
       if (near !== entry.near) {
         entry.near = near;
         this.treesDirty = true;

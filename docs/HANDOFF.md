@@ -160,6 +160,9 @@ fora do repo, e precisa ser refeito.
   - Nos gabaritos, magenta = transparente e ciano = área de texto ou clique.
   - A escala de HUD é inteira e contada em pixels da tela (DPR), não em CSS. Prancheta e
     fotonovela já seguem essa regra.
+- **Árvores (dono, 16/12):** todas no estilo do kit do Prestes; nada de árvore-bola da cidade. A árvore de verdade vai até
+  450 m (MÉDIA) e 585 m (ALTA); o vulto de 20 triângulos só no fim. BAIXA fica em 105 m. Árvore com colisão (aeroporto,
+  pomares) nunca no caminho de talhão nem na reta da pista; os eucaliptos dos quebra-ventos são obstáculo de propósito.
 - **Sombra do avião:** fica no chão quando ele está parado e sobe só até o topo da lavoura. Some
   aos 70 m de altura.
 
@@ -212,7 +215,7 @@ da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá prec
 | Cache do mundo | `world/world-store.ts`, `world/bake.worker.ts` | IndexedDB, `BAKE_VERSION` (CRLF) |
 | Cidade | `tools/blender-cidade/cidade.py` (gera `public/models/cidade.glb`: `blender -b -P tools/blender-cidade/cidade.py`), `world/town-layout.ts` (onde fica cada peça, puro), `world/town.ts` (posto, antena, linha de energia), `world/farms.ts`, `world/buildings.ts` | cidade, sedes, kits glTF do Prestes; veja `docs/mundo/mapa.md` |
 | Infraestrutura | `world/airport.ts`, `world/bridges.ts`, `world/roads.ts` | pista pintada, rampa de luzes, biruta, pontes, estradas |
-| Vegetação | `world/vegetation-streamer.ts`, `world/plants.ts`, `world/tree-kit.ts` | streaming de plantas e árvores (`CROP_*`, `TREE_*`) |
+| Vegetação | `world/vegetation-streamer.ts`, `world/plants.ts`, `world/tree-kit.ts`, `world/kit-trees.ts`, `world/eucalipto.ts` | streaming de plantas e árvores (`CROP_*`, `TREE_*`); árvores soltas do kit (cidade, quintais, pomares, aeroporto) e o eucalipto dos quebra-ventos |
 | Kernel | `packages/kernel` | RNG, hash e ruído; puro |
 
 - **Documentação:**

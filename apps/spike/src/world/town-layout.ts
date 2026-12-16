@@ -1,4 +1,5 @@
 import type { BuildingPlace } from './buildings';
+import { shadeTree } from './kit-trees';
 import { CHURCH, COOPERATIVA, FIELDS, FIELD_TOWN, HANGAR, RADIO_MAST, ROADS, insidePoints, km, polylineDistance } from './map-mvp';
 
 /**
@@ -191,10 +192,47 @@ function lots(): { houses: BuildingPlace[]; yards: BuildingPlace[]; trees: Build
   return { houses, yards, trees, palms };
 }
 
+/**
+ * The trees of each yard piece, where cidade.py used to draw them as balls:
+ * Blender's x and y (the yard's front toward −y), and the old size (a tree of
+ * about 6 × size m). The pale crowns ('copa-clara') are aroeiras now, the
+ * others the kit's round tree (owner, 16/12: the town's trees the Prestes kit's too).
+ */
+const YARD_TREES: Readonly<Record<(typeof YARDS)[number], readonly (readonly [number, number, number, boolean])[]>> = {
+  'quintal-a': [[-2.5, 4.5, 1.15, false]],
+  'quintal-b': [[2.8, 6.5, 1.0, true]],
+  'quintal-c': [[2.6, 2.0, 1.25, false]],
+  'quintal-d': [[-2.8, 7.0, 1.05, false], [3.0, 2.0, 0.8, true]],
+};
+
+/** The yards' trees and the blocks' mango trees, as kit trees. */
+function townTrees(yards: readonly BuildingPlace[], mangos: readonly BuildingPlace[]): BuildingPlace[] {
+  const out: BuildingPlace[] = [];
+  for (const yard of yards) {
+    const trees = YARD_TREES[yard.name as (typeof YARDS)[number]] ?? [];
+    // As buildings.ts places the piece: glTF (x, −y), turned by −rotation round +Y.
+    const turn = -(yard.rotation ?? 0);
+    const c = Math.cos(turn);
+    const s = Math.sin(turn);
+    trees.forEach(([bx, by, size, pale], index) => {
+      const lx = bx;
+      const lz = -by;
+      const x = yard.x + lx * c + lz * s;
+      const z = yard.z - lx * s + lz * c;
+      out.push(shadeTree(x, z, 6 * size, Math.round(x * 7 + z * 3) + index, pale ? 'aroeira' : 'tree-broad'));
+    });
+  }
+  // The old mangueira piece was a 9.6 m ball tree at scale 1: the kit's round tree, as big.
+  for (const mango of mangos) out.push({ name: 'tree-broad', x: mango.x, z: mango.z, rotation: mango.rotation, scale: 1.6 * (mango.scale ?? 1) });
+  return out;
+}
+
 const LOTS = lots();
 export const TOWN_HOUSES: readonly BuildingPlace[] = LOTS.houses;
-/** The yards and the block-middle trees: drawn with the town, but nothing to crash into (low walls, soft crowns). */
-export const TOWN_YARDS: readonly BuildingPlace[] = [...LOTS.yards, ...LOTS.trees];
+/** The yards: drawn with the town, but nothing to crash into (low walls). */
+export const TOWN_YARDS: readonly BuildingPlace[] = LOTS.yards;
 /** The palms in the blocks' middles: the tree kit's juçara. */
 export const TOWN_PALMS: readonly BuildingPlace[] = LOTS.palms;
+/** The yards' trees and the blocks' mango trees: the tree kit's, nothing to crash into (soft crowns). */
+export const TOWN_TREES: readonly BuildingPlace[] = townTrees(LOTS.yards, LOTS.trees);
 export const TOWN_PLACES: readonly BuildingPlace[] = [...TOWN_LANDMARKS, ...TOWN_HOUSES];

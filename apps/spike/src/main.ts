@@ -75,7 +75,8 @@ import { bind, keyFor, keyName, readBindings, remap, writeBindings, type KeyBind
 import { plainText, setKeyResolver } from './game/key-marks';
 import { loadFarm, loadKit, loadProps, placeBuildings, placeMerged, buildingBoxes, FARM_YARD, YARD_PROPS, type BuildingBox } from './world/buildings';
 import { FARM_PROPS, FARM_RURAL, STONE_PLACES, TOWN_KIT, buildFarmLife } from './world/farms';
-import { TOWN_PALMS, TOWN_PLACES, TOWN_YARDS } from './world/town-layout';
+import { TOWN_PALMS, TOWN_PLACES, TOWN_TREES, TOWN_YARDS } from './world/town-layout';
+import { kitTrees } from './world/kit-trees';
 import { loadTrees } from './world/tree-kit';
 import { CROP_FAR, TREE_FAR, VegetationStreamer } from './world/vegetation-streamer';
 import { loadWorld } from './world/world-store';
@@ -448,11 +449,12 @@ const trees = await loadTrees().catch((error: unknown) => {
   return null;
 });
 
-// The palms in the town's blocks: the tree kit's own models, merged into one mesh.
+// The palms and trees of the town, the yards, the orchards and the airport: the tree kit's
+// own models (owner, 16/12: no more ball trees beside the Prestes ones), merged into one mesh.
 if (trees) {
   const palmMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   withGlow(palmMaterial);
-  scene.add(placeMerged({ geometry: (name) => trees.geometry(name), material: palmMaterial, names: trees.names }, TOWN_PALMS, 'palmeiras'));
+  scene.add(placeMerged({ geometry: (name) => trees.geometry(name), material: palmMaterial, names: trees.names }, [...TOWN_PALMS, ...TOWN_TREES, ...kitTrees()], 'palmeiras'));
 }
 
 const vegetation = new VegetationStreamer(world, trees, initialDensity);

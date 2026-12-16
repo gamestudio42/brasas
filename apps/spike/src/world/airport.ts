@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import type { BuildingBox } from './buildings';
 import { terrainHeightAt } from './height';
+import { plantKitTree, shadeTree } from './kit-trees';
 import { APRON, PARKING, STRIPS, TAXIWAY, km, onStrip } from './map-mvp';
 import { box, cylinder, painted, roof, townMaterial } from './town';
 
@@ -78,18 +79,13 @@ function number(parts: THREE.BufferGeometry[], text: string, x: number, z: numbe
   });
 }
 
-/** A low poly tree: a trunk and two lumps of crown. */
-export function tree(parts: THREE.BufferGeometry[], x: number, z: number, size: number, seed: number): void {
-  const y = ground(x, z);
-  parts.push(cylinder(0.25 * size, 2.6 * size, 0x5a4030, x, y, z, 0.18 * size, 5));
-  const greens = [0x4e6a2e, 0x5f7a34, 0x47602a];
-  const crown = new THREE.IcosahedronGeometry(2.2 * size, 0);
-  crown.scale(1, 0.75, 1);
-  crown.translate(x, y + 3.6 * size, z);
-  parts.push(painted(crown, greens[seed % 3]!));
-  const second = new THREE.IcosahedronGeometry(1.5 * size, 0);
-  second.translate(x + 1.2 * size, y + 4.4 * size, z - 0.6 * size);
-  parts.push(painted(second, greens[(seed + 1) % 3]!));
+/**
+ * A shade tree of the Prestes kit, about 6 × `size` m tall (the height the old
+ * low poly tree had), planted for main.ts to draw (kit-trees.ts). Its species
+ * by `seed`, or `species`.
+ */
+export function tree(x: number, z: number, size: number, seed: number, species?: string): void {
+  plantKitTree(shadeTree(x, z, 6 * size, seed, species));
 }
 
 /** A termite mound: a lumpy cone of red earth. */
@@ -306,11 +302,12 @@ export function buildAirport(): Airport {
     boxes.push({ x: hx, z: hz, halfX: 2.5, halfZ: 2, top: 4 });
     boxes.push({ x: hx + 2.6, z: hz + 1, halfX: 1, halfZ: 1, top: 12 });
 
-    // Trees round the fence.
+    // Trees round the fence, none in the strip's approach: two of them stood
+    // 100 m before the threshold, on the centre line (moved out, 16/12).
     const trees: [number, number, number][] = [
       [x1 + 9, z0 + 8, 1.1],
-      [x1 + 7, (z0 + z1) / 2, 0.9],
-      [x1 + 10, z1 - 6, 1.2],
+      [x1 + 7, z0 - 12, 0.9],
+      [x1 + 10, z1 + 40, 1.2],
       [(x0 + x1) / 2, z0 - 9, 1],
       [x0 + 18, z0 - 8, 0.8],
       [x1 - 12, z0 - 10, 1.15],
@@ -318,7 +315,7 @@ export function buildAirport(): Airport {
       [strip.from.x - 200, z0 - 6, 1],
     ];
     trees.forEach(([tx, tz, size], index) => {
-      tree(parts, tx, tz, size, index);
+      tree(tx, tz, size, index);
       boxes.push({ x: tx, z: tz, halfX: 2.5 * size, halfZ: 2.5 * size, top: 6 * size });
     });
   }
