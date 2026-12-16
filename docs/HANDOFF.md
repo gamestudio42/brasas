@@ -453,6 +453,7 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   segue a faixa e é só segurar ESPAÇO. Na primeira missão o rádio ensina ("PASSA DENTRO DE DOIS ARCOS"). Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
   fica em `game/assist-path.ts`; arcos em `world/assist-trail.ts`; a mão em `main.ts` (`ASSIST_*`). O balão do rádio
   ficou com metade do tamanho. Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em `docs/historico.md`.
+- **Subir a 0.2.0 (15/12, noite, "bora subir no git o game com as falas"):** branch `publicar-0.2.0` (a partir do `main` local) com o `LICENSING.md` cobrindo `audio/radio/` (CC-BY-4.0, vozes do Chatterbox) e o `REUSE.md` contando as falas da fotonovela. `pnpm check` verde. O `main` local está 24 commits à frente do `origin/main` (630a3a6), em fast-forward. **Push só com o ok do dono**: ff do `main` + push do `main` + etiqueta `v0.2.0-alpha`. Ficam fora: `docs/arte/geracao/geradas/`, `para-gerar-eventos/` (referências de voz), `para-marcel/`, os stashes e os outros branches.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
 
