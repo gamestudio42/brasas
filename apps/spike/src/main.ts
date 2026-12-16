@@ -150,6 +150,13 @@ const settings = readSettings(((): Storage | null => {
 })());
 // The difficulty's green band (PIÁ 5-10 m, PILOTO 3-7 m: game/drift.ts).
 setDifficultyBand(settings.difficulty);
+/** PIÁ <-> PILOTO (MENU > CONTROLES, and the new game's choice): PIÁ has the arches; PILOTO is as it was, without them (the player may still turn them on). */
+const toggleDifficulty = (): void => {
+  settings.difficulty = settings.difficulty === 'pia' ? 'piloto' : 'pia';
+  settings.assist = settings.difficulty === 'pia';
+  setDifficultyBand(settings.difficulty);
+  writeSettings(storage, settings);
+};
 // The mouse's axes from the settings, unless the URL says (the tests).
 if (!params.has('invertPitch')) invert.pitch = settings.invertPitch;
 if (!params.has('invertRoll')) invert.roll = settings.invertRoll;
@@ -707,13 +714,7 @@ const clipboard = new Clipboard({
       writeSettings(storage, settings);
     },
     difficulty: () => settings.difficulty,
-    toggleDifficulty: () => {
-      settings.difficulty = settings.difficulty === 'pia' ? 'piloto' : 'pia';
-      // PIÁ has the arches; PILOTO is as it was, without them (the player may still turn them on).
-      settings.assist = settings.difficulty === 'pia';
-      setDifficultyBand(settings.difficulty);
-      writeSettings(storage, settings);
-    },
+    toggleDifficulty,
     guides: () => settings.guides,
     toggleGuides: () => {
       settings.guides = !settings.guides;
@@ -1013,7 +1014,7 @@ function storyFacts(): { day: number; stage: number; debt: number; licence: bool
  * The screens `event` brings, played one after the other, then `then`.
  * False when there are none (call `then` yourself).
  */
-function story(event: StoryEvent, then: () => void): boolean {
+function story(event: StoryEvent, then: () => void, skippable = false): boolean {
   const screens = screensFor(event, storyFacts(), campaign.seen);
   if (screens.length === 0) return false;
   markSeen(campaign, screens);
@@ -1024,6 +1025,7 @@ function story(event: StoryEvent, then: () => void): boolean {
       if (ended) cockpit.toast(L('FIM DO PRIMEIRO ATO. O JOGO SEGUE LIVRE', 'END OF THE FIRST ACT. THE GAME GOES ON, FREE'), 5);
       then();
     },
+    skippable,
   );
   return true;
 }
@@ -1825,9 +1827,13 @@ const title = new TitleScreen({
     beginCampaign();
     // A new game is the newest save: CONTINUAR no longer goes back to an older one.
     writeAuto(storage, dayState());
-    if (!story('novo-jogo', () => enterHangar())) enterHangar();
+    // The new game's intro can be skipped (owner, 16/12: PULAR INTRO).
+    if (!story('novo-jogo', () => enterHangar(), true)) enterHangar();
   },
   settings: () => openTitleSettings(),
+  pickDifficulty: (difficulty) => {
+    if (settings.difficulty !== difficulty) toggleDifficulty();
+  },
 });
 title.settingsOpen = () => clipboard.solo && clipboard.open;
 

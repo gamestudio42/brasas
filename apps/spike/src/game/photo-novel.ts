@@ -17,6 +17,7 @@ import { SMALL_CAP, blockTop } from './text-layout';
 const PIXELIFY = new URLSearchParams(location.search).get('balao') === 'pixelify';
 import { BIG_LINE, bigHas, bigReady, bigWidth, drawBig } from './pixel-font-big';
 import { plainText, typedMarks } from './key-marks';
+import { WIDE_H, onSheet, wideButton } from './ui-sheet';
 import { CREAM, EARTH, INK, METAL, METAL_DARK, OCHRE, RED, YELLOW, card, disc, dot, hash2, rect, scratch, type Ctx } from './pixel-draw';
 import type { SheetArea } from './story';
 import { CAST, MOUTH_BOX, MOUTH_SHEETS, expressionOf, mouthAt, mouthFile, mouthFrame, mouthOver, mouthPlace, portraitFile, typedLetters, type Character, type Expression } from './portraits';
@@ -60,6 +61,8 @@ export const SCREEN_TITLES: Record<number, string> = {
 /** The canvas, in its pixels: 3 to a screen pixel on a 1920 x 1080 window. */
 const W = 640;
 const H = 360;
+/** The PULAR INTRO button's width, page px. */
+const SKIP_W = 96;
 /** The notice's sheet (public/hud/folha-aviso.png): where the words start and its ruled lines' spacing (12 fit). */
 const FOLHA = { x: 124, y: 80, step: 17.5, w: 404 };
 const FACE = 64;
@@ -88,6 +91,11 @@ export class PhotoNovel {
   private readonly canvas: HTMLCanvasElement;
   private readonly c: Ctx;
   private readonly sceneCanvas = scratch(320, 180);
+  /**
+   * PULAR INTRO (owner, 16/12: "já vi tantas vezes a abertura que tô com vontade de pôr um botão, pular intro"):
+   * a button in the top right corner on the stories that can be skipped (play's `skippable`), the whole of it at once.
+   */
+  private readonly skip = scratch(SKIP_W, WIDE_H);
   private panels: Panel[] = [];
   private index = 0;
   private done: (() => void) | null = null;
@@ -113,6 +121,16 @@ export class PhotoNovel {
     this.canvas = canvas;
     this.c = c;
     this.root.appendChild(canvas);
+    this.skip.canvas.className = 'px';
+    this.skip.canvas.style.cssText = 'position:absolute;display:none;cursor:pointer;';
+    this.skip.canvas.title = L('Pular a introdução', 'Skip the intro');
+    this.skip.canvas.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.finish();
+    });
+    this.root.appendChild(this.skip.canvas);
+    onSheet(() => this.drawSkip());
     document.body.appendChild(this.root);
     this.root.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -134,7 +152,9 @@ export class PhotoNovel {
     window.addEventListener('resize', () => this.layout());
   }
 
-  play(panels: Panel[], onDone: () => void): void {
+  play(panels: Panel[], onDone: () => void, skippable = false): void {
+    this.skip.canvas.style.display = skippable ? 'block' : 'none';
+    this.drawSkip();
     this.panels = panels;
     this.index = 0;
     this.done = onDone;
@@ -168,6 +188,12 @@ export class PhotoNovel {
     style.top = `${Math.round(((window.innerHeight - H * scale) / 2) * ratio) / ratio}px`;
     style.width = `${W * scale}px`;
     style.height = `${H * scale}px`;
+    // PULAR INTRO in the page's top right corner, at the page's scale.
+    const skip = this.skip.canvas.style;
+    skip.left = `calc(${style.left} + ${(W - SKIP_W - 8) * scale}px)`;
+    skip.top = `calc(${style.top} + ${8 * scale}px)`;
+    skip.width = `${SKIP_W * scale}px`;
+    skip.height = `${WIDE_H * scale}px`;
   }
 
   /** The next panel, as a click does (the tests). Typing, the line shows whole first. */
@@ -289,6 +315,12 @@ export class PhotoNovel {
     const done = this.done;
     this.done = null;
     done?.();
+  }
+
+  private drawSkip(): void {
+    const { c } = this.skip;
+    c.clearRect(0, 0, SKIP_W, WIDE_H);
+    wideButton(c, 0, 0, SKIP_W, L('PULAR INTRO', 'SKIP INTRO'), 'normal');
   }
 
   /** An image by its path, loaded once; null while it loads or when there is none. */

@@ -47,7 +47,13 @@ sessão escreveu no topo do bloco em que estava.
   subiram: a barra na faixa fica 1 m acima do meio do verde (`lineHeight()` em `world/assist-trail.ts`: PIÁ 8,5 m,
   PILOTO 6 m; antes 5 m). Medido no Chrome headless, alinhado e sem mouse: PIÁ, a mão pega no segundo arco e voa a
   faixa a 8-11 m do chão; PILOTO com os arcos ligados, a conta chega a 2 e a mira não se mexe. Testes:
-  `test/difficulty.test.ts` (2).
+  `test/difficulty.test.ts` (2). Depois (o dono: "não vi onde escolhe a dificuldade"; "eu gosto de no novo jogo, o
+  jogador escolher a dificuldade... tô com vontade de pôr um botão, pular intro"): NOVO JOGO e CLIQUE PARA COMEÇAR
+  abrem no título a escolha ESCOLHA A DIFICULDADE, PIÁ ("ARCOS NO AR · VERDE 5-10 M") ou PILOTO ("SEM ARCOS · VERDE
+  3-7 M"), e VOLTAR (ou Esc); Enter escolhe PIÁ (`TitleDeps.pickDifficulty`). A fotonovela do novo jogo ganhou
+  PULAR INTRO no canto de cima (`PhotoNovel.play(..., skippable)`, um canvas por cima da página; `story(..., true)`
+  só no `novo-jogo`): fecha tudo e vai para o hangar. Conferido no Chrome headless: escolher PILOTO grava
+  `difficulty: 'piloto'` e `assist: false`; PULAR INTRO cai no hangar, dia 1.
 
 - **Dubladores no sonho do autor** (15/12, "precisamos de dubladores reais... pode por na carta de entrada junto com
   devs e ilustradores"). Na confissão do autor (`authorNote`, a segunda folha do aviso): "O SONHO? CONTRATAR DEVS,

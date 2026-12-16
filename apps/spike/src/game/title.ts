@@ -12,6 +12,7 @@ import { WIDE_H, onSheet, wideButton } from './ui-sheet';
 import { VERSION } from '../env';
 import { VersionNotes } from './version-notes';
 import { L, lang, switchLang, type Lang } from './lang.ts';
+import { BANDS, type Difficulty } from './drift';
 
 const W = 640;
 const H = 360;
@@ -31,9 +32,11 @@ export interface TitleDeps {
   start(continued: boolean): void;
   /** CONFIGURAÇÕES: the clipboard's MENU over the title (owner, 13/12). */
   settings(): void;
+  /** A new game's difficulty, picked before it starts (owner, 16/12: "no novo jogo, o jogador escolher a dificuldade"). */
+  pickDifficulty(difficulty: Difficulty): void;
 }
 
-type Button = { id: 'continuar' | 'novo' | 'comecar' | 'ajustes'; label: string; x: number; y: number; w: number; h: number };
+type Button = { id: 'continuar' | 'novo' | 'comecar' | 'ajustes' | Difficulty | 'voltar'; label: string; x: number; y: number; w: number; h: number };
 
 export class TitleScreen {
   private readonly root = document.createElement('div');
@@ -114,7 +117,7 @@ export class TitleScreen {
         switchLang(flag.id);
         return;
       }
-      const button = this.buttonAt(event) ?? (this.saved ? null : this.buttons[0]);
+      const button = this.buttonAt(event) ?? (this.saved || this.picking ? null : this.buttons[0]);
       if (button) this.choose(button.id);
     });
     window.addEventListener(
@@ -129,10 +132,16 @@ export class TitleScreen {
           }
           return;
         }
+        if (this.open && this.picking && event.key === 'Escape') {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.choose('voltar');
+          return;
+        }
         if (!this.open || this.settingsOpen() || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        this.choose(this.saved ? 'continuar' : 'comecar');
+        this.choose(this.picking ? 'pia' : this.saved ? 'continuar' : 'comecar');
       },
       true,
     );
@@ -141,6 +150,7 @@ export class TitleScreen {
 
   show(): void {
     this.open = true;
+    this.picking = false;
     this.saved = this.deps.saved();
     this.news = this.notes.news(this.saved !== null);
     const y = 270;
@@ -164,9 +174,34 @@ export class TitleScreen {
       this.deps.settings();
       return;
     }
+    // A new game: first the difficulty, PIÁ or PILOTO (VOLTAR goes back to the title's buttons).
+    if (id === 'novo' || id === 'comecar') {
+      this.pickDifficulty();
+      return;
+    }
+    if (id === 'voltar') {
+      this.show();
+      return;
+    }
+    if (id === 'pia' || id === 'piloto') this.deps.pickDifficulty(id);
     this.open = false;
     this.root.style.display = 'none';
     this.deps.start(id === 'continuar');
+  }
+
+  /** True while the new game's difficulty is being picked. */
+  picking = false;
+
+  private pickDifficulty(): void {
+    this.picking = true;
+    this.hover = null;
+    const y = 270;
+    this.buttons = [
+      { id: 'pia', label: L('PIÁ', 'ROOKIE'), x: 150, y, w: 150, h: 24 },
+      { id: 'piloto', label: L('PILOTO', 'PILOT'), x: 340, y, w: 150, h: 24 },
+      { id: 'voltar', label: L('VOLTAR', 'BACK'), x: 245, y: 313, w: 150, h: 24 },
+    ];
+    this.draw();
   }
 
   /** Opens the letter of news (the envelope; the tests call it too). The seal goes. */
@@ -235,7 +270,13 @@ export class TitleScreen {
       }
       wideButton(c, button.x, button.y + Math.floor((button.h - WIDE_H) / 2), button.w, button.label, button.id === this.hover ? 'hover' : 'normal');
     }
-    if (this.saved) drawText(c, this.saved, W / 2, 300, OCHRE, 'center');
+    if (this.picking) {
+      drawText(c, L('ESCOLHA A DIFICULDADE', 'PICK THE DIFFICULTY'), W / 2, 252, CREAM, 'center');
+      // What each one is, under its button.
+      const band = (d: Difficulty): string => `${BANDS[d][0]}-${BANDS[d][1]} M`;
+      drawText(c, L(`ARCOS NO AR · VERDE ${band('pia')}`, `ARCHES IN THE AIR · GREEN ${band('pia')}`), 225, 300, OCHRE, 'center');
+      drawText(c, L(`SEM ARCOS · VERDE ${band('piloto')}`, `NO ARCHES · GREEN ${band('piloto')}`), 415, 300, OCHRE, 'center');
+    } else if (this.saved) drawText(c, this.saved, W / 2, 300, OCHRE, 'center');
     for (const flag of FLAGS) drawFlag(c, flag.id, flag.x, flag.y, flag.id === lang() ? 'on' : flag.id === this.hover ? 'hover' : 'off');
     // The version where the tagline was (owner, 13/12).
     drawText(c, `V${VERSION.toUpperCase()}`, W / 2, H - 18, OCHRE, 'center');

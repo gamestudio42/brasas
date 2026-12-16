@@ -463,14 +463,16 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   segue a faixa e é só segurar ESPAÇO. Na primeira missão o rádio ensina ("PASSA DENTRO DE DOIS ARCOS"). Mexeu o mouse, manda o jogador. A rota (Dubins, raio 230 m, com a decolagem)
   fica em `game/assist-path.ts`; arcos em `world/assist-trail.ts`; a mão em `main.ts` (`ASSIST_*`). O balão do rádio
   ficou com metade do tamanho. Gancho: `__brasas.assist(on?, lineUp?)`. Detalhe em `docs/historico.md`.
-- **Duas dificuldades (16/12, dono):** branch `dificuldade` (a partir do `main` 010cb19), não junto. MENU > CONTROLES >
+- **Duas dificuldades (16/12, dono):** branch `dificuldade`, junto no `main` em 16/12. MENU > CONTROLES >
   DIFICULDADE: **PIÁ** (de fábrica; ROOKIE em inglês) liga os arcos e a mão na mira, e a faixa verde da barra vai
   para **5 a 10 m**; **PILOTO** é como era (verde 3 a 7 m) com a assistência desligada; se o jogador ligar os arcos
   no PILOTO, eles só mostram o caminho, **nunca assumem a mira**, e o rádio não ensina os arcos. Trocar a dificuldade
   liga ou desliga a assistência junto. Os arcos subiram: a barra passa a 1 m acima do meio do verde (PIÁ 8,5 m,
   PILOTO 6 m; antes 5 m). A faixa mora em `game/drift.ts` (`setDifficultyBand`, `IDEAL_LOW/HIGH` vivos, `bandText()`
   nos textos "BARRA A 3-7 M"); no PIÁ a calda abre igual embaixo e só começa a afinar depois de 10 m. Save antigo com
-  a assistência desligada vira PILOTO. Detalhe em `docs/historico.md`.
+  a assistência desligada vira PILOTO. No NOVO JOGO (ou CLIQUE PARA COMEÇAR) o título pergunta a dificuldade antes
+  (PIÁ / PILOTO / VOLTAR), e a fotonovela do começo tem o botão **PULAR INTRO** no canto (só ela). Detalhe em
+  `docs/historico.md`.
 - **Subir a 0.2.0 (15/12, noite, "bora subir no git o game com as falas"):** branch `publicar-0.2.0` (a partir do `main` local) com o `LICENSING.md` cobrindo `audio/radio/` (CC-BY-4.0, vozes do Chatterbox) e o `REUSE.md` contando as falas da fotonovela. `pnpm check` verde. O `main` local está 24 commits à frente do `origin/main` (630a3a6), em fast-forward. **Subido em 15/12 às 21h11** (o dono mandou): `main` (571a285) e a etiqueta `v0.2.0-alpha` no origin. Ficam fora: `docs/arte/geracao/geradas/`, `para-gerar-eventos/` (referências de voz), `para-marcel/`, os stashes e os outros branches.
 - **Próximo item:** o dono joga o `main` e diz se sobe. Cenários para pular o teste: `?cenario=teste-feito`,
   `novembro`, `fevereiro`, `final` (só com debug: dev ou `?debug=1`).
