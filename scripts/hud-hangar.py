@@ -3,8 +3,8 @@ The hangar, from the owner's art: art-hud/hangar-original.png (1672x941)
 reduced to 640x360, and the aircraft in its four stages from
 art-hud/aviao-4-fases-ref.png (stage 0 top left, 1 top right, 2 bottom left,
 3 bottom right), each keyed off its dark ground and fitted into 320x180.
-All of it locked to one palette: the clipboard's (hud-prancheta.py) and the
-hangar's own tones, 40 of them, picked from the art itself.
+All of it, and every scene below, locked to the screens' shared palette
+(scripts/hud_paleta.py: the clipboard's tones and 56 more), lone pixels cleaned.
 
     python scripts/hud-hangar.py
 
@@ -46,6 +46,9 @@ SIZE = (640, 360)
 PLANE = (320, 180)
 
 import importlib.util as _iu
+_spec = _iu.spec_from_file_location('hud_paleta', Path(__file__).resolve().parent / 'hud_paleta.py')
+paleta = _iu.module_from_spec(_spec)
+_spec.loader.exec_module(paleta)
 _spec = _iu.spec_from_file_location('hud_clean', __import__('pathlib').Path(__file__).resolve().parent / 'hud_clean.py')
 hud_clean = _iu.module_from_spec(_spec)
 _spec.loader.exec_module(hud_clean)
@@ -232,21 +235,19 @@ def main() -> None:
     hw, hh = planes_art.width // 2, planes_art.height // 2
     quads = [planes_art.crop((qx * hw, qy * hh, (qx + 1) * hw, (qy + 1) * hh)) for qy in (0, 1) for qx in (0, 1)]
     # The hangar's tones and the aircraft's (its greens are few, so they get their own pick).
-    palette = list(dict.fromkeys([*palette_from([hangar.resize((836, 470))], 40), *palette_from([quad.resize((443, 221)) for quad in quads], 32)]))
+    # One palette for every screen (scripts/hud_paleta.py; owner, 16/12), lone pixels cleaned.
+    palette = paleta.palette()
     small = hangar.resize(SIZE, Image.Resampling.BOX)
-    lock(small, palette).save(OUT / 'hangar.png')
+    paleta.lock(small).save(OUT / 'hangar.png')
     for stage, quad in enumerate(quads):
         ink = min(palette, key=sum)
-        sprite = lock(fitted(keyed(quad), PLANE), palette)
+        sprite = paleta.lock(fitted(keyed(quad), PLANE))
         cleaned(sprite, quad.getpixel((2, 2)), ink).save(OUT / f'hangar-aviao-{stage}.png')
     village = Image.open(ART / 'vila-original.png').convert('RGB')
-    village_palette = palette_from([village.resize((836, 470))], 40)
-    lock(village.resize(SIZE, Image.Resampling.BOX), village_palette).save(OUT / 'vila.png')
-    palettes = {}
+    paleta.lock(village.resize(SIZE, Image.Resampling.BOX)).save(OUT / 'vila.png')
     for name in ('pecas', 'bar', 'coop', 'casa'):
         inside = Image.open(ART / f'{name}-original.png').convert('RGB')
-        palettes[name] = palette_from([inside.resize((836, 470))], 40)
-        lock(inside.resize(SIZE, Image.Resampling.BOX), palettes[name]).save(OUT / f'{name}.png')
+        paleta.lock(inside.resize(SIZE, Image.Resampling.BOX)).save(OUT / f'{name}.png')
     # name, art, scene, the counter's top (fraction of the art's height), height in scene pixels.
     people = [
         ('vendedor', 'pecas-vendedor-original.png', 'pecas', 0.725, 76),
@@ -258,8 +259,8 @@ def main() -> None:
         image = Image.open(ART / art)
         if image.mode != 'RGBA':
             image = unchecked(image)
-        hud_clean.despeckle(lock(person(image, cut, height), palettes[scene])).save(OUT / f'gente-{name}.png')
-    print('palette', len(palette), 'tones; village', len(village_palette))
+        hud_clean.despeckle(paleta.lock(person(image, cut, height))).save(OUT / f'gente-{name}.png')
+    print('palette', len(palette), 'tones, shared')
 
 
 if __name__ == '__main__':

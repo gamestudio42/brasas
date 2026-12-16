@@ -259,6 +259,12 @@ da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá prec
   retângulo `sombra` na peça do Blender);
 - o tilt-shift já existe: EFEITO MAQUETE no MENU, só na ALTA. A borda do mundo como base de diorama
   foi descartada pelo dono: o terreno segue e some na névoa.
+- telas em pixel de verdade (dono, 16/12, "rasterizar tudo"): toda tela feita da arte gerada (fotonovela,
+  cartas, eventos, hangar, vila, peças, bar, coop, casa, gente, aviões, lugares, folhas) usa UMA paleta só,
+  `apps/spike/art-hud/paleta-telas.txt` (os tons da prancheta e mais 56, escolhidos por `scripts/hud_paleta.py`
+  sobre as telas e dois prints do 3D, para o mundo caber nela),
+  e perde os pixels soltos. Arte nova: rodar hud-geradas.py/hud-hangar.py, que já usam a paleta; só rode
+  hud_paleta.py de novo se entrar arte de cor muito diferente (aí todas as telas mudam um pouco).
 
 ## Fila de trabalho (em ordem)
 

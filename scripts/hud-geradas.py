@@ -13,7 +13,7 @@ magenta is near #FF00FF but never it (on Cida's and Neném's sheets, a gradient)
   The mouth sheets (<who>-bocas.png) have each cell moved to sit on the neutral
   face, so a mouth pasted on it lands where the mouth is.
 - the photo-novel's screens: public/hud/fotonovela/tela-<nn>.png, 640 x 360 on
-  48 tones of their own (the clipboard's palette merged in), no dither; the flat
+  the screens' shared palette (scripts/hud_paleta.py), no dither; the flat
   sky-cyan band the generator leaves on top painted the conversation strip's ink.
 - the letters and the photo: public/hud/cartas/carta-<n>.png, the same way.
 - the hangar with its side door and the bar without its table: copied over
@@ -49,6 +49,10 @@ OUT = ROOT / 'apps/spike/public/hud'
 spec = importlib.util.spec_from_file_location('hangar', ROOT / 'scripts/hud-hangar.py')
 hangar = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hangar)
+# Every screen on the one shared palette, lone pixels cleaned (scripts/hud_paleta.py; owner, 16/12).
+spec = importlib.util.spec_from_file_location('hud_paleta', ROOT / 'scripts/hud_paleta.py')
+paleta = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(paleta)
 
 MAGENTA = (255, 0, 255)
 CELL = 384
@@ -239,8 +243,7 @@ def pictures(names: dict, folder: str, pattern: str) -> None:
         small = image.resize(SIZE, Image.Resampling.BOX)
         if folder == 'fotonovela':
             small = unbanded(small, key)
-        palette = hangar.palette_from([small], 48)
-        hangar.lock(small, palette).save(out / pattern.format(key), optimize=True)
+        paleta.lock(small).save(out / pattern.format(key), optimize=True)
 
 
 def flood_beige(image: Image.Image) -> Image.Image:
@@ -277,8 +280,7 @@ def places() -> None:
             image = image.crop(image.getchannel('A').getbbox())
         scale = min((SIZE[0] - 16) / image.width, (SIZE[1] - 16) / image.height)
         small = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.BOX)
-        palette = hangar.palette_from([small.convert('RGB')], 40)
-        small = hangar.lock(small, palette)
+        small = paleta.lock(small)
         a = np.asarray(small.getchannel('A'))
         small.putalpha(Image.fromarray(np.where(a >= 128, 255, 0).astype(np.uint8)))
         canvas = Image.new('RGBA', SIZE, (0, 0, 0, 0))
@@ -364,8 +366,7 @@ def events() -> None:
             h = round(image.width / want)
             image = image.crop((0, 0, image.width, h))
         small = image.resize(PIC, Image.Resampling.BOX)
-        palette = hangar.palette_from([small], 48)
-        hangar.lock(small, palette).save(out / f'{key}.png', optimize=True)
+        paleta.lock(small).save(out / f'{key}.png', optimize=True)
         print(f'evento {key}: {image.size} -> {PIC}')
 
 
@@ -384,8 +385,7 @@ def boards() -> None:
                 part[:, x0:x1] = True
                 a[cyan & part, :3] = colour
             small = Image.fromarray(a)
-        palette = hangar.palette_from([small.convert('RGB')], 48)
-        small = hangar.lock(small, palette)
+        small = paleta.lock(small)
         a = np.asarray(small.getchannel('A'))
         small.putalpha(Image.fromarray(np.where(a >= 128, 255, 0).astype(np.uint8)))
         small.save(OUT / f'{key}.png', optimize=True)

@@ -7,6 +7,16 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Telas em pixel de verdade, paleta única** (16/12, o dono: "rasterizar todas as imagens no aseprite, pra não
+  ficarem com cara de png"). As 53 imagens feitas da arte gerada (fotonovela, cartas, eventos, hangar, vila, peças,
+  bar, coop, casa, gente, aviões do hangar, lugares, folha de aviso, previsão) deixaram de ter 40-48 tons próprios
+  cada: todas usam `apps/spike/art-hud/paleta-telas.txt`, 80 tons (os 23 da prancheta, a tinta da fotonovela e 56
+  escolhidos por k-means em OKLab sobre todas as telas e dois prints do 3D sem HUD, `paleta-3d-*.png`, para o
+  mundo caber na mesma paleta). Cada pixel vai ao tom mais perto em OKLab, sem dither, e o pixel solto (sem vizinho
+  do mesmo tom) toma o tom que dois ou mais vizinhos têm. Antes, uma tela podia perder uma cor pequena (o avião
+  verde da queimada saía bege). `scripts/hud_paleta.py` escolhe a paleta; hud-geradas.py e hud-hangar.py a usam.
+  Sem a paleta nova, os scripts reproduziam as telas pixel a pixel (conferido antes da troca).
+
 - **Árvores todas no estilo do Prestes** (16/12, o dono: "a mistura dos dois não tá legal, minha preferência é do
   prestes mas gostaria que ela renderizasse muito mais de longe"). Medido no PC do dono, na mata mais fechada: todas as
   árvores até 600 m como modelo inteiro deram 3,4 M triângulos na tela e o mesmo quadro (~0,85 ms) que com os vultos.
