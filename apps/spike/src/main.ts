@@ -1545,11 +1545,13 @@ function darkScreen(text: string, art?: string): void {
   lostScreen.replaceChildren();
   if (art) {
     const picture = document.createElement('img');
+    // Hidden until it loads: an empty frame never shows before the picture (owner, 16/12).
+    picture.onload = () => (picture.style.visibility = 'visible');
     picture.src = `hud/eventos/${art}.png`;
     picture.alt = '';
     // 118vh: the picture, its words and the CLIQUE PARA CONTINUAR under them all fit a 16:9 screen (at 150vh the words
     // ran into the hint).
-    picture.style.cssText = 'display:block;width:min(86vw,118vh);aspect-ratio:624/330;image-rendering:pixelated;margin:0 auto 18px;box-shadow:0 0 0 4px #3a2618;';
+    picture.style.cssText = 'display:block;width:min(86vw,118vh);aspect-ratio:624/330;image-rendering:pixelated;margin:0 auto 18px;box-shadow:0 0 0 4px #3a2618;visibility:hidden;';
     const words = document.createElement('div');
     words.textContent = text;
     const box = document.createElement('div');

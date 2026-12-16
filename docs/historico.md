@@ -15,7 +15,9 @@ sessão escreveu no topo do bloco em que estava.
   pinta só o fundo escuro e segura o texto e a caixa (o relógio do quadro recomeça quando a arte chega); o hangar
   pinta o escuro enquanto a cena carrega e pede as 9 folhas (`SHEET_ARTS` em `place-sheets.ts`) já ao abrir o jogo;
   uma folha ainda sem arte deixa só a cena escurecida. O desenho em código fica para arte que falhou (`onerror`) e
-  para `?hud=codigo`. Testes: 220 passam; conferido no navegador embutido (NOVO JOGO, telas 1 a 3, hangar, portão).
+  para `?hud=codigo`. Depois ("verifique todas as telas"): revistas as outras telas; o resto da arte (prancheta,
+  painel, cabine, botões, logo) carrega na tela de carregamento e não pisca. A foto da tela escura (`darkScreen` em
+  `main.ts`, a batida, o perdido) fica escondida até carregar, sem a moldura vazia antes. Testes: 220 passam; conferido no navegador embutido (NOVO JOGO, telas 1 a 3, hangar, portão).
 
 - **Duas dificuldades** (16/12, o dono: "e os retângulos devem ficar um pouco mais alto"; "fazemos duas
   dificuldades, piá que tem os quadrados e uma faixa verde maior de 5 a 10 metros e uma versão piloto que é do jeito
