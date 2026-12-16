@@ -80,7 +80,7 @@ uma fala sem arquivo continua murmurada. `?voz=0` volta ao murmúrio. O volume d
 foi medido igual ao do murmúrio (OfflineAudioContext).
 
 **Quem fala:** vozes clonadas (15/12). O dono gerou no Google AI Studio uma referência de uns 35 s para cada uma
-(`para-gerar-eventos/voz-radio/gravadas/referencia rosalia.wav` e `referencia dulce.wav`, fora do git), e o
+(`docs/arte/geracao/voz/gravadas/referencia rosalia.wav` e `referencia dulce.wav`, fora do git), e o
 Chatterbox Multilingual (Resemble AI, MIT) disse as falas em português (83 com a dos arcos) com essas vozes (`scripts/voz-radio.py
 --clonar`; o dono ouviu as amostras: "gostei"). **Inglês só no texto** (dono: "ingles é so texto"): sem arquivos,
 murmurado. Antes disso o Kokoro foi recusado ("desconexo, como esses audiobooks de YouTube"). O roteiro
@@ -105,16 +105,16 @@ deixou pior (dono, 15/12).
 - **Roteiro:** `node tools/voz-radio/falas.ts > tools/voz-radio/falas.json` lê as falas do código (os `cockpit.say`
   do `main.ts`, o voo de teste, as dicas do painel e o boletim do tempo) e escreve quem fala, o texto e como se lê
   (números por extenso, 15:30 vira "quinze e trinta"). O `docs/jogo/voz-radio.md` sai desse JSON.
-- **Pôr as gravações no jogo:** `python scripts/voz-radio.py --importar para-gerar-eventos/voz-radio/gravadas`
+- **Pôr as gravações no jogo:** `python scripts/voz-radio.py --importar docs/arte/geracao/voz/gravadas`
   (só precisa do ffmpeg). Cada arquivo com o nome do id entra cortado nas pontas e com o volume igualado.
-- **Fala nova no código:** rodar o roteiro de novo e `python scripts/voz-radio.py --clonar para-gerar-eventos/voz-radio/gravadas`
+- **Fala nova no código:** rodar o roteiro de novo e `python scripts/voz-radio.py --clonar docs/arte/geracao/voz/gravadas`
   (grava só as que faltam; precisa do Hugging Face liberado no ambiente para baixar o modelo). Sem arquivo, a fala sai
   murmurada, sem quebrar nada. Mudar o texto de uma fala muda o id: a gravação antiga deixa de valer.
 
 ## Trilha
 
 Dez faixas instrumentais do Suno (exceção à regra das marcas, aprovada pelo dono): cinco momentos,
-duas versões de cada. Os prompts estão em `para-gerar-eventos/TRILHA-SUNO.md`.
+duas versões de cada. Os prompts estão em `docs/arte/geracao/prompts/TRILHA-SUNO.md`.
 
 | Momento | Arquivo | Quando toca |
 | --- | --- | --- |

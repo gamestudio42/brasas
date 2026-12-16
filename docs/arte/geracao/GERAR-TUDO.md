@@ -2,7 +2,7 @@
 
 Esta é a lista completa, em ordem de prioridade. Cada imagem tem um bloco único: anexe o que o item pede e cole o bloco inteiro.
 
-**Onde ficam os gabaritos:** em `docs/arte/geracao/gabaritos/`, ao lado deste arquivo.
+**Onde ficam os gabaritos:** em `docs/arte/referencia/gabaritos/`.
 
 **Quando gerar:** salve a imagem em `docs/arte/geracao/geradas/` com o nome sugerido e me avise. Eu reduzo, limpo e ponho no jogo.
 

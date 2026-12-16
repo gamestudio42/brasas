@@ -45,7 +45,7 @@ discordarem, vale o código, e a página deve ser corrigida.
 
 | Página | Do que trata |
 | --- | --- |
-| [arte/geracao/GERAR-TUDO.md](arte/geracao/GERAR-TUDO.md) | Tudo o que falta gerar: um bloco de prompt por imagem e os gabaritos em `arte/geracao/gabaritos/` (refaça com `python gen-gabaritos.py`); as imagens prontas vão em `arte/geracao/geradas/` |
+| [arte/geracao/GERAR-TUDO.md](arte/geracao/GERAR-TUDO.md) | Tudo o que falta gerar: um bloco de prompt por imagem e os gabaritos em `arte/referencia/gabaritos/` (refaça com `python gen-gabaritos.py`); as imagens prontas vão em `arte/geracao/geradas/` |
 | [arte/pipeline.md](arte/pipeline.md) | Da arte do dono (`art-hud/`) ao jogo (`public/hud/`), os scripts `hud-*.py` |
 | [REUSE.md](REUSE.md) | Origem e licença de tudo que veio de fora (Prestes, arte gerada) |
 

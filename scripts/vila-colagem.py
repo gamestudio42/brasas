@@ -4,7 +4,7 @@ own pieces (public/hud/vila.png, the art the game shows now) moved to where the 
 its own grass, with the roads painted flat on top: asphalt for the highway and the main street, red dirt
 for the rest. Places the old art lacks (the pension, the antenna, the silos) are flat blocks.
 
-It is a sketch for an image model to *edit* (docs/arte/geracao/gabaritos/vila-v2-prompt.md), and a stand-in
+It is a sketch for an image model to *edit* (docs/arte/referencia/gabaritos/vila-v2-prompt.md), and a stand-in
 map in the game behind ?vila=v2 (public/hud/vila-v2.png, 640 x 360).
 
     python scripts/vila-colagem.py
@@ -171,7 +171,7 @@ def collage() -> Image.Image:
 
 def main() -> None:
     board = collage()
-    out = ROOT / 'docs/arte/geracao/gabaritos/vila-v2-colagem.png'
+    out = ROOT / 'docs/arte/referencia/gabaritos/vila-v2-colagem.png'
     board.save(out)
     board.resize((640, 360), Image.Resampling.BOX).save(ROOT / 'apps/spike/public/hud/vila-v2.png')
     print(out)

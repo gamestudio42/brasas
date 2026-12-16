@@ -12,7 +12,10 @@ scripts/__pycache__/
 
 # Local only: the owner's generated originals (~87 MB), the prompts kit, and other tools' folders.
 docs/arte/geracao/geradas/
-para-gerar-eventos/
+docs/arte/geracao/prompts/
+docs/arte/geracao/voz/
+docs/arte/geracao/teste-paleta/
+para-marcel/
 .claude-visual/
 .claude-tmp-hud/
 .claude-tmp-*

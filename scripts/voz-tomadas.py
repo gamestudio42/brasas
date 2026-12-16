@@ -1,6 +1,6 @@
 # Several takes of the lines given, the one with the shortest pause inside kept (owner, 15/12: the voice
 # paused where no one pauses, and a take differs from the next). Then bring them in with voz-radio.py:
-#   python scripts/voz-tomadas.py <id,id,...> para-gerar-eventos/voz-radio/gravadas
+#   python scripts/voz-tomadas.py <id,id,...> docs/arte/geracao/voz/gravadas
 #   python scripts/voz-radio.py --importar <tmp>/melhores
 import json,sys,re,subprocess,shutil,tempfile
 from pathlib import Path

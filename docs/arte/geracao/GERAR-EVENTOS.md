@@ -6,7 +6,7 @@ faixas, um trator de retângulos) ou só uma tela preta com texto. Cada uma ganh
 
 **Como gerar:** um bloco por imagem, já completo. Anexe as imagens que o item pede e cole o bloco inteiro, sem juntar nada.
 
-**Onde ficam os gabaritos:** `gabaritos/`, ao lado deste arquivo (`python gen-gabaritos-eventos.py`
+**Onde ficam os gabaritos:** `docs/arte/referencia/gabaritos/` (`python gen-gabaritos-eventos.py` dentro de `referencia/`
 os refaz).
 
 **Quando gerar:** salve em `geradas/` com o nome sugerido e me avise. Aí eu reduzo, limpo e ligo no
@@ -42,7 +42,7 @@ Conferido em `geradas/` e no jogo (`public/hud/eventos/`). **As 18 estão pronta
 
 ## O gabarito das telas de evento
 
-`gabaritos/gabarito-evento-1920x1080.png`, o mesmo da fotonovela: só a faixa ciano em cima, que vira
+`referencia/gabaritos/gabarito-evento-1920x1080.png`, o mesmo da fotonovela: só a faixa ciano em cima, que vira
 o trilho da moldura com o título (céu ou parede lisa, sem detalhe). O resto é a cena inteira, de ponta a
 ponta, sem moldura. O jogo esconde um pouco dos lados e o quarto de baixo (a caixa de conversa); o prompt já
 pede rostos e objetos importantes no meio.
@@ -174,7 +174,7 @@ Scene: A huge empty Cerrado landscape seen from a hill: the flat-topped chapada 
 
 Hoje: um papel creme com linhas, desenhado em código, onde aparecem o aviso de abertura e a sua
 carta assinada "GITHUB @PARZEWSKI".
-Anexe: `gabaritos/folha-aviso-gabarito-1920x1080.png`. Salvar como `folha-aviso.png`.
+Anexe: `referencia/gabaritos/folha-aviso-gabarito-1920x1080.png`. Salvar como `folha-aviso.png`.
 
 ```
 Pixel art game UI screen, cozy 16-bit style, Brazilian Cerrado, late 1980s, crisp 3x3 pixel blocks, no anti-aliasing, no blur. Exact canvas 1920 x 1080 (640 x 360 art pixels at 3x). Follow the attached template exactly: everything MAGENTA stays pure flat magenta #FF00FF (it becomes transparent; no shadow or glow on it); the beige area is the object described below, seen straight-on and flat; the CYAN area must be left plain and empty (smooth paper with at most very faint ruled lines), because the game writes the text there. No readable text, letters or numbers anywhere.

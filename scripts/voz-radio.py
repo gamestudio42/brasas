@@ -9,7 +9,7 @@ Two ways in:
   one file per line, named by the script's id (`9fe9530c.mp3`, .wav, .ogg, .m4a or
   .flac), all in one folder:
 
-      python scripts/voz-radio.py --importar para-gerar-eventos/voz-radio/gravadas
+      python scripts/voz-radio.py --importar docs/arte/geracao/voz/gravadas
 
   Each comes in trimmed of the silence at its ends and evened out, as below; a file
   whose id the script does not have is reported and left out.
@@ -20,7 +20,7 @@ Two ways in:
   `referencia rosalia.wav` and `referencia dulce.wav` (made in Google AI Studio, about
   35 s each), then they come in as above. On a CPU, about 25 s a line:
 
-      python scripts/voz-radio.py --clonar para-gerar-eventos/voz-radio/gravadas [--todas]
+      python scripts/voz-radio.py --clonar docs/arte/geracao/voz/gravadas [--todas]
 
   English stays on the display, murmured (owner, 15/12: "ingles é so texto").
 

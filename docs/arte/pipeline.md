@@ -9,7 +9,7 @@ Pillow reprodutível por peça reduz, prende numa paleta e escreve o que o jogo 
 | `scripts/hud-painel.py` | `paineis-4-estados-original.png` | `painel-fundo-0..3.png`, `painel-borda-0..3.png` |
 | `scripts/hud-prancheta.py` | `prancheta-*-original.png`, `polaroide-original.png`, `papel-mapa-original.png` | `prancheta-aberta.png`, `prancheta-recolhida.png`, `polaroide.png`, `papel-mapa.png`, `prancheta.json` |
 | `scripts/hud-botoes.py` | `botoes-original.png`, `icones-original.png` | `botoes.png` (200 × 150), `icones.png` (oito de 16 × 16) |
-| `scripts/hud-personagens.py` | `personagens/carteira-piloto-original.png`, `ficha-juvenal-original.png`, `ficha-dulce-original.png` | `hud/carteira.jpg` (1152 × 768) e `carteira.json` (onde ficam os campos); de `retratos/<quem>.png` (folhas de 4 × 2 ou 4 × 1 células de 384, fundo magenta), `hud/retratos/<quem>-<expressão>.png` (64 × 64, sem fundo); sem folha, o Juvenal e a Dona Dulce saem das fichas |
+| `scripts/hud-personagens.py` | `personagens/carteira-piloto-original.png` | `hud/carteira.jpg` (1152 × 768) e `carteira.json` (onde ficam os campos); de `retratos/<quem>.png` (folhas de 4 × 2 ou 4 × 1 células de 384, fundo magenta), `hud/retratos/<quem>-<expressão>.png` (64 × 64, sem fundo) (as fichas antigas do Juvenal de boné e da Dona Dulce saíram em 16/12) |
 | `scripts/hud-logo.py` | `logo-original.png` | `hud/logo.png` (576 × 192), `icon-16/32/180/512.png` |
 | `scripts/hud-cabine.py` | `cabine-canopi-original.png`, `cabine-lateral-original.png`, `cabine-mao-original.png` | `cabine-canopi.png` (704 × 307), `cabine-lateral.png` (640 × 360), `cabine-mao.png` (96 × 128) |
 | `scripts/hud-hangar.py` | `hangar-original.png`, `aviao-4-fases-ref.png`, `vila-original.png`, `pecas-original.png`, `bar-original.png`, `coop-original.png`, `casa-original.png`, `pecas-vendedor-original.png`, `bar-dono-original.png`, `retrato-balcao-original.png`, `bar-truco-original.png` | `hangar.png`, `vila.png`, `pecas.png`, `bar.png`, `coop.png`, `casa.png` (640 × 360), `hangar-aviao-0..3.png` (320 × 180), `gente-vendedor.png`, `gente-dono.png`, `gente-atendente.png`, `gente-truco.png` |
@@ -53,9 +53,8 @@ dos botões, medidas nesta arte, estão em `AREAS`. Se a arte mudar, meça de no
 - **Sem texto pintado:** o texto é da fonte do jogo. Abas e rótulos pintados são apagados pelo script.
 - **O que gerar:** a lista completa, com um bloco de prompt por imagem, está em
   [geracao/GERAR-TUDO.md](geracao/GERAR-TUDO.md); as telas de evento (o que hoje é desenho em código ou
-  tela preta: pouso fora, reboque, fim do dia, batida) estão em [geracao/GERAR-EVENTOS.md](geracao/GERAR-EVENTOS.md). Os gabaritos ficam em `geracao/gabaritos/`
-  (`python gen-gabaritos.py` dentro de `geracao/` os refaz). Os antigos de `docs/arte/gabaritos/`
-  continuam valendo para as bocas e as cartas, mas o lugar novo é `geracao/`.
+  tela preta: pouso fora, reboque, fim do dia, batida) estão em [geracao/GERAR-EVENTOS.md](geracao/GERAR-EVENTOS.md). Os gabaritos ficam todos em `referencia/gabaritos/`
+  (`python gen-gabaritos.py` dentro de `referencia/` os refaz), junto com as referências de personagens, avião e paleta ([referencia/LEIA-ME.md](referencia/LEIA-ME.md)).
 - **Gabaritos:** quando a arte precisa encaixar em lugares exatos, o gabarito marca em magenta o
   que vira transparente e em ciano os retângulos de cada peça.
 - **Origem e licença:** toda arte de fora entra em [../REUSE.md](../REUSE.md).
@@ -85,7 +84,7 @@ Juvenal, Dulce e Rosália podem ter uma folha de bocas, `art-hud/retratos/<quem>
 - 1536 × 768, em 4 × 2 células de 384 px, com fundo magenta.
 - As células seguem esta ordem: repouso, A, E, I, O, U, M/B/P, F/V.
 - O rosto é o mesmo nas 8 células; só a boca muda.
-- Gabarito: `docs/arte/gabaritos/bocas-1536x768.png`.
+- Gabarito: `docs/arte/referencia/gabaritos/bocas-1536x768.png`.
 
 **Como entra no jogo**
 - `python scripts/hud-personagens.py` corta a folha em `public/hud/retratos/<quem>-boca-<som>.png`.

@@ -5,7 +5,7 @@ box on the right for the battery radio that will sit on the panel's top edge, ov
 
     python scripts/hud-painel-gabarito.py
 
-Writes docs/arte/geracao/gabaritos/painel-4-estados-gabarito.png (1920 x 1080; each strip is the 634 x 76 block
+Writes docs/arte/referencia/gabaritos/painel-4-estados-gabarito.png (1920 x 1080; each strip is the 634 x 76 block
 at 2.5x). Only Pillow.
 """
 from pathlib import Path

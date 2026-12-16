@@ -46,7 +46,7 @@ São os mesmos recortes do Prestes; a origem de cada um está em `docs/assets.md
 
 ## Motor gravado (Freesound, CC0 1.0, baixado pelo dono em 2026-12-12)
 
-Os originais (WAV) ficam fora do git, em `C:\projetos\brasas\para-gerar-eventos\`. Cada um virou um loop
+Os originais (WAV) ficaram fora do git, com o dono (estavam em `para-gerar-eventos\`, que saiu em 16/12). Cada um virou um loop
 mono 44,1 kHz: um trecho estável, o fim cruzado com o começo em 1 s, volume igualado, `.ogg` (Vorbis q4).
 
 | Arquivo | Autor, Freesound | Trecho | Uso |
@@ -86,7 +86,7 @@ faz os loops (o fim cruzado com o começo) e os golpes (silêncio do começo cor
 
 | Peça | Origem | Estado aqui |
 | --- | --- | --- |
-| Falas em português, `apps/spike/public/audio/radio/pt/*.ogg` (82 do rádio e as da fotonovela, 123 arquivos em 15/12) | geradas em 2026-12-15 com o Chatterbox Multilingual ([resemble-ai/chatterbox](https://github.com/resemble-ai/chatterbox), MIT; modelo `ResembleAI/chatterbox` no Hugging Face), clonando as vozes de referências que o dono gerou (Rosália e Dulce no Google AI Studio; uma `referencia <nome>.wav` por personagem da fotonovela). O Chatterbox põe uma marca d'água inaudível (Perth) em tudo o que gera | `scripts/voz-radio.py --clonar`; as referências ficam fora do git, em `para-gerar-eventos/voz-radio/gravadas/` |
+| Falas em português, `apps/spike/public/audio/radio/pt/*.ogg` (82 do rádio e as da fotonovela, 123 arquivos em 15/12) | geradas em 2026-12-15 com o Chatterbox Multilingual ([resemble-ai/chatterbox](https://github.com/resemble-ai/chatterbox), MIT; modelo `ResembleAI/chatterbox` no Hugging Face), clonando as vozes de referências que o dono gerou (Rosália e Dulce no Google AI Studio; uma `referencia <nome>.wav` por personagem da fotonovela). O Chatterbox põe uma marca d'água inaudível (Perth) em tudo o que gera | `scripts/voz-radio.py --clonar`; as referências ficam fora do git, em `docs/arte/geracao/voz/gravadas/` |
 
 ## Fonte: Pixelify Sans (SIL OFL 1.1)
 

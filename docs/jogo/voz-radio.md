@@ -10,7 +10,7 @@ personagens, em português e em inglês: **4 vozes e 166 falas** (83 em cada idi
 2. Gere cada fala com essa voz: copie o bloco, gere e baixe. Use **a mesma voz e os mesmos ajustes** para
    todas as falas dela, para não mudar de uma fala para outra.
 3. Salve cada arquivo com o nome que está em negrito em cima do bloco (por exemplo `9fe9530c.mp3`), todos
-   juntos em `C:\projetos\brasas\para-gerar-eventos\voz-radio\gravadas\`. Pode ser mp3, wav ou m4a.
+   juntos em `C:\projetos\brasas\docs\arte\geracao\voz\gravadas\`. Pode ser mp3, wav ou m4a.
 4. Me avise. Eu ponho no jogo com um comando (corta o silêncio das pontas e iguala o volume). Pode mandar
    aos poucos: o que ainda não tiver arquivo continua com o murmúrio.
 

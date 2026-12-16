@@ -169,24 +169,21 @@ fora do repo, e precisa ser refeito.
 ## Referências locais
 
 Uma conta nova do Claude **não vê** o projeto do Claude, os documentos nem os artifacts. A fonte
-da verdade é este repositório: `referencias/` mais este HANDOFF. Nada lá precisa de internet.
+da verdade é este repositório e este HANDOFF. Nada lá precisa de internet. Arrumado em 16/12.
 
 | Pasta | O que tem |
 | --- | --- |
-| `referencias/brasas/hud/` | os pedidos de arte do HUD: `GERAR-TUDO.md`, `gen-hud.py`, `hud-proposta.png` e uma pasta por grupo (`cabine`, `cartas`, `cenas`, `fotonovela`, `hangar`, `painel`, `prancheta`, `retratos`, `telas`), cada uma com gabaritos, pranchas (o gabarito com as medidas escritas), prompts e o script que as gerou |
-| `referencias/brasas/mapa-mvp/` | `gen-mapa.py` e `mapa-mvp-proposta.png`, a proposta do mapa |
-| `referencias/brasas/HANDOFF-rascunho.md` | o rascunho antigo desta passagem |
-| `referencias/docs/` | `lore-epoca-de-ouro.md` (o lore; **não editar**) e `roteiro-campanha.md` |
-| `referencias/visual/` | `antes-depois.png` e `visual-pixelado.patch`, a proposta do visual pixelado |
-| `referencias/uploads/` | as 6 imagens que o dono mandou no projeto |
-| `referencias/aircraft-ag-sheet.png` | a folha de referência do avião |
-| `referencias/index.html` | a página do artifact de onde tudo veio |
+| `docs/arte/referencia/` | o que se anexa no GPT: folhas de expressões e bocas de cada pessoa, o Seriema (4 fases e no hangar), a paleta de 48 cores e **todos** os gabaritos, com os scripts que os refazem (`LEIA-ME.md`) |
+| `docs/arte/geracao/` | os pedidos de arte (`GERAR-TUDO.md`, `GERAR-EVENTOS.md`); fora do git: `geradas/` (a arte do dono, ~360 MB, só neste PC), `prompts/` (prompts GPT e Suno), `voz/` (gravações de referência das vozes) e `teste-paleta/` |
+| `docs/jogo/lore-epoca-de-ouro.md` | o lore (**não editar**) |
+| `docs/jogo/roteiro-campanha.md` | o roteiro da campanha de 12/12 |
+| `para-marcel/` | o pacote das vinhetas para o Marcel (fora do git) |
 
-- Os `.py` e o `.patch` vieram como `.txt` e foram renomeados; não foram rodados daqui.
-- O `aircraft-ag.glb` já está em `apps/spike/public/models/`. O conteúdo dos `voo.tgz` / `voo2.tgz`
-  é o spike de voo, que já está no código (`game/aircraft.ts`, `game/flight-physics.ts`,
-  `docs/jogo/voo.md`, `docs/DECISAO-voo.md`).
-- As imagens geradas pelo dono (`docs/arte/geracao/geradas/`, ~87 MB) **continuam fora do git**,
+- O que era `referencias/` (pedidos de arte do começo, pranchas, prints antigos) saiu em 16/12; está na
+  etiqueta `arquivo/historico-completo` e no GitHub (0.1.0/0.2.0). `para-gerar-eventos/` virou
+  `docs/arte/geracao/prompts/` e `voz/`.
+- O `aircraft-ag.glb` já está em `apps/spike/public/models/`.
+- As imagens geradas pelo dono (`docs/arte/geracao/geradas/`) **continuam fora do git**,
   só neste PC. Trocar de conta do Claude não as apaga; trocar de PC, sim: copie a pasta.
 
 ## Onde estão as coisas
@@ -386,8 +383,8 @@ O teste completo está em `docs/historico.md` ("Teste completo da jogabilidade")
 - Aprovar no PC o download dos 7 sons do Freesound que faltam.
 - Gerar no GPT as telas que faltam: 4 a 8, 10 a 13 e 15 a 18, a folha da previsão (14) e, opcional, a folha
   do aviso (9). A tabela no topo do `docs/arte/geracao/GERAR-EVENTOS.md` diz o que está pronto (gabaritos
-  `gabarito-evento-1920x1080.png` e `folha-aviso-gabarito-1920x1080.png`). Tudo o que ele anexa está junto
-  em `para-gerar-eventos/` na raiz (cópias, fora do git; pode apagar depois).
+  `gabarito-evento-1920x1080.png` e `folha-aviso-gabarito-1920x1080.png`). O que ele anexa está em
+  `docs/arte/referencia/` (gabaritos, retratos, avião).
 - Aprovar o segredo da Dulce (`docs/jogo/dulce.md`), já nas cartas e na tela 10.
 - Jogar para medir o equilíbrio do dinheiro.
 - Ouvir o boxer novo (o estouro com a fumaça, o murmúrio mais alto) e conferir a caixa de conversa.
@@ -415,6 +412,17 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
   rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
 - **Sem desenho feio na troca de tela (16/12, dono: "as vezes ao mudar de tela aparece um outro desenho feio por
+- **Pastas arrumadas (16/12, dono: "nossas pastas estão uma bagunça"):** sem mexer no `main` (a barra do galpão
+  segue para a próxima leva). Git: saíram os `.git/stale-*` (~600 MB, cada bundle conferido antes) e os branches
+  que já estavam no GitHub; os que tinham commits fora dele viraram etiquetas `arquivo/historico-completo`,
+  `arquivo/luz-ceu`, `arquivo/voo-instrutor`, `arquivo/dificuldade-titulo` e `arquivo/stash-diorama-edge`.
+  Ficam `main` e `paleta-ao-vivo`. Pastas: `referencias/` saiu (o lore e o roteiro foram para `docs/jogo/`);
+  todos os gabaritos foram para `docs/arte/referencia/gabaritos/`, com retratos, avião e paleta ao lado e três
+  novos para a campanha longa (`lugar-novo`, `icones-16`, `aviao-hangar`); `para-gerar-eventos/` virou
+  `docs/arte/geracao/prompts/`, `voz/` e `teste-paleta/` (fora do git; scripts de voz e docs apontam para lá);
+  `para-marcel/` entrou no `.gitignore`; saíram `apps/spike/dist`, `.claude-tmp-hud` e `.claude-visual`. As
+  fichas antigas do Juvenal de boné e da Dulce saíram do repo e do `scripts/hud-personagens.py` (o jogo já usava
+  as folhas novas).
   tras"):** enquanto a arte carregava, a fotonovela, o hangar e as folhas dos lugares mostravam o rascunho em código.
   Agora fica o escuro até a arte chegar (a foto da tela escura também); o rascunho só aparece se a arte faltar ou com `?hud=codigo`. Detalhe em
   `docs/historico.md`. A barra ENCHENDO do hangar também não passa mais da borda direita. Sem commit no remoto.

@@ -8,8 +8,7 @@ The people's art for the game, from the owner's sheets in apps/spike/art-hud/per
 - the talking portraits (game/portraits.ts): each sheet in apps/spike/art-hud/retratos/<who>.png,
   1536 x 768 (4 x 2 cells of 384, 8 expressions) or 1536 x 384 (4 x 1, 4 expressions), each
   person's own expressions in SHEETS's order, on magenta, cut into public/hud/retratos/<who>-<expression>.png, 64 x 64, the magenta made
-  transparent. Until Juvenal's and Dona Dulce's sheets come, their faces are made from the
-  fichas (PLACEHOLDER below), the talking face by dropping the jaw of the neutral one.
+  transparent. (The old fichas of Juvenal and Dona Dulce, and the faces made from them, left on 16/12.)
 
 Run from the repository: python scripts/hud-personagens.py
 """
@@ -98,13 +97,6 @@ def licence() -> None:
     (OUT / 'carteira.json').write_text(json.dumps({'size': [OUT_W, OUT_H], 'fields': fields}, indent=2) + '\n', encoding='utf-8')
 
 
-# The fichas' expression grids, in each sheet's pixels: four cells, left to right, top to bottom.
-FACES = {
-    'juvenal': [(1644, 131, 1876, 359), (1898, 131, 2134, 359), (1644, 381, 1876, 609), (1898, 381, 2134, 609)],
-    'dulce': [(1621, 151, 1869, 392), (1891, 151, 2137, 392), (1621, 414, 1869, 655), (1891, 414, 2137, 655)],
-}
-
-
 # Each sheet's cells, left to right and top to bottom (game/portraits.ts, SHEETS).
 SHEETS = {
     'juvenal': ['neutro', 'falando', 'sorriso_malandro', 'preocupado', 'cansado', 'surpreso', 'envergonhado', 'orgulhoso'],
@@ -125,12 +117,6 @@ SHEETS = {
 MOUTHS = ['repouso', 'a', 'e', 'i', 'o', 'u', 'mbp', 'fv']
 PORTRAIT = 64
 CELL = 384
-# Until the sheets come: which of the fichas' four faces stands for each expression
-# (Juvenal: 0 laughing, 1 thinking, 2 looking up, 3 cigarette; Dulce: 0 laughing, 1 glasses, 2 thinking, 3 smile).
-PLACEHOLDER = {
-    'juvenal': {'neutro': 3, 'sorriso_malandro': 0, 'preocupado': 1, 'cansado': 2, 'surpreso': 2, 'envergonhado': 1, 'orgulhoso': 0},
-    'dulce': {'neutro': 3, 'sorrindo': 3, 'seria': 1, 'brava': 1, 'preocupada': 2, 'rindo': 0, 'saudosa': 2},
-}
 
 
 def key_magenta(im: Image.Image) -> Image.Image:
@@ -145,24 +131,10 @@ def key_magenta(im: Image.Image) -> Image.Image:
     return im
 
 
-def talking(face: Image.Image) -> Image.Image:
-    """A neutral face with the jaw dropped two pixels: the mouth open, for the placeholders."""
-    out = face.copy()
-    w, h = face.size
-    cut = int(h * 0.7)
-    jaw = face.crop((int(w * 0.3), cut, int(w * 0.7), h - 2))
-    out.paste(jaw, (int(w * 0.3), cut + 2))
-    for x in range(int(w * 0.42), int(w * 0.58)):
-        out.putpixel((x, cut), (40, 18, 14, 255))
-        out.putpixel((x, cut + 1), (60, 24, 18, 255))
-    return out
-
-
 def portraits() -> None:
     sheets = ROOT / 'apps/spike/art-hud/retratos'
     out = OUT / 'retratos'
     out.mkdir(exist_ok=True)
-    done = set()
     for sheet_path in sorted(sheets.glob('*.png')) if sheets.exists() else []:
         who = sheet_path.stem
         sheet = key_magenta(Image.open(sheet_path))
@@ -178,20 +150,6 @@ def portraits() -> None:
             cx, cy = (n % 4) * CELL, (n // 4) * CELL
             cell = sheet.crop((cx, cy, cx + CELL, cy + CELL))
             cell.resize((PORTRAIT, PORTRAIT), Image.BOX).save(out / f'{who}-{name}.png', optimize=True)
-        done.add(who)
-    for who, cells in FACES.items():
-        if who in done:
-            continue
-        sheet = Image.open(ART / f'ficha-{who}-original.png').convert('RGBA')
-        small = []
-        for box in cells:
-            cell = sheet.crop(box)
-            side = min(cell.size)
-            cell = cell.crop(((cell.width - side) // 2, 0, (cell.width - side) // 2 + side, side))
-            small.append(cell.resize((PORTRAIT, PORTRAIT), Image.BOX))
-        for name, n in PLACEHOLDER[who].items():
-            small[n].save(out / f'{who}-{name}.png', optimize=True)
-        talking(small[PLACEHOLDER[who]['neutro']]).save(out / f'{who}-falando.png', optimize=True)
 
 
 if __name__ == '__main__':

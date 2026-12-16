@@ -6,7 +6,7 @@
  *
  *   node --experimental-strip-types scripts/vila-planta.mts
  *
- * Writes docs/arte/geracao/gabaritos/vila-v2-planta.svg (numbers and legend) and vila-v2-planta-limpa.svg
+ * Writes docs/arte/referencia/gabaritos/vila-v2-planta.svg (numbers and legend) and vila-v2-planta-limpa.svg
  * (shapes only, for the image model); the PNGs are those two rendered by a browser at 1920 x 1080.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -401,7 +401,7 @@ function shade(hex: string, k: number): string {
   return `#${c.join('')}`;
 }
 
-writeFileSync(new URL('docs/arte/geracao/gabaritos/vila-v2-planta.svg', ROOT), plan(true));
-writeFileSync(new URL('docs/arte/geracao/gabaritos/vila-v2-blocos.svg', ROOT), blocks());
-writeFileSync(new URL('docs/arte/geracao/gabaritos/vila-v2-planta-limpa.svg', ROOT), plan(false));
+writeFileSync(new URL('docs/arte/referencia/gabaritos/vila-v2-planta.svg', ROOT), plan(true));
+writeFileSync(new URL('docs/arte/referencia/gabaritos/vila-v2-blocos.svg', ROOT), blocks());
+writeFileSync(new URL('docs/arte/referencia/gabaritos/vila-v2-planta-limpa.svg', ROOT), plan(false));
 console.log('planta ok');
