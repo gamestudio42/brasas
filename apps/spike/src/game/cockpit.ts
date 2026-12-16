@@ -744,7 +744,7 @@ export class Cockpit {
       panel(L.rail.x + 7, L.rail.top + 4, T('POTÊNCIA', 'THROTTLE'), T('RODA', 'WHEEL'), T('VELOCIDADE', 'SPEED')),
       panel(L.slot.x + 5, L.slot.y + 4, T('BARRA', 'BOOM'), '{k:spray}', T('ABRE OS BICOS', 'OPENS THE NOZZLES')),
       panel(L.elasticLamp.x, L.elasticLamp.y, T('ELÁSTICO', 'BUNGEE'), '{k:p}', T('VOA RETO', 'FLIES STRAIGHT')),
-      panel(L.heightLamp.x, L.heightLamp.y, T('ALTURA DA BARRA', 'BOOM HEIGHT'), '', T('VERDE: 3 A 7 M, BICOS ABERTOS', 'GREEN: 3 TO 7 M, NOZZLES OPEN')),
+      panel(L.heightLamp.x, L.heightLamp.y, T('ALTURA DA BARRA', 'BOOM HEIGHT'), '', T(`VERDE: ${IDEAL_LOW} A ${IDEAL_HIGH} M, BICOS ABERTOS`, `GREEN: ${IDEAL_LOW} TO ${IDEAL_HIGH} M, NOZZLES OPEN`)),
       panel(L.lights.x + 6, L.lights.y + 3, T('LUZES', 'LIGHTS'), '{k:l}', T('FAROL', 'LANDING LIGHT')),
       panel(L.ignition.x, L.ignition.y, T('MOTOR', 'ENGINE'), '{k:g}', T('A CHAVE: LIGA E DESLIGA', 'THE KEY: ON AND OFF')),
       panel(L.map.x + 6, L.map.y + 5, T('MAPA', 'MAP'), '{k:m}', T('DE PAPEL', 'ON PAPER')),
@@ -1678,7 +1678,7 @@ export class Cockpit {
     // On final (state.landing), the sink too: a mark on a short arc in the dial's foot, the touch's
     // limits on it (ground.ts, TOUCH). It took the place of the card beside the aim (the owner, 12/12).
     const sinkMark = state.landing ? Math.round(clamp(state.landing.sink, 0, SINK_DIAL) * 4) : -1;
-    part('height', `${Math.round(heightF * 220)}|${Math.round(coarseF * 110)}|${heightText}|${glassKey}|${sinkMark}|${lamp}`, d2 - 30, 61, () => {
+    part('height', `${IDEAL_LOW}|${Math.round(heightF * 220)}|${Math.round(coarseF * 110)}|${heightText}|${glassKey}|${sinkMark}|${lamp}`, d2 - 30, 61, () => {
       const f = fineFraction;
       this.dial(c, bx + d2, L.dialY, heightF, T('RADIOALT.', 'RAD. ALT'), heightText, 'M',
         [[0, f(IDEAL_LOW - 1), RED], [f(IDEAL_LOW - 1), f(IDEAL_LOW), YELLOW], [f(IDEAL_LOW), f(IDEAL_HIGH), GREEN], [f(IDEAL_HIGH), f(IDEAL_HIGH + 3), YELLOW]],

@@ -8,6 +8,7 @@ import { CREAM, INK, RED, card, dot, line, rect, type Ctx } from './pixel-draw';
 import { drawText, textWidth } from './pixel-font';
 import { plainText } from './key-marks';
 import { L } from './lang.ts';
+import { bandText } from './drift';
 
 /** An item to name: where it is (the HUD's pixels over the window) and what it is. */
 export interface HelpSpot {
@@ -34,7 +35,7 @@ const KEYS: readonly [string, string][] = [
   ['ENTER', L('ENCERRA A PASSAGEM', 'ENDS THE PASS')],
   ['R', L('VOLTA PARA A PISTA', 'BACK TO THE STRIP')],
   ['F2', L('PAUSA', 'PAUSE')],
-  [L('BARRA', 'BOOM'), L('REAL 3-4 M, JOGO 3-7 M', 'REAL 3-4 M, GAME 3-7 M')],
+  [L('BARRA', 'BOOM'), L('REAL 3-4 M, JOGO {band} M', 'REAL 3-4 M, GAME {band} M')],
   ['F1', L('FECHA A AJUDA', 'CLOSES HELP')],
 ];
 
@@ -127,7 +128,8 @@ export function drawHelp(c: Ctx, w: number, h: number, panelTop: number, all: re
     const x = kx + 6 + columns[Math.floor(index / half)]!;
     const y = ky + 17 + (index % half) * 11;
     keyTag(c, x, y - 1, key);
-    drawText(c, text, x + 56, y, INK);
+    // The game's band is the difficulty's (drift.ts).
+    drawText(c, text.replace('{band}', bandText()), x + 56, y, INK);
   });
 }
 

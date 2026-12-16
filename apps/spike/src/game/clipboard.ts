@@ -26,6 +26,7 @@ import type { GpuInfo } from './gpu-info';
 import { KEY_ACTIONS, bindable, keyName } from './keys';
 import { KNOB, MARK, SWITCH, SQUARE, TAPE, WIDE_H, onSheet, penMark, slider, squareButton, switchButton, tape, wideButton, wideFor, icon, type ButtonState, type IconName } from './ui-sheet';
 import { L } from './lang.ts';
+import { bandText, type Difficulty } from './drift';
 
 export type ClipboardTab = 'os' | 'mapa' | 'contas' | 'piloto' | 'menu' | 'salvar';
 type MenuPage = 'video' | 'som' | 'controles' | 'teclas';
@@ -108,6 +109,9 @@ export interface ClipboardDeps {
     /** ASSISTÊNCIA: the way to fly drawn in the air (on by default). */
     assist(): boolean;
     toggleAssist(): void;
+    /** DIFICULDADE: PIÁ or PILOTO (settings.ts); changing it turns the assistance on or off with it. */
+    difficulty(): Difficulty;
+    toggleDifficulty(): void;
     /** The mouse's up and down flipped (pulls the nose down when moved down). */
     invertPitch(): boolean;
     toggleInvertPitch(): void;
@@ -561,6 +565,7 @@ export class Clipboard {
       menu.engine(),
       menu.guides() ? 1 : 0,
       menu.assist() ? 1 : 0,
+      menu.difficulty(),
       menu.invertPitch() ? 1 : 0,
       menu.invertRoll() ? 1 : 0,
       this.menuPage,
@@ -669,7 +674,7 @@ export class Clipboard {
     drawText(c, `${order.crop} · ${order.product}`, x, top + 24, INK);
     const pay = this.deps.pay();
     drawText(c, L(`PAGA ${reais(pay.full)} · ASSIM: ${reais(pay.now)}`, `PAYS ${reais(pay.full)} · AS IS: ${reais(pay.now)}`), x, top + 36, '#2f5a2a');
-    drawText(c, L('BARRA A 3-7 M DA LAVOURA · META 90%', 'BOOM 3-7 M OVER THE CROP · GOAL 90%'), x, top + 46, '#4a3a2a');
+    drawText(c, L(`BARRA A ${bandText()} M DA LAVOURA · META 90%`, `BOOM ${bandText()} M OVER THE CROP · GOAL 90%`), x, top + 46, '#4a3a2a');
     stampRotated(c, this.deps.stamp(), paper.x + paper.w - 34, top + 22, -0.3, 0.85);
     // The sketch, twice its size in the corner.
     const sketch = this.deps.sketch();
@@ -902,7 +907,9 @@ export class Clipboard {
       }
       return;
     }
-    // CONTROLES. First the assistance (owner, 15/12): the way to fly drawn in the air.
+    // CONTROLES. First the difficulty (owner, 16/12) and the assistance (15/12): the way to fly drawn in the air.
+    const difficultyY = row(L('DIFICULDADE', 'DIFFICULTY'), 'controles');
+    this.button(c, control, difficultyY, 96, menu.difficulty() === 'pia' ? L('PIÁ', 'ROOKIE') : L('PILOTO', 'PILOT'), () => menu.toggleDifficulty());
     const assistY = row(L('ASSISTÊNCIA: CAMINHO NO AR', 'ASSIST: PATH IN THE AIR'), 'controles');
     this.toggle(c, control + 60, assistY + 3, menu.assist(), () => menu.toggleAssist());
     const pitchY = row(L('MOUSE: CIMA/BAIXO INVERTIDO', 'MOUSE: INVERT UP/DOWN'), 'mouse');

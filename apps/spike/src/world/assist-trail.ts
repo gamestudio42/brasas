@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { REACH, STEP, lineKey, type PathPoint } from '../game/assist-path';
+import { IDEAL_HIGH, IDEAL_LOW } from '../game/drift';
 
 /**
  * The assistance's arches in the air (game/assist-path.ts plans the way, this stands it up): square arches to fly
@@ -10,8 +11,12 @@ import { REACH, STEP, lineKey, type PathPoint } from '../game/assist-path';
  * world, not on the screen (owner, 12/12: no arcade HUD), and only with ASSISTÊNCIA on.
  */
 
-/** Height over the ground or the crop, m: on the swath the boom's middle, in the turns over the trees. */
-export const LINE_HEIGHT = 5;
+/**
+ * The boom's height on the swath, m over the crop: a metre over the middle of the difficulty's green (PILOTO 6 m,
+ * PIÁ 8.5 m; owner, 16/12: "os retângulos devem ficar um pouco mais alto").
+ */
+export const lineHeight = (): number => (IDEAL_LOW + IDEAL_HIGH) / 2 + 1;
+/** In the turns, over the trees, m. */
 export const TURN_HEIGHT = 25;
 /** The approach's height, over the edge's trees; at the edge itself; and how far into the swath the dive goes, m. */
 const APPROACH_HEIGHT = 30;
@@ -70,9 +75,10 @@ export function markHeight(p: PathPoint, meY: number, ground: (x: number, z: num
   // The approach comes in high, over the trees and the wires at the crop's edge (Kaminski T1 has a row of 20 m
   // eucalyptus 60 m out), and dives over the edge as the pilots did: down to the boom's height in the swath's
   // first 100 m.
-  if (p.kind === 'line') y = floor(p.x, p.z) + LINE_HEIGHT + (EDGE_HEIGHT - LINE_HEIGHT) * Math.max(0, 1 - (p.s ?? 100) / DIVE);
+  const line = lineHeight();
+  if (p.kind === 'line') y = floor(p.x, p.z) + line + (EDGE_HEIGHT - line) * Math.max(0, 1 - (p.s ?? 100) / DIVE);
   else if (p.kind === 'lead') y = g + APPROACH_HEIGHT - (APPROACH_HEIGHT - EDGE_HEIGHT) * Math.max(0, (p.t - 0.9) / 0.1);
-  else if (p.kind === 'turn') y = Math.max(floor(p.x, p.z) + LINE_HEIGHT, g + LINE_HEIGHT + (TURN_HEIGHT - LINE_HEIGHT) * Math.min(1, p.t * 4));
+  else if (p.kind === 'turn') y = Math.max(floor(p.x, p.z) + line, g + line + (TURN_HEIGHT - line) * Math.min(1, p.t * 4));
   else if (p.kind === 'final') y = g + 1 + (FINAL_HEIGHT - 1) * (1 - p.t);
   // The take-off: along the strip a little over it, then up to the height of the way, straight out.
   else if (p.kind === 'roll') y = g + 1.5;

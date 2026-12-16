@@ -37,9 +37,30 @@ export const EJECT_OUT = 0.25;
 export const SWATH_HALF = 9.5;
 /** The dose fades over this much at each edge, m, centred on the swath's edge. */
 export const SWATH_RAMP = 6;
-/** The boom's working band over the crop, m: from here to there the swath is even and whole. */
-export const IDEAL_LOW = 3;
-export const IDEAL_HIGH = 7;
+/**
+ * The difficulty (owner, 16/12: "fazemos duas dificuldades, piá que tem os quadrados e uma faixa verde maior de 5 a
+ * 10 metros e uma versão piloto que é do jeito que está"): PIÁ, for beginners on the mouse alone, flies higher with a
+ * wider green; PILOTO is the band as it was.
+ */
+export type Difficulty = 'pia' | 'piloto';
+export const BANDS: Record<Difficulty, readonly [number, number]> = { pia: [5, 10], piloto: [3, 7] };
+/**
+ * The boom's working band over the crop, m: from here to there the swath is even and whole. Live: the difficulty
+ * sets it (setDifficultyBand), and every gauge reads it as it draws.
+ */
+export let IDEAL_LOW = 3;
+export let IDEAL_HIGH = 7;
+/** Under this the product has no room to open (the same at both difficulties: PIÁ only moves the green up). */
+const OPEN_HEIGHT = 3.5;
+
+export function setDifficultyBand(difficulty: Difficulty): void {
+  [IDEAL_LOW, IDEAL_HIGH] = BANDS[difficulty];
+}
+
+/** The band as the texts say it: "3-7" or "5-10". */
+export function bandText(): string {
+  return `${IDEAL_LOW}-${IDEAL_HIGH}`;
+}
 
 /** A pass's swath for the boom's height over the crop: see swathAt. */
 export interface Swath {
@@ -75,7 +96,7 @@ const smoothstep = (a: number, b: number, x: number): number => {
  */
 export function swathAt(height: number, wind = 0, out: Swath = { half: 0, ramp: 0, peak: 0, kept: 0 }): Swath {
   const h = Math.max(0, height);
-  const width = 7 + 12 * smoothstep(1.5, IDEAL_LOW + 0.5, h) + 6 * smoothstep(IDEAL_HIGH, 14, h);
+  const width = 7 + 12 * smoothstep(1.5, OPEN_HEIGHT, h) + 6 * smoothstep(IDEAL_HIGH, IDEAL_HIGH + 7, h);
   const breeze = Math.max(0, wind) * 0.6;
   out.kept = 1 - smoothstep(10 - breeze, 22 - breeze, h);
   out.half = width / 2;

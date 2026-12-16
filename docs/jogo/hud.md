@@ -88,6 +88,10 @@ aceleração de hardware e como conferir em `chrome://gpu`. O jogo já pede a pl
 criar o WebGL (`powerPreference`). Quem decide se atende são o navegador e o sistema. Com placa fraca,
 a linha do MENU mostra JOGO LENTO?. No PC do dono, a página mostrou a placa dedicada.
 
+DIFICULDADE (MENU > CONTROLES, 16/12): PIÁ, de fábrica, com a assistência ligada e o verde da barra de 5 a 10 m em
+todos os mostradores; PILOTO, verde de 3 a 7 m, assistência desligada (ligada, os arcos só mostram o caminho, a mira
+não é puxada).
+
 ASSISTÊNCIA: CAMINHO NO AR (MENU > CONTROLES, ligada de fábrica; pedido do dono a partir dos testadores, 15/12). Desde
 a tarde de 15/12: arcos para passar dentro (16 × 10 m, a cada 60 m) só na aproximação do campo (400 m alinhados com a
 faixa, a 30 m, mergulhando na borda), na faixa e na final da pista; depois de passar por dentro de dois arcos seguidos (do lado não

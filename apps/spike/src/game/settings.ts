@@ -6,6 +6,7 @@
  *
  * Pure: no Three, no DOM beyond the Storage handed in.
  */
+import type { Difficulty } from './drift.ts';
 import { L } from './lang.ts';
 export type Quality = 'baixa' | 'media' | 'alta';
 export type Look = 'pixel' | 'limpo';
@@ -30,6 +31,11 @@ export interface Settings {
    * guided all the way; the MENU turns it off, for every mission.
    */
   assist: boolean;
+  /**
+   * DIFICULDADE (owner, 16/12): PIÁ, the arches on and a hand on the aim after two of them, the green band 5-10 m;
+   * PILOTO, the band 3-7 m, the arches off (on, they only show the way: the hand never takes it).
+   */
+  difficulty: Difficulty;
 }
 
 export const QUALITIES: readonly Quality[] = ['baixa', 'media', 'alta'];
@@ -43,7 +49,7 @@ export const QUALITY: Record<Quality, { pixel: number; reach: number; shadow: bo
 };
 
 const KEY = 'brasas.config';
-export const DEFAULT_SETTINGS: Settings = { quality: 'media', look: 'pixel', engine: 'boxer', guides: false, diorama: true, music: true, invertPitch: false, invertRoll: false, assist: true };
+export const DEFAULT_SETTINGS: Settings = { quality: 'media', look: 'pixel', engine: 'boxer', guides: false, diorama: true, music: true, invertPitch: false, invertRoll: false, assist: true, difficulty: 'pia' };
 
 export function readSettings(storage: Pick<Storage, 'getItem'> | null): Settings {
   try {
@@ -58,6 +64,8 @@ export function readSettings(storage: Pick<Storage, 'getItem'> | null): Settings
       invertPitch: raw?.invertPitch === true,
       invertRoll: raw?.invertRoll === true,
       assist: raw?.assist !== false,
+      // Saved before the difficulty: the assistance off was a pilot's choice.
+      difficulty: raw?.difficulty === 'piloto' || raw?.difficulty === 'pia' ? raw.difficulty : raw?.assist === false ? 'piloto' : 'pia',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

@@ -34,6 +34,7 @@ import { AREAS, drawSheetButton, drawSheetHint, drawSheetText, drawStamp, type S
 import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
 import { CREAM, INK, OCHRE, RED, YELLOW, card, handCursor, rect, ring, scratch, type Ctx } from './pixel-draw';
 import { L, pick } from './lang.ts';
+import { bandText } from './drift';
 
 /** A day's numbers for the forecast board: the low and high (°C), the humidity at noon (%). */
 export interface Reading {
@@ -751,7 +752,7 @@ export class Hangar {
           L(`ÁREA: ${item.hectares.toFixed(1).replace('.', ',')} HA`, `AREA: ${item.hectares.toFixed(1)} HA`),
           L(`PAGA ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} O HECTARE,`, `PAYS ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} A HECTARE,`),
           L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} WITH 90% COVERED.`),
-          L('BARRA A 3-7 M DA LAVOURA.', 'BOOM 3-7 M OVER THE CROP.'),
+          L(`BARRA A ${bandText()} M DA LAVOURA.`, `BOOM ${bandText()} M OVER THE CROP.`),
           L('NADA NA ÁREA SENSÍVEL.', 'NOTHING ON THE SENSITIVE AREA.'),
           L(`ATÉ AS 16:20 DE ${calendarDate(deps.day().number)}.`, `BY 16:20 ON ${calendarDate(deps.day().number)}.`),
         ],

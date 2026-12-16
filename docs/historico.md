@@ -7,6 +7,23 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Duas dificuldades** (16/12, o dono: "e os retângulos devem ficar um pouco mais alto"; "fazemos duas
+  dificuldades, piá que tem os quadrados e uma faixa verde maior de 5 a 10 metros e uma versão piloto que é do jeito
+  que está sem os retângulos por padrão"; "no modo piloto os retângulos não assumem o controle, se por acaso o
+  jogador os ligar"). `Settings.difficulty` ('pia' | 'piloto', de fábrica PIÁ; um save sem ela e com a assistência
+  desligada vira PILOTO). MENU > CONTROLES > DIFICULDADE, primeira linha, um botão PIÁ/PILOTO (ROOKIE/PILOT); trocar
+  liga a assistência no PIÁ e desliga no PILOTO, e o jogador ainda pode mexer nela. A faixa verde está em
+  `game/drift.ts`: `BANDS` (PIÁ 5-10, PILOTO 3-7), `setDifficultyBand` muda `IDEAL_LOW`/`IDEAL_HIGH` (exportados como
+  `let`, que os módulos leem vivos), e os mostradores redesenham porque a faixa entrou na chave do cache
+  (radioaltímetro, régua ao lado da mira; a BARRA da prancheta desenha a cada vez). Os textos "BARRA A 3-7 M"
+  (aviso de muito alto, ordem do hangar, prancheta, ajuda F1, dica do painel) usam `bandText()`. Na física da calda,
+  o ponto em que ela abre ficou fixo em 3,5 m (`OPEN_HEIGHT`) e o afinamento começa no topo do verde: no PIÁ a 10 m a
+  faixa ainda é inteira. No PILOTO a mão na mira nunca age, e o passo `arcos` do rádio não aparece. Os arcos
+  subiram: a barra na faixa fica 1 m acima do meio do verde (`lineHeight()` em `world/assist-trail.ts`: PIÁ 8,5 m,
+  PILOTO 6 m; antes 5 m). Medido no Chrome headless, alinhado e sem mouse: PIÁ, a mão pega no segundo arco e voa a
+  faixa a 8-11 m do chão; PILOTO com os arcos ligados, a conta chega a 2 e a mira não se mexe. Testes:
+  `test/difficulty.test.ts` (2).
+
 - **Dubladores no sonho do autor** (15/12, "precisamos de dubladores reais... pode por na carta de entrada junto com
   devs e ilustradores"). Na confissão do autor (`authorNote`, a segunda folha do aviso): "O SONHO? CONTRATAR DEVS,
   ILUSTRADORES E DUBLADORES." / "THE DREAM? TO HIRE DEVS, ILLUSTRATORS AND VOICE ACTORS." (55 letras, dentro das 56

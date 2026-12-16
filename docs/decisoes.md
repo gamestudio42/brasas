@@ -4,6 +4,7 @@ Registro curto, mais recente primeiro.
 
 | Data | Decisão |
 | --- | --- |
+| 2026-12-16 | Duas dificuldades: PIÁ (de fábrica) com os arcos, a mão na mira e o verde da barra de 5 a 10 m; PILOTO como era (verde 3 a 7 m), sem arcos de fábrica, e se ligados eles não assumem a mira. Os arcos ficam 1 m acima do meio do verde |
 | 2026-12-15 | ASSISTÊNCIA, depois de o dono voar: arcos para passar dentro, só na aproximação do campo, na faixa e na final; a ida e as curvas são do jogador. Perto dos arcos, a mira é puxada para a linha deles (mexer o mouse manda); a mira só é puxada depois de o avião passar por dentro de dois arcos seguidos (o rádio ensina na primeira missão); aí é só segurar ESPAÇO |
 | 2026-12-15 | ASSISTÊNCIA, ajuste do dono: o caminho começa pela decolagem (reta da pista e subida reta) e as curvas são as que um iniciante faz só com o mouse (raio de 230 m) |
 | 2026-12-15 | ASSISTÊNCIA (dono, a partir do feedback dos testadores): um caminho de bolinhas no ar mostra a ida até a faixa, a faixa, a curva em gota e a final; fica no mundo, não na tela, e é opção do MENU > CONTROLES, ligada de fábrica (a missão de teste vem toda assistida) e valendo em todas as missões. As bandeirinhas e a barra de luz do capítulo 4 continuam. O balão do rádio ficou com metade do tamanho (letra sem o pixel dobrado) |

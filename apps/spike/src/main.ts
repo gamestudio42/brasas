@@ -14,7 +14,7 @@ import { LIGHT, PALETTE } from './world/palette';
 import { Sky } from './world/sky';
 import { AircraftShadow } from './game/aircraft-shadow';
 import { SprayEffects } from './game/spray-effects';
-import { GRID_CELL, GRID_HALF, GRID_SIZE, SWATH_HALF, boomAdvice, type Swath } from './game/drift';
+import { GRID_CELL, GRID_HALF, GRID_SIZE, SWATH_HALF, bandText, boomAdvice, setDifficultyBand, type Swath } from './game/drift';
 import { PassPilot, crabbed, planPasses } from './game/pass-pilot';
 import { StripPilot } from './game/strip-pilot';
 import { SPRAYER_INSTRUCTOR } from './game/instructor';
@@ -147,6 +147,8 @@ const settings = readSettings(((): Storage | null => {
     return null;
   }
 })());
+// The difficulty's green band (PIÁ 5-10 m, PILOTO 3-7 m: game/drift.ts).
+setDifficultyBand(settings.difficulty);
 // The mouse's axes from the settings, unless the URL says (the tests).
 if (!params.has('invertPitch')) invert.pitch = settings.invertPitch;
 if (!params.has('invertRoll')) invert.roll = settings.invertRoll;
@@ -702,6 +704,14 @@ const clipboard = new Clipboard({
       settings.assist = !settings.assist;
       writeSettings(storage, settings);
     },
+    difficulty: () => settings.difficulty,
+    toggleDifficulty: () => {
+      settings.difficulty = settings.difficulty === 'pia' ? 'piloto' : 'pia';
+      // PIÁ has the arches; PILOTO is as it was, without them (the player may still turn them on).
+      settings.assist = settings.difficulty === 'pia';
+      setDifficultyBand(settings.difficulty);
+      writeSettings(storage, settings);
+    },
     guides: () => settings.guides,
     toggleGuides: () => {
       settings.guides = !settings.guides;
@@ -1052,7 +1062,8 @@ function updateTutorial(dt: number): void {
     passed: campaign.passed,
     looked: lookedAround,
     engineOn: aircraft.engineOn,
-    assist: settings.assist,
+    // The radio teaches the arches only where they take the aim (PIÁ).
+    assist: settings.assist && settings.difficulty === 'pia',
     onArches: assistOnLine,
   });
   // A new step, said once: it stays on the radio's display until done (owner, 13/12: "fica repetindo sem parar").
@@ -2595,7 +2606,7 @@ function updateWorld(dt: number): void {
     boomWarnLeft = 4;
     if (advice === 'alto') {
       cockpit.say([L('MUITO ALTO! A CALDA', 'TOO HIGH! THE MIX'), L('VOA EMBORA. DESCE!', 'BLOWS AWAY. GET DOWN!')], 4, 'rosalia');
-      cockpit.toast(L('MUITO ALTO: DESÇA A BARRA A 3-7 M', 'TOO HIGH: BRING THE BOOM TO 3-7 M'), 3);
+      cockpit.toast(L(`MUITO ALTO: DESÇA A BARRA A ${bandText()} M`, `TOO HIGH: BRING THE BOOM TO ${bandText()} M`), 3);
     } else cockpit.toast(L('MUITO BAIXO: SUBA UM POUCO', 'TOO LOW: CLIMB A LITTLE'), 2.5);
   }
   if (wasSpraying) {
@@ -2915,7 +2926,9 @@ function updateCockpit(dt: number): void {
   // Along the line of the arches (the approach and the swath, or the final), once flown through two of them, while
   // within ASSIST_NEAR m of it and heading its way; before the first arch, or turned away, it is the player's.
   const carrot = assisting && !reading.onGround && !aircraft.autopilot && !aircraft.elastic && !held.has('c') ? assistPath.lineCarrot({ x: p.x, z: p.z, heading: s.heading }, ASSIST_AHEAD, ASSIST_NEAR, SHOWN) : null;
-  assistOnLine = carrot !== null && lineKey(carrot) === assistLine;
+  // PILOTO: the arches show the way, and never take it (owner, 16/12: "no modo piloto os retângulos não assumem o
+  // controle, se por acaso o jogador os ligar").
+  assistOnLine = settings.difficulty === 'pia' && carrot !== null && lineKey(carrot) === assistLine;
   if (carrot && assistOnLine && !(carrot.kind === 'final' && s.height < 12)) {
     // The aircraft's middle where the ball is: the boom under it at the ball's height.
     const y = markHeight(carrot, p.y, terrainHeightAt, floorAt) + 1.2;

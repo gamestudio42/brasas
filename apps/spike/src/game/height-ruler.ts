@@ -63,7 +63,7 @@ export class HeightRuler {
     this.canvas.style.left = `${Math.round(x - (34 + W) * this.scale)}px`;
     this.canvas.style.top = `${Math.round(y - (H / 2) * this.scale)}px`;
     const metres = Math.max(0, Math.min(SCALE, height));
-    const key = `${Math.round(metres * 2)}|${heightTone(height, inAir)}`;
+    const key = `${IDEAL_LOW}|${Math.round(metres * 2)}|${heightTone(height, inAir)}`;
     if (key === this.key) return;
     this.key = key;
     this.draw(metres, height);
