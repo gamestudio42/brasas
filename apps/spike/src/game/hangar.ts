@@ -30,7 +30,7 @@
  */
 import { calendarDate, GAME_START, gameDate } from './campaign';
 import { ECONOMY, reais } from './economy';
-import { AREAS, drawSheetButton, drawSheetHint, drawSheetText, drawStamp, type Sheet, type SheetArt, type SheetButton, type SheetText } from './place-sheets';
+import { AREAS, SHEET_ARTS, drawSheetButton, drawSheetHint, drawSheetText, drawStamp, type Sheet, type SheetArt, type SheetButton, type SheetText } from './place-sheets';
 import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
 import { CREAM, INK, OCHRE, RED, YELLOW, card, handCursor, rect, ring, scratch, type Ctx } from './pixel-draw';
 import { L, pick } from './lang.ts';
@@ -322,6 +322,11 @@ export class Hangar {
   /** A place's screen over the scene (game/place-sheets.ts), and the art loaded for it. */
   private sheet: Sheet | null = null;
   private sheetHover = -1;
+  /** ?hud=codigo: everything in code, no art. */
+  private readonly codeArt = new URLSearchParams(location.search).get('hud') === 'codigo';
+  /** Scenes and sheets whose art failed to load: only those fall back to the drawing in code. */
+  private readonly failed = new Set<string>();
+  private readonly sheetAsked = new Set<SheetArt>();
   private readonly sheetArt: Partial<Record<SheetArt, { image: HTMLImageElement; box: { x0: number; y0: number; x1: number; y1: number } }>> = {};
   open = false;
 
@@ -338,17 +343,23 @@ export class Hangar {
       if (event.target === this.root) this.dismissSheet();
     });
     if (new URLSearchParams(location.search).get('hud') !== 'codigo') {
-      const load = (src: string, put: (image: HTMLImageElement) => void): void => {
+      const load = (src: string, put: (image: HTMLImageElement) => void, fail?: () => void): void => {
         const image = new Image();
         image.onload = () => {
           put(image);
+          if (this.open) this.draw();
+        };
+        image.onerror = () => {
+          fail?.();
           if (this.open) this.draw();
         };
         image.src = src;
       };
       const files: Record<SceneName, string> = { hangar: 'hangar', vila: VILLAGE_V2 ? 'vila-v2' : 'vila', pecas: 'pecas', bar: 'bar', coop: 'coop', casa: 'casa' };
       for (const name of ['vendedor', 'dono', 'atendente', 'truco']) load(`hud/gente-${name}.png`, (image) => (this.art.people[name] = image));
-      for (const scene of Object.keys(files) as SceneName[]) load(`hud/${files[scene]}.png`, (image) => (this.art.scenes[scene] = image));
+      for (const scene of Object.keys(files) as SceneName[]) load(`hud/${files[scene]}.png`, (image) => (this.art.scenes[scene] = image), () => this.failed.add(scene));
+      // The places' sheets too, ahead: one opened before its art came showed a bare card with the words.
+      for (const art of SHEET_ARTS) this.loadSheet(art);
       for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}.png`, (image) => (this.art.planes[stage] = image));
     }
     canvas.addEventListener('pointermove', (event) => {
@@ -518,32 +529,41 @@ export class Hangar {
     this.note = null;
     this.sheetHover = -1;
     if (sound) this.deps.paper?.(first ? sound : 'page');
-    if (!this.sheetArt[sheet.art]) {
-      const image = new Image();
-      image.onload = () => {
-        // Where the art is opaque: a click outside it closes the sheet.
-        const { canvas, c } = scratch(image.width, image.height);
-        c.drawImage(image, 0, 0);
-        const data = c.getImageData(0, 0, image.width, image.height).data;
-        let x0 = image.width;
-        let y0 = image.height;
-        let x1 = 0;
-        let y1 = 0;
-        for (let y = 0; y < image.height; y += 1) {
-          for (let x = 0; x < image.width; x += 1) {
-            if (data[(y * image.width + x) * 4 + 3]! < 128) continue;
-            x0 = Math.min(x0, x);
-            y0 = Math.min(y0, y);
-            x1 = Math.max(x1, x);
-            y1 = Math.max(y1, y);
-          }
+    this.loadSheet(sheet.art);
+  }
+
+  /** A sheet's art, loaded once; where it is opaque is where a click stays on the sheet. */
+  private loadSheet(art: SheetArt): void {
+    if (this.sheetArt[art] || this.sheetAsked.has(art)) return;
+    this.sheetAsked.add(art);
+    const image = new Image();
+    image.onerror = () => {
+      this.failed.add(art);
+      if (this.open) this.draw();
+    };
+    image.onload = () => {
+      // Where the art is opaque: a click outside it closes the sheet.
+      const { canvas, c } = scratch(image.width, image.height);
+      c.drawImage(image, 0, 0);
+      const data = c.getImageData(0, 0, image.width, image.height).data;
+      let x0 = image.width;
+      let y0 = image.height;
+      let x1 = 0;
+      let y1 = 0;
+      for (let y = 0; y < image.height; y += 1) {
+        for (let x = 0; x < image.width; x += 1) {
+          if (data[(y * image.width + x) * 4 + 3]! < 128) continue;
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
         }
-        void canvas;
-        this.sheetArt[sheet.art] = { image, box: { x0, y0, x1, y1 } };
-        if (this.open) this.draw();
-      };
-      image.src = `hud/lugares/${sheet.art}.png`;
-    }
+      }
+      void canvas;
+      this.sheetArt[art] = { image, box: { x0, y0, x1, y1 } };
+      if (this.open) this.draw();
+    };
+    image.src = `hud/lugares/${art}.png`;
   }
 
   /** Which sheet is up (the tests ask). */
@@ -945,7 +965,9 @@ export class Hangar {
     rect(c, 0, 0, HANGAR_W, HANGAR_H, 'rgb(13 10 8 / 72%)');
     const art = this.sheetArt[sheet.art];
     if (art) c.drawImage(art.image, 0, 0);
-    else card(c, 160, 40, 320, 280);
+    else if (this.codeArt || this.failed.has(sheet.art)) card(c, 160, 40, 320, 280);
+    // Still loading: the dimmed scene only, and the sheet when its art comes (owner, 16/12).
+    else return;
     for (const text of sheet.texts) drawSheetText(c, text);
     sheet.marks?.(c);
     sheet.buttons.forEach((button, index) => drawSheetButton(c, button, index === this.sheetHover));
@@ -1009,11 +1031,17 @@ export class Hangar {
     const hangar = this.scene === 'hangar';
     const bg = this.art.scenes[this.scene];
     if (bg) c.drawImage(bg, 0, 0);
-    else this.placeholder(c);
+    else if (this.codeArt || this.failed.has(this.scene)) this.placeholder(c);
+    else {
+      // The art still loading: the dark alone. The boxes in code flashed ugly behind the
+      // picture on changing screens (owner, 16/12); it draws again when the art comes.
+      rect(c, 0, 0, HANGAR_W, HANGAR_H, '#0d0a08');
+      return;
+    }
     if (hangar) {
       const plane = this.art.planes[this.deps.stage()];
       if (plane) c.drawImage(plane, PLANE.x, PLANE.y);
-      else rect(c, PLANE.x + 40, PLANE.y + 80, PLANE.w - 80, 60, '#6a5034');
+      else if (this.codeArt) rect(c, PLANE.x + 40, PLANE.y + 80, PLANE.w - 80, 60, '#6a5034');
       for (const { n, read } of this.deps.letters()) drawLetter(c, LETTER_SPOTS[n]!, read);
     }
     if (this.scene !== 'hangar' && this.scene !== 'vila') {

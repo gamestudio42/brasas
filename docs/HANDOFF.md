@@ -405,6 +405,10 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   comerciais), vinheta GS42 no começo e cartão GS42 no fim (como os trailers do Prestes). Para refazer:
   `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
   rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
+- **Sem desenho feio na troca de tela (16/12, dono: "as vezes ao mudar de tela aparece um outro desenho feio por
+  tras"):** enquanto a arte carregava, a fotonovela, o hangar e as folhas dos lugares mostravam o rascunho em código.
+  Agora fica o escuro até a arte chegar; o rascunho só aparece se a arte faltar ou com `?hud=codigo`. Detalhe em
+  `docs/historico.md`. Sem commit no remoto.
 - **Conserto da trava depois do teste (14/12):** `317e7ea`, no `main` e **publicado** (o dono mandou,
   14/12; o repositório local agora tem o remoto `origin`). A fala da fotonovela lançava erro com o som recém ligado e
   travava a cena (detalhe no topo de `docs/historico.md`). Para destravar um navegador: `?limpar=1`.

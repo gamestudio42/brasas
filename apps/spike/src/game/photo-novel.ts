@@ -92,6 +92,8 @@ export class PhotoNovel {
   private index = 0;
   private done: (() => void) | null = null;
   private readonly images = new Map<string, HTMLImageElement | null>();
+  /** Art that failed to load: only then the code's stand-in is drawn. */
+  private readonly missing = new Set<string>();
   /** When the panel's lines started typing, ms. */
   private began = 0;
   private skipped = false;
@@ -140,6 +142,11 @@ export class PhotoNovel {
     this.opened = performance.now();
     this.root.style.display = 'grid';
     if (document.pointerLockElement) document.exitPointerLock();
+    // Every panel's pictures asked for at once: the next ones are in by the time a click gets there.
+    for (const panel of panels) {
+      for (const src of this.artOf(panel)) this.image(src);
+      if (panel.who && !panel.face) this.image(portraitFile(panel.who, panel.expression ?? 'neutro'));
+    }
     this.layout();
     this.startPanel();
   }
@@ -293,8 +300,27 @@ export class PhotoNovel {
       this.images.set(src, image);
       if (this.open) this.tick();
     };
+    image.onerror = () => {
+      this.missing.add(src);
+      if (this.open) this.tick();
+    };
     image.src = src;
     return null;
+  }
+
+  /** True while `src` is still on its way (neither loaded nor failed). */
+  private waiting(src: string): boolean {
+    return this.image(src) === null && !this.missing.has(src);
+  }
+
+  /** The panel's pictures: the sheet, the paper, the screen's art, the event's. */
+  private artOf(panel: Panel): string[] {
+    const files: string[] = [];
+    if (panel.sheet) files.push(panel.sheet.art);
+    if (panel.scene === 'paper' && !panel.screen) files.push('hud/folha-aviso.png');
+    if (panel.screen) files.push(`hud/fotonovela/tela-${String(panel.screen).padStart(2, '0')}.png`);
+    if (panel.art) files.push(`hud/eventos/${panel.art}.png`);
+    return files;
   }
 
   private draw(): void {
@@ -302,6 +328,13 @@ export class PhotoNovel {
     const panel = this.panels[this.index]!;
     c.clearRect(0, 0, W, H);
     rect(c, 0, 0, W, H, '#21160e');
+    // The art still loading: the dark alone, and the line waits for it. Drawing the code's
+    // scene meanwhile flashed an ugly picture before the real one (owner, 16/12).
+    if (this.artOf(panel).some((src) => this.waiting(src))) {
+      this.began = performance.now();
+      this.opened = performance.now();
+      return;
+    }
     // The words: typed out so far.
     // Counted on the letters as read: a key (key-marks.ts) types out whole.
     const total = plainText(panel.lines.join('')).length;

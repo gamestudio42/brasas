@@ -7,6 +7,16 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Nada de rascunho na troca de tela** (16/12, o dono: "as vezes ao mudar de tela aparece um outro desenho feio por
+  tras"). A arte das telas é pedida na primeira vez que aparece; até chegar, `photo-novel.ts` desenhava a cena em
+  código (`drawScene`: céu em faixas, trator, papel), `hangar.ts` o `placeholder` (paredes e caixas com os nomes) e o
+  avião em retângulo, e as folhas dos lugares um cartão em branco com as palavras. Era isso que piscava antes da
+  arte. Agora: a fotonovela pede de uma vez a arte de todos os quadros no `play()` e, enquanto a do quadro ainda vem,
+  pinta só o fundo escuro e segura o texto e a caixa (o relógio do quadro recomeça quando a arte chega); o hangar
+  pinta o escuro enquanto a cena carrega e pede as 9 folhas (`SHEET_ARTS` em `place-sheets.ts`) já ao abrir o jogo;
+  uma folha ainda sem arte deixa só a cena escurecida. O desenho em código fica para arte que falhou (`onerror`) e
+  para `?hud=codigo`. Testes: 220 passam; conferido no navegador embutido (NOVO JOGO, telas 1 a 3, hangar, portão).
+
 - **Duas dificuldades** (16/12, o dono: "e os retângulos devem ficar um pouco mais alto"; "fazemos duas
   dificuldades, piá que tem os quadrados e uma faixa verde maior de 5 a 10 metros e uma versão piloto que é do jeito
   que está sem os retângulos por padrão"; "no modo piloto os retângulos não assumem o controle, se por acaso o

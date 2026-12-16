@@ -23,6 +23,9 @@ export type SheetArt =
   | 'calendario'
   | 'previsao';
 
+/** Every sheet, so the hangar asks for their art ahead (game/hangar.ts). */
+export const SHEET_ARTS: readonly SheetArt[] = ['quadro-contratos', 'bancada-consertos', 'caderneta-contas', 'balcao-pecas', 'contrato-coop', 'recibo', 'fiado', 'calendario', 'previsao'];
+
 export interface Box {
   x: number;
   y: number;
