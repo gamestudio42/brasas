@@ -73,14 +73,14 @@ export const TUTORIAL: readonly TutorialStep[] = [
   {
     id: 'potencia',
     who: 'rosalia',
-    lines: [L('RODA DO MOUSE PRA FRENTE:', 'MOUSE WHEEL FORWARD:'), L('POTÊNCIA TODA.', 'FULL THROTTLE.')],
+    lines: [L('RODA DO MOUSE PRA FRENTE:', 'MOUSE WHEEL FORWARD:'), L('POTÊNCIA TOTAL.', 'FULL THROTTLE.')],
     spot: L('POTÊNCIA', 'THROTTLE'),
     done: (s) => s.lever >= 0.85 || !s.onGround,
   },
   {
     id: 'decolar',
     who: 'rosalia',
-    lines: [L('NA CORRIDA, MIRA UM POUCO', 'ON THE ROLL, AIM A LITTLE'), L('ACIMA DO HORIZONTE.', 'ABOVE THE HORIZON.')],
+    lines: [L('DURANTE A CORRIDA, MIRA UM', 'ON THE ROLL, AIM A LITTLE'), L('POUCO ACIMA DO HORIZONTE.', 'ABOVE THE HORIZON.')],
     spot: L('VELOCÍMETRO', 'AIRSPEED'),
     done: (s) => !s.onGround && s.height > 10,
   },

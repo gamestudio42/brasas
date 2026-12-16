@@ -412,6 +412,9 @@ telas conferidas e o veredito (viável), está em `docs/PARECER-0.1.0.md`.
   comerciais), vinheta GS42 no começo e cartão GS42 no fim (como os trailers do Prestes). Para refazer:
   `ferramentas/` tem a captura por CDP com relógio virtual (`cdp.mjs`, `vclock.js`, `cap2d.mjs`, `cap3d.mjs`; `pnpm dev`
   rodando) e a montagem (`build.py`, ffmpeg do Kdenlive). O disco C: estava cheio: a captura grava direto em mp4.
+- **Rosália regravada (16/12):** 22 falas do rádio na voz nova que o dono gerou no AI Studio (6 a 28 do lote, menos a
+  9, sem créditos), com "POTÊNCIA TOTAL" e "DURANTE A CORRIDA" no tutorial. Subido junto com a barra ENCHENDO e a
+  arrumação das pastas. Detalhe em `docs/historico.md`. Falta gravar: a 9 e da 29 em diante (Dulce 1 a 5 também).
 - **Pastas arrumadas (16/12, dono: "nossas pastas estão uma bagunça"):** sem mexer no `main` (a barra do galpão
   segue para a próxima leva). Git: saíram os `.git/stale-*` (~600 MB, cada bundle conferido antes) e os branches
   que já estavam no GitHub; os que tinham commits fora dele viraram etiquetas `arquivo/historico-completo`,

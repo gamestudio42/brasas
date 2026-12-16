@@ -240,11 +240,11 @@
   "from": "tutorial.ts"
  },
  {
-  "id": "71f906b4",
+  "id": "b4b2782c",
   "lang": "pt",
   "who": "rosalia",
-  "key": "RODA DO MOUSE PRA FRENTE: POTÊNCIA TODA.",
-  "say": "Roda do mouse pra frente: potência toda.",
+  "key": "RODA DO MOUSE PRA FRENTE: POTÊNCIA TOTAL.",
+  "say": "Roda do mouse pra frente: potência total.",
   "from": "tutorial.ts"
  },
  {
@@ -256,11 +256,11 @@
   "from": "tutorial.ts"
  },
  {
-  "id": "6902fca6",
+  "id": "2dcdb99d",
   "lang": "pt",
   "who": "rosalia",
-  "key": "NA CORRIDA, MIRA UM POUCO ACIMA DO HORIZONTE.",
-  "say": "Na corrida, mira um pouco acima do horizonte.",
+  "key": "DURANTE A CORRIDA, MIRA UM POUCO ACIMA DO HORIZONTE.",
+  "say": "Durante a corrida, mira um pouco acima do horizonte.",
   "from": "tutorial.ts"
  },
  {

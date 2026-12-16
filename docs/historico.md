@@ -7,6 +7,14 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Rosália regravada, 22 falas** (16/12, o dono gerou no Google AI Studio, uma a uma, com o tom de cada fala do
+  `docs/arte/geracao/prompts/LOTE-18-12-FALAS.md`): as falas 6 a 28 da lista (menos a 9, `80694d43`, que ficou com a voz
+  clonada: acabaram os créditos dele). Conferidas antes no container: faster-whisper small leu o texto certo em todas,
+  pico máximo 0,90, sem silêncio sobrando. Importadas com `scripts/voz-radio.py --importar` (pt: 124 falas, 0
+  faltando). O dono mudou duas ao gravar, e o texto do tutorial foi junto (o id muda com o texto):
+  "POTÊNCIA TODA." virou "POTÊNCIA TOTAL." (`71f906b4` → `b4b2782c`) e "NA CORRIDA, MIRA UM POUCO / ACIMA DO
+  HORIZONTE." virou "DURANTE A CORRIDA, MIRA UM / POUCO ACIMA DO HORIZONTE." (`6902fca6` → `2dcdb99d`, cabe nos 26
+  caracteres do rádio). `falas.json` refeito; os dois .ogg velhos saíram. 220 testes passando.
 - **Telas em pixel de verdade, paleta única** (16/12, o dono: "rasterizar todas as imagens no aseprite, pra não
   ficarem com cara de png"). As 53 imagens feitas da arte gerada (fotonovela, cartas, eventos, hangar, vila, peças,
   bar, coop, casa, gente, aviões do hangar, lugares, folha de aviso, previsão) deixaram de ter 40-48 tons próprios
