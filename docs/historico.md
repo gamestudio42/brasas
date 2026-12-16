@@ -62,6 +62,8 @@ sessão escreveu no topo do bloco em que estava.
   conferiu cada uma (a 87268155 perdia o fim de "prestações" e ficou como estava).
   Depois (16/12, dono: "quero as vozes somente durante o voo"): a fotonovela voltou ao murmúrio; os arquivos e o
   GameAudio.sayPanel ficam, sem uso.
+  Rádio um tiquinho mais rádio (16/12, "pode aumentar um tiquinho o efeito de radio"): banda 500 Hz–2,5 kHz
+  (era 400 Hz–2,8 kHz), saturação tanh 3 (era 2,2), chiado sob a fala 0,034 (era 0,024).
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).

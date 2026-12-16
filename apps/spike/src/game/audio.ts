@@ -291,21 +291,22 @@ export class GameAudio {
     voiceGain.gain.value = this.volumes.voices;
     voiceGain.connect(limiter);
     this.voiceGain = voiceGain;
-    // The radio's voices: the AM band (400 Hz to 2.8 kHz) and a soft clip, the grit of
-    // a cheap speaker turned up, then the same limiter's job done by the radio's own level.
+    // The radio's voices: the AM band (500 Hz to 2.5 kHz) and a soft clip, the grit of
+    // a cheap speaker turned up, then the same limiter's job done by the radio's own level
+    // (owner, 16/12: "um tiquinho" more radio).
     const radioVoice = ctx.createGain();
     radioVoice.gain.value = this.volumes.voices;
     const amLow = ctx.createBiquadFilter();
     amLow.type = 'highpass';
-    amLow.frequency.value = 400;
+    amLow.frequency.value = 500;
     const amHigh = ctx.createBiquadFilter();
     amHigh.type = 'lowpass';
-    amHigh.frequency.value = 2800;
+    amHigh.frequency.value = 2500;
     const grit = ctx.createWaveShaper();
     const curve = new Float32Array(256);
     for (let i = 0; i < curve.length; i += 1) {
       const x = (i / (curve.length - 1)) * 2 - 1;
-      curve[i] = Math.tanh(x * 2.2) / Math.tanh(2.2);
+      curve[i] = Math.tanh(x * 3) / Math.tanh(3);
     }
     grit.curve = curve;
     const radioLimiter = ctx.createDynamicsCompressor();
@@ -719,7 +720,7 @@ export class GameAudio {
       this.squelch(ctx.currentTime, 0.14, 0.09);
       const bed = this.radioBed.gain;
       bed.cancelScheduledValues(ctx.currentTime);
-      bed.setTargetAtTime(0.024, begin - 0.05, 0.03);
+      bed.setTargetAtTime(0.034, begin - 0.05, 0.03);
       bed.setTargetAtTime(0, at + 0.05, 0.04);
       this.squelch(at + 0.08, 0.12, 0.07);
     }
