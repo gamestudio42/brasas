@@ -2410,18 +2410,8 @@ function handleAircraftEvents(): void {
  */
 const offFieldFrom = new THREE.Vector3();
 const photoNovel = new PhotoNovel();
-// A panel with a recorded voice speaks it whole; the others murmur letter by letter (game/radio-voice.ts).
-let panelVoiced = false;
-photoNovel.onPanel = (who, text) => {
-  if (who) panelVoiced = audio?.sayPanel(who, text) ?? false;
-  else if (panelVoiced) {
-    panelVoiced = false;
-    audio?.hush();
-  }
-};
-photoNovel.onLetter = (who, text, index) => {
-  if (!panelVoiced) audio?.murmur(who, text, index);
-};
+// The photo-novel murmurs; the recorded voices speak only over the radio, in flight (owner, 15/12: "quero as vozes somente durante o voo").
+photoNovel.onLetter = (who, text, index) => audio?.murmur(who, text, index);
 function landedOff(): void {
   const p = aircraft.position;
   const damage = damageAt(p.x, p.z, aircraft.damage);

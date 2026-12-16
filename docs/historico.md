@@ -60,6 +60,8 @@ sessão escreveu no topo do bloco em que estava.
   acha, com um reconhecedor de fala (faster-whisper small), o menor começo do arquivo em que a última palavra ainda
   é ouvida e corta o resto com um fade. 34 das 122 falas cortadas (até 2 s de ruído); a transcrição antes e depois
   conferiu cada uma (a 87268155 perdia o fim de "prestações" e ficou como estava).
+  Depois (16/12, dono: "quero as vozes somente durante o voo"): a fotonovela voltou ao murmúrio; os arquivos e o
+  GameAudio.sayPanel ficam, sem uso.
 
 - **Jogo em inglês** (15/12, "quero que o jogo seja em ingles tbm, é dificil, escolher a lingua tem que ser
   bandeirinhas, pode ser no menu de entrada do jogo, e as atualizações tbm"; bandeira dos EUA, escolha do dono).
