@@ -1069,7 +1069,8 @@ export class Hangar {
     if (!this.help) drawText(c, L('F1: AJUDA', 'F1: HELP'), HANGAR_W - 6, HANGAR_H - 12, CREAM, 'right');
     if (this.filling >= 0) {
       const w = 160;
-      const x = 480;
+      // Inside the picture with its card's margin: at 480 the card ran 4 px past the right edge (owner, 16/12).
+      const x = HANGAR_W - w - 14;
       const y = 196;
       card(c, x - 4, y - 16, w + 8, 30);
       drawText(c, L('ENCHENDO', 'REFILLING'), x, y - 12, INK);

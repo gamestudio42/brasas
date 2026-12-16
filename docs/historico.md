@@ -30,6 +30,10 @@ sessão escreveu no topo do bloco em que estava.
   talhão; duas árvores da cerca do aeroporto estavam 100 m antes da cabeceira 09, na reta da pista, e foram afastadas.
   Testes: 220 passam, typecheck verde; conferido num clone com Chrome sem tela (`brasas-teste/arvores/`).
 
+- **Barra ENCHENDO dentro do hangar** (16/12, o dono: "a barra de enchendo no galpao fica um pedaço para fora na
+  direita"). O cartão começava em x 476 com 168 de largura e passava 4 px da borda da tela (640). Agora `x = HANGAR_W
+  - w - 14`: o cartão termina em 630.
+
 - **Nada de rascunho na troca de tela** (16/12, o dono: "as vezes ao mudar de tela aparece um outro desenho feio por
   tras"). A arte das telas é pedida na primeira vez que aparece; até chegar, `photo-novel.ts` desenhava a cena em
   código (`drawScene`: céu em faixas, trator, papel), `hangar.ts` o `placeholder` (paredes e caixas com os nomes) e o
