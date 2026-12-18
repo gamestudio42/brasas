@@ -2,7 +2,7 @@
  * The photo-novel: a picture and the balloons over it, one panel after the
  * other, a click or Space to go on (a click while a line types shows it all).
  *
- * A panel is a screen of the story (`screen`, 1 to 10: the art in
+ * A panel is a screen of the story (`screen`, 1 to 22: the art in
  * public/hud/fotonovela/tela-<nn>.png, 640 x 360 (scripts/hud-geradas.py), its top band hidden under
  * the conversation strip) or a scene drawn in code (`scene`: the tow, the hangar, the
  * sunset) until there is art. Someone speaking (`who`) gets a box in the
@@ -27,7 +27,7 @@ export type Scene = 'tow' | 'hangar' | 'sunset' | 'plain' | 'night' | 'paper';
 export type { Character, Expression };
 
 export interface Panel {
-  /** A screen of the story, 1 to 10 (its art, or `scene` until the art comes). */
+  /** A screen of the story, 1 to 22 (its art, or `scene` until the art comes). */
   screen?: number;
   /** What is drawn in code, without art. */
   scene: Scene;

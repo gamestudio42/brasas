@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FORCED_LANDING_COST } from '../src/game/day.ts';
-import { ECONOMY, collect, contractPay, owe, daySummary, earn, newLedger, nextOverhaul, onTab, payDebt, payOverhaul, payTab, readLedger, reais, repairBill, spend } from '../src/game/economy.ts';
+import { ECONOMY, collect, contractPay, owe, daySummary, earn, newLedger, nextOverhaul, onTab, payDebt, payOverhaul, payTab, readLedger, reais, repairBill, seasonSummary, spend } from '../src/game/economy.ts';
 
 test('day 1 starts with a little cash and the debt to Dona Dulce', () => {
   const ledger = newLedger();
@@ -103,4 +103,16 @@ test('the overhauls go a stage at a time, in cash only', () => {
   ledger.cash = 3000;
   assert.equal(payOverhaul(ledger, 1, 0), true);
   assert.equal(ledger.cash, 3000 - nextOverhaul(0)!.price);
+});
+
+test('a season in money: what came in and went out between two days, and the best payment', () => {
+  const ledger = newLedger();
+  earn(ledger, 3, 'T1', 2000);
+  earn(ledger, 10, 'CHAPADÃO', 5000);
+  spend(ledger, 10, 'COMBUSTÍVEL', 300);
+  earn(ledger, 40, 'DEPOIS', 9000);
+  const s = seasonSummary(ledger, 1, 35);
+  assert.equal(s.earned, 7000, 'the opening balance does not count');
+  assert.equal(s.spent, 300);
+  assert.equal(s.best?.text, 'CHAPADÃO');
 });

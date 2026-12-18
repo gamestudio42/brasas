@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAYER, calendarDate, markSeen, contractDone, deliverLicence, finishContract, flightHours, newCampaign, nextContract, readCampaign } from '../src/game/campaign.ts';
+import { PLAYER, calendarDate, gameDate, offSeasonStart, seasonOf, seasonStart, markSeen, contractDone, deliverLicence, finishContract, flightHours, newCampaign, nextContract, readCampaign } from '../src/game/campaign.ts';
 
 test('Juvenal is the player, his name in one place', () => {
   assert.equal(PLAYER.first, 'JUVENAL');
@@ -82,4 +82,22 @@ test('the done orders are kept in the save; an old save past the test has the fi
   assert.deepEqual(readCampaign({ mission: 'livre' }).done, [0]);
   assert.deepEqual(readCampaign({ mission: 'teste', passed: false }).done, []);
   assert.deepEqual(readCampaign(undefined).done, [0]);
+});
+
+test('after April, the off-season: 6 days of three weeks, then September of the next year', () => {
+  assert.equal(calendarDate(35), '27/04/1987');
+  assert.equal(offSeasonStart(1), 36);
+  assert.equal(calendarDate(36), '01/05/1987');
+  assert.equal(calendarDate(37), '22/05/1987');
+  assert.equal(calendarDate(41), '14/08/1987');
+  assert.deepEqual(seasonOf(41), { season: 1, offSeason: true, dayInSeason: 6 });
+  assert.equal(seasonStart(2), 42);
+  assert.equal(calendarDate(42), '01/09/1987');
+  assert.deepEqual(seasonOf(42), { season: 2, offSeason: false, dayInSeason: 1 });
+  assert.equal(calendarDate(83), '01/09/1988');
+  for (let n = 2; n < 130; n += 1) {
+    const a = gameDate(n - 1);
+    const b = gameDate(n);
+    assert.ok(Date.UTC(b.year, b.month - 1, b.day) > Date.UTC(a.year, a.month - 1, a.day), `day ${n} after day ${n - 1}`);
+  }
 });

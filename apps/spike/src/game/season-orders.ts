@@ -4,7 +4,7 @@
  * Soy: the desiccation before planting (September, October), the weeds
  * (November), the caterpillar (December), the rust and the fungus (January,
  * March), the stink bug (February), the desiccation before the harvest
- * (April). The pasture's weeds only in the rains; the rice from its planting in
+ * (April); in the off-season, the safrinha corn and the brachiaria seed. The pasture's weeds only in the rains; the rice from its planting in
  * October to the end of February; the Chapadão's big plots in the high season.
  * Each service pays its own share of the hectare (ECONOMY.hectare).
  *
@@ -33,11 +33,23 @@ const SOY: Record<number, Service> = {
   4: { product: L('DESSECAÇÃO PRÉ-COLHEITA', 'PRE-HARVEST DESICCATION'), rate: 0.9 },
 };
 
+/**
+ * The off-season (May to August, game/campaign.ts): no soy, the safrinha corn
+ * on Kaminski's plots in May and June, then the brachiaria seeded on São
+ * Bento's pasture in the dry July and August. They pay less.
+ */
+const SAFRINHA: Record<number, Service> = {
+  5: { product: L('HERBICIDA (MILHO SAFRINHA)', 'HERBICIDE (WINTER CORN)'), rate: 0.8 },
+  6: { product: L('INSETICIDA (LAGARTA DO MILHO)', 'INSECTICIDE (CORN CATERPILLAR)'), rate: 0.8 },
+};
+
 /** Per contract, the months it is on the board and the service then. */
 const ORDERS: Record<number, Record<number, Service>> = {
-  0: SOY,
-  1: SOY,
+  0: { ...SOY, ...SAFRINHA },
+  1: { ...SOY, ...SAFRINHA },
   2: {
+    7: { product: L('SEMENTE DE BRAQUIÁRIA', 'BRACHIARIA SEED'), rate: 0.6 },
+    8: { product: L('SEMENTE DE BRAQUIÁRIA', 'BRACHIARIA SEED'), rate: 0.6 },
     11: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
     12: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },
     1: { product: L('HERBICIDA', 'HERBICIDE'), rate: 0.7 },

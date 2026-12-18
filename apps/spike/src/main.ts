@@ -22,13 +22,13 @@ import { DAMAGE_NAMES, TOUCH, damageAt, type Damage, type Surface } from './game
 import { Dust } from './game/dust';
 import { TitleScreen } from './game/title';
 import { onBoard, serviceFor } from './game/season-orders';
-import { ECONOMY, collect, contractPay, daySummary, newLedger, onTab, owe, payTab, readLedger, reais, repairBill, spend, payDebt, nextOverhaul, payOverhaul, type Ledger } from './game/economy';
+import { ECONOMY, collect, contractPay, daySummary, newLedger, onTab, owe, payTab, readLedger, reais, repairBill, seasonSummary, spend, payDebt, nextOverhaul, payOverhaul, type Ledger } from './game/economy';
 import { CABIN_PITCH, CABIN_YAW, Cabin } from './game/cabin';
 import { Cabin3D } from './game/cabin3d';
 import { GameAudio } from './game/audio';
 import { offDayFor, offDayKey, offDayPanels, seasonYear, type OffDay } from './game/off-days';
-import { END_DAY, LETTERS, authorNote, chapterOf, disclaimer, lettersFound, screenPanels, screensFor, storyDone, type StoryEvent } from './game/story';
-import { AIRCRAFT_MODEL, GAME_START, LENT_STAGE, PLAYER, PLAYER_AGE, calendarDate, gameDate, REGISTRATION, TEST_STAGE, contractDone as passTest, deliverLicence, finishContract, markSeen, nextContract, flightHours, newCampaign, readCampaign, type Campaign } from './game/campaign';
+import { END_DAY, LETTERS, authorNote, chapterOf, disclaimer, goalOf, lettersFound, screenPanels, screensFor, storyDone, type SeasonBalance, type StoryEvent } from './game/story';
+import { AIRCRAFT_MODEL, GAME_START, LENT_STAGE, PLAYER, PLAYER_AGE, calendarDate, gameDate, REGISTRATION, TEST_STAGE, contractDone as passTest, deliverLicence, finishContract, markSeen, nextContract, flightHours, newCampaign, offSeasonStart, readCampaign, seasonOf, seasonStart, type Campaign } from './game/campaign';
 import { handCursor } from './game/pixel-draw';
 import { PauseScreen } from './game/pause';
 import { clipboardHoldsTime, mapKey } from './game/clipboard-time';
@@ -1010,6 +1010,12 @@ function storyFacts(): { day: number; stage: number; debt: number; licence: bool
   return { day: day.number, stage: conservation, debt: ledger.debt, licence: campaign.licence };
 }
 
+/** The 1st season in money, for screen 11 (the balance, the first morning of the off-season). */
+function seasonBalance(): SeasonBalance {
+  const summary = seasonSummary(ledger, seasonStart(1), offSeasonStart(1) - 1);
+  return { earned: summary.earned, spent: summary.spent, debt: summary.debt, hours: flightHours(campaign), best: summary.best?.text ?? null };
+}
+
 /**
  * The screens `event` brings, played one after the other, then `then`.
  * False when there are none (call `then` yourself).
@@ -1020,7 +1026,7 @@ function story(event: StoryEvent, then: () => void, skippable = false): boolean 
   markSeen(campaign, screens);
   const ended = screens.includes(10);
   photoNovel.play(
-    screens.flatMap((n) => screenPanels(n, PLAYER.first, REGISTRATION)),
+    screens.flatMap((n) => screenPanels(n, PLAYER.first, REGISTRATION, n === 11 ? seasonBalance() : undefined)),
     () => {
       if (ended) cockpit.toast(L('FIM DO PRIMEIRO ATO. O JOGO SEGUE LIVRE', 'END OF THE FIRST ACT. THE GAME GOES ON, FREE'), 5);
       then();
@@ -1307,7 +1313,7 @@ const hangar = new Hangar({
   },
   chapter: () => {
     const chapter = chapterOf(storyFacts());
-    return { n: chapter.n, title: chapter.title, goal: storyDone(storyFacts()) ? (day.number < END_DAY && !campaign.seen.includes(10) ? L('TUDO PAGO. MAS O OZIAS ANDA CALADO...', 'ALL PAID. BUT OZIAS HAS GONE QUIET...') : L('JOGO LIVRE: A SAFRA CONTINUA', 'FREE PLAY: THE HARVEST GOES ON')) : chapter.goal };
+    return { n: chapter.n, title: chapter.title, goal: chapter.n <= 4 && storyDone(storyFacts()) && !seasonOf(day.number).offSeason ? (day.number < END_DAY && !campaign.seen.includes(10) ? L('TUDO PAGO. MAS O OZIAS ANDA CALADO...', 'ALL PAID. BUT OZIAS HAS GONE QUIET...') : L('JOGO LIVRE: A SAFRA CONTINUA', 'FREE PLAY: THE HARVEST GOES ON')) : goalOf(storyFacts()) };
   },
   doOverhaul: () => {
     const next = nextOverhaul(conservation);

@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, END_DAY, LETTERS, authorNote, chapterOf, disclaimer, lettersFound, screenPanels, screensFor, storyDone, type StoryFacts } from '../src/game/story.ts';
+import { CHAPTERS, END_DAY, LETTERS, authorNote, chapterOf, disclaimer, goalOf, lettersFound, screenPanels, screensFor, storyDone, type StoryFacts } from '../src/game/story.ts';
 import { SHEETS } from '../src/game/portraits.ts';
 
 const facts = (over: Partial<StoryFacts> = {}): StoryFacts => ({ day: 1, stage: 3, debt: 18000, licence: false, ...over });
 
 test('four chapters, moved by the licence and the stage', () => {
-  assert.equal(CHAPTERS.length, 4);
+  assert.equal(CHAPTERS.length, 8);
   assert.equal(chapterOf(facts()).n, 1);
   assert.equal(chapterOf(facts({ licence: true, stage: 0 })).n, 2);
   assert.equal(chapterOf(facts({ licence: true, stage: 1 })).n, 3);
@@ -37,8 +37,8 @@ test('the end: as new and nothing owed', () => {
 });
 
 test('every screen has its lines, its speakers in the cast, short enough for a balloon', () => {
-  for (let n = 1; n <= 10; n += 1) {
-    const panels = screenPanels(n, 'JUVENAL', 'AB-0427');
+  for (let n = 1; n <= 12; n += 1) {
+    const panels = screenPanels(n, 'JUVENAL', 'AB-0427', { earned: 41250, spent: 23800, debt: 2300, hours: '61,5', best: 'CHAPADÃO F1 A F3' });
     assert.ok(panels.length > 0, `screen ${n}`);
     for (const panel of panels) {
       assert.equal(panel.screen, n);
@@ -46,7 +46,7 @@ test('every screen has its lines, its speakers in the cast, short enough for a b
       for (const line of panel.lines) assert.ok(line.length <= 64, `${n}: ${line}`);
     }
   }
-  assert.deepEqual(screenPanels(11, 'X', 'Y'), []);
+  assert.deepEqual(screenPanels(13, 'X', 'Y'), []);
 });
 
 test('the clues of Dona Dulce\'s secret come with the chapters and the season', () => {
@@ -72,4 +72,24 @@ test('the notice\'s second sheet is the author\'s confession, signed', () => {
   assert.equal(lines.at(-1), 'GITHUB @PARZEWSKI');
   assert.ok(lines.length <= 12, 'fits the sheet: 12 ruled lines');
   for (const line of lines) assert.ok(line.length <= 56, line);
+});
+
+test('the off-season opens with the balance and the dry months, then the 2nd season is act 2', () => {
+  const lic = { licence: true, stage: 1, debt: 2000 };
+  assert.deepEqual(screensFor('dia', facts({ ...lic, day: 35 }), [5]), [], 'not in the last week of April');
+  assert.deepEqual(screensFor('dia', facts({ ...lic, day: 36 }), [5]), [11, 12]);
+  assert.deepEqual(screensFor('dia', facts({ ...lic, day: 37 }), [5, 11, 12]), [], 'once');
+  assert.equal(chapterOf(facts({ ...lic, day: 38 })).n, 3, 'the off-season keeps the chapter');
+  assert.match(goalOf(facts({ ...lic, day: 38 })), /ENTRESSAFRA/);
+  assert.equal(chapterOf(facts({ ...lic, day: 42 })).n, 5, 'September 1987: chapter 5, the debt carried over');
+  assert.equal(chapterOf(facts({ ...lic, day: 42, act2: 2 })).n, 7);
+  assert.equal(chapterOf(facts({ ...lic, day: 42, act2: 9 })).n, 8);
+});
+
+test('the balance tells the debt carried over, or that nothing is owed', () => {
+  const owing = screenPanels(11, 'JUVENAL', 'AB-0427', { earned: 1, spent: 1, debt: 2300, hours: '1,0', best: null });
+  assert.ok(owing.some((p) => p.lines.some((l) => l.includes('SEM JUROS'))));
+  const clear = screenPanels(11, 'JUVENAL', 'AB-0427', { earned: 1, spent: 1, debt: 0, hours: '1,0', best: 'T1' });
+  assert.ok(clear.some((p) => p.lines.includes('T1')));
+  assert.ok(!clear.some((p) => p.lines.some((l) => l.includes('SEM JUROS'))));
 });

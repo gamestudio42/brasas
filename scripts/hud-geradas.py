@@ -235,6 +235,10 @@ def unbanded(image: Image.Image, key: str) -> Image.Image:
     return Image.fromarray(a.astype(np.uint8))
 
 
+# The long campaign's screens (docs/arte/geracao/prompts/LOTE-18-12.md, F1 to F12), named as the owner saved them.
+ACT2_SCREENS = {f'{n:02d}': name for n, name in zip(range(11, 23), ['tela-11', 'tela 12', 'tela-13', 'tela-14', 'tela-15', 'tela-16', 'tela 17', 'tela 18', 'tela-19', 'tela-20', 'tela-21', 'tela-22'])}
+
+
 def pictures(names: dict, folder: str, pattern: str) -> None:
     out = OUT / folder
     out.mkdir(exist_ok=True)
@@ -512,8 +516,12 @@ if __name__ == '__main__':
         events()
         boards()
         raise SystemExit
+    if sys.argv[1:] == ['fotonovela-2']:
+        pictures(ACT2_SCREENS, 'fotonovela', 'tela-{}.png')
+        raise SystemExit
     portraits()
     pictures({f'{n:02d}': f'prancha {n:02d}' for n in range(1, 11)}, 'fotonovela', 'tela-{}.png')
+    pictures(ACT2_SCREENS, 'fotonovela', 'tela-{}.png')
     pictures(LETTERS, 'cartas', 'carta-{}.png')
     places()
     events()

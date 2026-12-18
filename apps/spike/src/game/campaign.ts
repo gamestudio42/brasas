@@ -31,24 +31,52 @@ export const GAME_START = { year: 1986, month: 9, day: 1 } as const;
 /** Juvenal's age on day 1. */
 export const PLAYER_AGE = 50;
 
-/** The game's day `n` (1 = the first) on the calendar: "01/09/1986". */
 /**
  * The compressed calendar (the owner, 12/12): each day played is that week's
  * day of work, so the calendar turns a week a day and a season, September to
- * April, is some 33 days played.
+ * April, is 35 days played. After it the off-season (docs/jogo/campanha-longa.md):
+ * 6 days of 3 weeks each, May to mid-August, and the next season starts on
+ * 1 September of the next year. A year of the game is 41 days played.
  */
 export const DAYS_PER_TURN = 7;
+/** The days played in a season (September to late April) and in the off-season after it. */
+export const SEASON_DAYS = 35;
+export const OFF_SEASON_DAYS = 6;
+/** An off-season day stands for three weeks. */
+export const OFF_SEASON_TURN = 21;
+export const YEAR_DAYS = SEASON_DAYS + OFF_SEASON_DAYS;
+
+/** Where game day `n` falls: the season (1 = 1986/87), and whether it is the off-season. */
+export function seasonOf(n: number): { season: number; offSeason: boolean; dayInSeason: number } {
+  const k = Math.max(0, Math.floor(n) - 1);
+  const season = Math.floor(k / YEAR_DAYS) + 1;
+  const at = k % YEAR_DAYS;
+  return at < SEASON_DAYS ? { season, offSeason: false, dayInSeason: at + 1 } : { season, offSeason: true, dayInSeason: at - SEASON_DAYS + 1 };
+}
+
+/** The first day of season `season`'s off-season, and of the season itself. */
+export function offSeasonStart(season: number): number {
+  return (season - 1) * YEAR_DAYS + SEASON_DAYS + 1;
+}
+export function seasonStart(season: number): number {
+  return (season - 1) * YEAR_DAYS + 1;
+}
 
 /** The date of game day `n`, from 01/09/1986. */
 export function gameDate(n: number): { year: number; month: number; day: number } {
-  const date = new Date(Date.UTC(GAME_START.year, GAME_START.month - 1, GAME_START.day + Math.max(0, n - 1) * DAYS_PER_TURN));
+  const { season, offSeason, dayInSeason } = seasonOf(n);
+  const year = GAME_START.year + season - 1;
+  const date = offSeason
+    ? new Date(Date.UTC(year + 1, 4, 1 + (dayInSeason - 1) * OFF_SEASON_TURN))
+    : new Date(Date.UTC(year, GAME_START.month - 1, GAME_START.day + (dayInSeason - 1) * DAYS_PER_TURN));
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
+/** The game's day `n` (1 = the first) on the calendar: "01/09/1986". */
 export function calendarDate(n: number): string {
-  const date = new Date(Date.UTC(GAME_START.year, GAME_START.month - 1, GAME_START.day + Math.max(0, n - 1) * DAYS_PER_TURN));
+  const date = gameDate(n);
   const two = (value: number): string => String(value).padStart(2, '0');
-  return `${two(date.getUTCDate())}/${two(date.getUTCMonth() + 1)}/${date.getUTCFullYear()}`;
+  return `${two(date.day)}/${two(date.month)}/${date.year}`;
 }
 
 export type Mission = 'teste' | 'livre';

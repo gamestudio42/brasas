@@ -206,6 +206,24 @@ export function daySummary(ledger: Ledger, day: number): { earned: number; spent
   return { earned, spent, cash: ledger.cash };
 }
 
+/**
+ * A season in money (the balance at the end of April, game/story.ts screen 11):
+ * what came in and went out from day `from` to day `to`, and the best payment.
+ */
+export function seasonSummary(ledger: Ledger, from: number, to: number): { earned: number; spent: number; cash: number; debt: number; best: Entry | null } {
+  let earned = 0;
+  let spent = 0;
+  let best: Entry | null = null;
+  for (const entry of ledger.entries) {
+    if (entry.day < from || entry.day > to || NOT_EARNED.includes(entry.text)) continue;
+    if (entry.value > 0) {
+      earned += entry.value;
+      if (!best || entry.value > best.value) best = entry;
+    } else spent -= entry.value;
+  }
+  return { earned, spent, cash: ledger.cash, debt: ledger.debt, best };
+}
+
 /** R$ 1.234, the way the paper says it. */
 export function reais(value: number): string {
   const sign = value < 0 ? '-' : '';

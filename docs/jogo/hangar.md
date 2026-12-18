@@ -90,7 +90,7 @@ dizem quem são; os nomes virão do lore.
 | Cama | DORMIR: FIM DO DIA | Fecha o dia (fotonovela), manhã seguinte no hangar com autosave | 466, 178, 174 × 150 |
 | Mesa com prato e lamparina | JANTAR | Prato feito do bar, no fiado | 46, 228, 154 × 128 |
 | Quadro com polaroides | ÁLBUM: SALVAR E CARREGAR | Abre a prancheta na aba de salvar | 484, 57, 134 × 91 |
-| Fogão a lenha | COZINHAR | 🟡 Em breve | 167, 142, 86 × 132 |
+| Fogão a lenha | COZINHAR | ❌ Cortado (18/12, o Juvenal vive de PF): vira só cenário | 167, 142, 86 × 132 |
 | Janela | PREVISÃO DE AMANHÃ | 🟡 Em breve | 11, 60, 151 × 118 |
 | Rádio | RÁDIO | Uma fala da Dona Rosália | 384, 53, 57 × 31 |
 | Porta | SAIR PARA A VILA | Volta à vila | 260, 100, 89 × 167 |

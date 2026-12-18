@@ -48,3 +48,10 @@ test('an easy pace pays the debt and the overhauls within the season, an expert 
   assert.ok(easy > needs * 1.15 && easy < needs * 2, `easy ${easy}, needs ${needs}`);
   assert.ok(expert > needs * 2.2, `expert ${expert}`);
 });
+
+test('the off-season has something to fly every month: the safrinha corn, then the brachiaria seed', () => {
+  for (const month of [5, 6, 7, 8]) assert.ok([0, 1, 2, 3, 4].some((index) => onBoard(index, month)), `month ${month}`);
+  assert.match(serviceFor(0, 5)!.product, /SAFRINHA/);
+  assert.match(serviceFor(2, 7)!.product, /BRAQUIÁRIA/);
+  assert.equal(onBoard(4, 6), false, 'no Chapadão in the dry');
+});

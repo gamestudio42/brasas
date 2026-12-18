@@ -8,6 +8,14 @@
  * | 2 Caindo aos pedaços | screen 5, day 2 | engine and radio: stage 1 |
  * | 3 A cidade de olho | screen 9, stage 1 | wing and cables: stage 2 |
  * | 4 Seriema zero | stage 2 | boom and panel, stage 3, and the debt paid: screen 10 |
+ * | 5 Nome na praça | the 2nd season, September 1987 | the phone and the first new farm |
+ * | 6 O capitão na cola | (later: Vidal takes a client) | keep the clients, please Dona Ingrid |
+ * | 7 Asas novas | (later) | the Anu 150, Dona Dulce in the air again |
+ * | 8 A safra do nome | (later) | Vidal's emergency, the season's party |
+ *
+ * Between the 1st and 2nd seasons, the off-season (game/campaign.ts): its
+ * first morning plays screen 11, the season's balance, and screen 12, the dry
+ * months. Chapters 6 to 8 open on milestones the next batches add (act2).
  *
  * Screens 6 to 8 come with their first time: the first flight in the old
  * aircraft, the first visit to Bilé's scrapyard, the first night at home.
@@ -17,6 +25,7 @@
  */
 import type { Character, Expression } from './portraits';
 import { L } from './lang.ts';
+import { offSeasonStart, seasonOf } from './campaign.ts';
 
 /** What a screen is drawn as in code, until its art comes (photo-novel.ts). */
 export type StoryScene = 'tow' | 'hangar' | 'sunset' | 'plain' | 'night' | 'paper';
@@ -43,6 +52,10 @@ export const CHAPTERS: readonly Chapter[] = [
   { n: 2, title: L('CAINDO AOS PEDAÇOS', 'FALLING TO PIECES'), goal: L('REVISAR O MOTOR E TROCAR O RÁDIO: ESTÁGIO 1', 'OVERHAUL THE ENGINE AND SWAP THE RADIO: STAGE 1') },
   { n: 3, title: L('A CIDADE DE OLHO', 'THE TOWN IS WATCHING'), goal: L('ALINHAR A ASA E TROCAR OS CABOS: ESTÁGIO 2', 'TRUE THE WING AND SWAP THE CABLES: STAGE 2') },
   { n: 4, title: L('SERIEMA ZERO', 'SERIEMA LIKE NEW'), goal: L('BARRA, BICOS E PAINEL (ESTÁGIO 3) E A DÍVIDA PAGA', 'BOOM, NOZZLES AND PANEL (STAGE 3), AND THE DEBT PAID') },
+  { n: 5, title: L('NOME NA PRAÇA', 'A NAME IN TOWN'), goal: L('ATENDER O TELEFONE E ABRIR UMA FAZENDA NOVA', 'ANSWER THE PHONE AND OPEN A NEW FARM') },
+  { n: 6, title: L('O CAPITÃO NA COLA', 'THE CAPTAIN ON YOUR TAIL'), goal: L('SEGURAR OS CLIENTES E AGRADAR A DONA INGRID', 'KEEP THE CLIENTS AND PLEASE DONA INGRID') },
+  { n: 7, title: L('ASAS NOVAS', 'NEW WINGS'), goal: L('COMPRAR O ANU 150 E VER A DONA DULCE VOAR', 'BUY THE ANU 150 AND SEE DONA DULCE FLY') },
+  { n: 8, title: L('A SAFRA DO NOME', 'THE SEASON OF THE NAME'), goal: L('AJUDAR O VIDAL E FECHAR A SEGUNDA SAFRA', 'HELP VIDAL AND CLOSE THE SECOND SEASON') },
 ];
 
 /** What the story needs to know of the game. */
@@ -54,14 +67,24 @@ export interface StoryFacts {
   licence: boolean;
   /** The MVP's end has been seen. */
   ended?: boolean;
+  /** The milestones of act 2 reached (0 to 3): each one opens the next chapter, 6 to 8. */
+  act2?: number;
 }
 
 /** The chapter the game is in. */
 export function chapterOf(facts: StoryFacts): Chapter {
   if (!facts.licence) return CHAPTERS[0]!;
+  // The 2nd season opens act 2, whatever was left of the first (the debt passes on, with no interest).
+  if (seasonOf(facts.day).season >= 2 && !seasonOf(facts.day).offSeason) return CHAPTERS[4 + Math.max(0, Math.min(3, facts.act2 ?? 0))]!;
   if (facts.stage < 1) return CHAPTERS[1]!;
   if (facts.stage < 2) return CHAPTERS[2]!;
   return CHAPTERS[3]!;
+}
+
+/** What the clipboard asks for now: the chapter's goal, or the off-season's. */
+export function goalOf(facts: StoryFacts): string {
+  if (facts.licence && seasonOf(facts.day).offSeason) return L('ENTRESSAFRA: MILHO SAFRINHA E BRAQUIÁRIA. A SAFRA VOLTA EM SETEMBRO', 'OFF-SEASON: WINTER CORN AND BRACHIARIA. THE SEASON COMES BACK IN SEPTEMBER');
+  return chapterOf(facts).goal;
 }
 
 /** The MVP's end: the aircraft as new, the debt paid. */
@@ -78,6 +101,8 @@ export function screensFor(event: StoryEvent, facts: StoryFacts, seen: readonly 
   if (event === 'novo-jogo') want.push(1, 2, 3);
   if (event === 'licenca' && facts.licence) want.push(4);
   if (event === 'dia' && facts.licence && facts.day >= 2) want.push(5);
+  // The first morning of the off-season: the season's balance, then the dry months.
+  if (event === 'dia' && facts.licence && facts.day >= offSeasonStart(1)) want.push(11, 12);
   if (event === 'voar' && facts.licence) want.push(6);
   if (event === 'ferro-velho' && facts.licence) want.push(7);
   if (event === 'dormir-casa' && facts.licence) want.push(8);
@@ -223,8 +248,24 @@ export function authorNote(): string[] {
   ];
 }
 
-/** The ten screens: what is said on each. `name` is the player's first name. */
-export function screenPanels(n: number, name: string, registration: string): StoryPanel[] {
+/** The season's balance, as screen 11 reads it out. */
+export interface SeasonBalance {
+  earned: number;
+  spent: number;
+  debt: number;
+  /** Hours in the air, as the licence writes them ("12,4"). */
+  hours: string;
+  /** The best payment of the season, its text, or null. */
+  best: string | null;
+}
+
+/** R$ 1.234 (as economy.ts writes it, repeated so the story stays on its own). */
+function money(value: number): string {
+  return `R$ ${Math.round(value).toLocaleString('pt-BR')}`;
+}
+
+/** The screens: what is said on each. `name` is the player's first name; `balance` fills screen 11. */
+export function screenPanels(n: number, name: string, registration: string, balance?: SeasonBalance): StoryPanel[] {
   const s = (scene: StoryScene, who: Character | undefined, expression: Expression | undefined, ...lines: string[]): StoryPanel => ({
     screen: n,
     scene,
@@ -292,6 +333,22 @@ export function screenPanels(n: number, name: string, registration: string): Sto
         s('sunset', 'dulce', 'rindo', L(`AMANHÃ CEDO O SERIEMA É MEU, ${name}.`, `TOMORROW MORNING THE SERIEMA'S MINE, ${name}.`), L('UMA VOLTA SÓ.', 'JUST ONE LAP.')),
         s('sunset', 'juvenal', 'orgulhoso', L('SERIEMA ZERO. DÍVIDA ZERO.', 'SERIEMA LIKE NEW. DEBT AT ZERO.'), L('E A DONA DULCE DE VOLTA PRO AR.', 'AND DONA DULCE BACK IN THE AIR.')),
         s('sunset', undefined, undefined, L('FIM DO PRIMEIRO ATO.', 'END OF THE FIRST ACT.'), L('O JOGO CONTINUA: A SAFRA NÃO ESPERA.', "THE GAME GOES ON: THE HARVEST WON'T WAIT.")),
+      ];
+    case 11: {
+      const b = balance ?? { earned: 0, spent: 0, debt: 0, hours: '0,0', best: null };
+      return [
+        s('night', undefined, undefined, L('O BALANÇO DA SAFRA 1986/87.', 'THE BALANCE OF THE 1986/87 SEASON.'), L(`GANHOU ${money(b.earned)} · GASTOU ${money(b.spent)}.`, `EARNED ${money(b.earned)} · SPENT ${money(b.spent)}.`), L(`${b.hours} HORAS DE VOO.`, `${b.hours} HOURS IN THE AIR.`)),
+        ...(b.best ? [s('night', 'dulce', 'neutro', L('O MELHOR SERVIÇO FOI ESSE AQUI:', 'THE BEST JOB WAS THIS ONE:'), b.best)] : []),
+        b.debt > 0
+          ? s('night', 'dulce', 'serio', L(`AINDA FALTAM ${money(b.debt)}, ${name}.`, `THERE'S STILL ${money(b.debt)} TO GO, ${name}.`), L('PASSA PRA SAFRA QUE VEM. SEM JUROS, QUE EU NÃO SOU BANCO.', "IT CARRIES OVER TO NEXT SEASON. NO INTEREST, I'M NOT A BANK."))
+          : s('night', 'dulce', 'alegre', L('E NÃO DEVE NADA. QUEM DIRIA.', 'AND YOU OWE NOTHING. WHO KNEW.')),
+        s('night', 'juvenal', 'orgulhoso', L('UMA SAFRA INTEIRA, DONA. E O SERIEMA AINDA INTEIRO.', 'A WHOLE SEASON, MA\'AM. AND THE SERIEMA STILL IN ONE PIECE.')),
+      ];
+    }
+    case 12:
+      return [
+        s('plain', undefined, undefined, L('MAIO A AGOSTO DE 1987: A ENTRESSAFRA.', 'MAY TO AUGUST 1987: THE OFF-SEASON.'), L('SEM SOJA NO CHÃO. SÓ O MILHO SAFRINHA E O PASTO SECO.', 'NO SOY IN THE GROUND. JUST THE WINTER CORN AND THE DRY PASTURE.')),
+        s('plain', 'juvenal', 'alegre', L('CADA DIA AGORA VALE TRÊS SEMANAS.', 'EACH DAY IS THREE WEEKS NOW.'), L('DÁ TEMPO DE MEXER NO AVIÃO E DE CONHECER GENTE.', 'TIME TO WORK ON THE PLANE AND MEET PEOPLE.')),
       ];
     default:
       return [];
