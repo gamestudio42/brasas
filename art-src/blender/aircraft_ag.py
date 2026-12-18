@@ -9,6 +9,10 @@ suavização) e uma única textura de paleta 4x4 com filtro "nearest". Cada face
 aponta para o centro de uma célula da paleta, então trocar a pintura é trocar
 o PNG, sem mexer na geometria, e o avião inteiro é um só material.
 
+Desde 18/12: motor radial na carenagem redonda, nariz 1,1 m mais curto (a
+carenagem encosta no para-brisa, como na arte) e cauda 0,75 m mais longa, asa mais larga, de ponta reta
+(a envergadura é a mesma).
+
 Convenção (no GLB, depois da conversão Y-up do exportador):
   +Z é o nariz, +Y é para cima, +X é a asa ESQUERDA do piloto; metro como unidade.
   Envergadura 12,5 m.
@@ -34,10 +38,12 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 PALETTE_PNG = os.path.join(ROOT, "art-src", "textures", "aircraft-palette.png")
 
 # Paleta curta, 4x4. Índice = posição na grade (linha de baixo do Blender é 0).
+# Areia, verde-oliva e laranja: as cores da arte (docs/arte/referencia/aviao/seriema-4-fases.png).
+# No jogo o shader de game/aircraft-wear.ts pinta o esquema por cima (faixa, cauda listrada).
 PALETTE = {
-    "cream": (0.929, 0.902, 0.824),
-    "yellow": (0.890, 0.682, 0.122),
-    "green": (0.184, 0.420, 0.310),
+    "cream": (0.902, 0.812, 0.604),
+    "yellow": (0.878, 0.541, 0.118),
+    "green": (0.373, 0.420, 0.208),
     "dark": (0.169, 0.188, 0.200),
     "tire": (0.090, 0.098, 0.106),
     "glass": (0.498, 0.663, 0.749),
@@ -182,11 +188,11 @@ WING_Z = -0.30
 
 
 def wing_le(x):
-    return -0.55 + 0.15 * abs(x) / HALF_SPAN
+    return -0.70 + 0.12 * abs(x) / HALF_SPAN
 
 
 def wing_chord(x):
-    return 1.80 - 0.30 * abs(x) / HALF_SPAN
+    return 2.06 - 0.22 * abs(x) / HALF_SPAN
 
 
 def wing_point(x, s, zrel):
@@ -205,22 +211,39 @@ def build(material) -> list[bpy.types.Object]:
     objects = []
     air = Part()
 
-    # Fuselagem: (y, largura, altura, centro z). Capô verde, resto creme.
+    # Carenagem redonda do motor radial (12 lados): lábio na frente, encosta
+    # quase no para-brisa. Fuselagem creme atrás dela.
+    COWL_Z = 0.20
+    def round_ring(y, r, sides=12, zc=COWL_Z):
+        return [(r * math.cos(2 * math.pi * k / sides), y, zc + r * math.sin(2 * math.pi * k / sides))
+                for k in range(sides)]
+    air.loft(
+        [round_ring(-1.79, 0.50), round_ring(-1.87, 0.58), round_ring(-1.77, 0.66),
+         round_ring(-1.22, 0.68)],
+        ["green", "cream", "cream"],
+        start="tire",
+        end="cream",
+    )
+    # O motor: sete cilindros em estrela na frente do bloco, com o cárter no meio.
+    air.loft([round_ring(-1.73, 0.16, 8), round_ring(-1.83, 0.12, 8)], "alu", end="alu")
+    for k in range(7):
+        a = math.pi / 2 + 2 * math.pi * k / 7
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        base = Vector((0, -1.77, COWL_Z)) + d * 0.12
+        tip = Vector((0, -1.77, COWL_Z)) + d * 0.44
+        air.tube(base, tip, 0.13, "alu", height=0.10)
+
     stations = [
-        (-3.00, 0.78, 0.80, 0.18),
-        (-2.60, 1.00, 1.00, 0.18),
-        (-1.85, 1.06, 1.06, 0.20),
-        (-1.80, 1.08, 1.20, 0.27),
+        (-1.25, 1.04, 1.16, 0.25),
         (-0.55, 1.10, 1.40, 0.33),
         (0.00, 1.04, 1.40, 0.33),
         (1.15, 0.95, 1.30, 0.35),
-        (2.20, 0.70, 0.95, 0.42),
-        (3.30, 0.40, 0.62, 0.52),
-        (4.05, 0.18, 0.42, 0.60),
+        (2.55, 0.70, 0.95, 0.42),
+        (4.05, 0.40, 0.62, 0.52),
+        (4.80, 0.18, 0.42, 0.60),
     ]
     rings = [fuselage_ring(*st) for st in stations]
-    colors = ["green", "green", "dark", "cream", "cream", "cream", "cream", "cream", "cream"]
-    air.loft(rings, colors, start="dark", end="cream")
+    air.loft(rings, "cream", start="cream", end="cream")
 
     # Cabine: para-brisa, janelas e o dorso que desce até a cauda.
     def canopy(y, bw, tw, zb, zt):
@@ -231,7 +254,7 @@ def build(material) -> list[bpy.types.Object]:
             canopy(0.55, 1.00, 0.72, 0.98, 1.60),
             canopy(1.30, 0.98, 0.72, 0.98, 1.62),
             canopy(1.60, 0.90, 0.50, 0.98, 1.45),
-            canopy(3.10, 0.40, 0.16, 0.72, 0.84),
+            canopy(3.85, 0.40, 0.16, 0.72, 0.84),
         ],
         ["glass", "glass", "glass", "cream"],
         start="glass",
@@ -239,21 +262,20 @@ def build(material) -> list[bpy.types.Object]:
     )
 
     # Tampa do hopper, escapamentos, corta-fio na frente do para-brisa.
-    air.box((0, -1.15, 0.98), (0.62, 0.80, 0.14), "yellow")
+    air.box((0, -0.62, 1.00), (0.62, 0.50, 0.10), "cream")
     for side in (-1, 1):
-        air.box((side * 0.55, -2.05, -0.05), (0.10, 0.28, 0.10), "dark")
+        air.tube((side * 0.50, -1.15, -0.14), (side * 0.56, -0.90, -0.22), 0.11, "tire")
     air.tube((0, -0.12, 1.00), (0, 0.05, 1.78), 0.035, "dark", height=0.12)
     # Cabo defletor: do corta-fio ao topo da deriva.
-    air.tube((0, 0.05, 1.78), (0, 3.72, 2.02), 0.025, "dark")
+    air.tube((0, 0.05, 1.78), (0, 4.61, 2.02), 0.025, "dark")
 
     # Asa: miolo inteiro de -3.1 a 3.1 (com o diedro quebrando no meio),
     # pontas com o aileron recortado.
     s_full = [0.0, 0.04, 0.15, 0.35, 0.60, AILERON_HINGE, 1.0]
     s_out = [0.0, 0.04, 0.15, 0.35, 0.60, AILERON_HINGE]
-    air.loft([wing_ring(x, s_full) for x in (-3.1, 0.0, 3.1)], "yellow", start="yellow", end="yellow")
+    air.loft([wing_ring(x, s_full) for x in (-3.1, 0.0, 3.1)], "cream", start="cream", end="cream")
     for side in (-1, 1):
-        xs = (side * 3.1, side * HALF_SPAN)
-        air.loft([wing_ring(x, s_out) for x in xs], "yellow", start="yellow", end="green")
+        air.loft([wing_ring(x, s_out) for x in (side * 3.1, side * HALF_SPAN)], "cream", start="cream", end="green")
 
     # Ailerons, cada um com origem na dobradiça, perto da raiz.
     s_ail = [AILERON_HINGE, 0.88, 1.0]
@@ -261,18 +283,18 @@ def build(material) -> list[bpy.types.Object]:
     for side, name in ((-1, "aileron-right"), (1, "aileron-left")):
         part = Part()
         xs = (side * 3.15, side * (HALF_SPAN - 0.05))
-        part.loft([wing_ring(x, s_ail) for x in xs], "yellow", start="yellow", end="yellow")
+        part.loft([wing_ring(x, s_ail) for x in xs], "cream", start="cream", end="cream")
         pivot = wing_point(xs[0], AILERON_HINGE, 0.0)
         objects.append(part.to_object(name, material, pivot))
 
-    # Empenagem horizontal: estabilizador fixo e profundor com dobradiça em y=3.85.
+    # Empenagem horizontal: estabilizador fixo e profundor com dobradiça em y=4.60.
     def stab_point(x, s, zrel):
         f = abs(x) / 1.9
-        le, c = 3.25 + 0.15 * f, 0.95 - 0.30 * f
+        le, c = 4.00 + 0.15 * f, 0.95 - 0.30 * f
         return (x, le + s * c, 0.55 + zrel * c)
     def stab_hinge(x):
         f = abs(x) / 1.9
-        return (3.85 - (3.25 + 0.15 * f)) / (0.95 - 0.30 * f)
+        return (4.60 - (4.00 + 0.15 * f)) / (0.95 - 0.30 * f)
     def stab_ring(x, lo, hi, us):
         s_list = [lo(x) + (hi(x) - lo(x)) * u for u in us]
         upper = [(s, naca_half(s, 0.09)) for s in s_list]
@@ -281,39 +303,48 @@ def build(material) -> list[bpy.types.Object]:
     zero = lambda x: 0.0
     one = lambda x: 1.0
     air.loft([stab_ring(x, zero, stab_hinge, [0.0, 0.1, 0.35, 0.7, 1.0]) for x in (-1.9, 0.0, 1.9)],
-             "yellow", start="yellow", end="yellow")
+             "cream", start="cream", end="cream")
     part = Part()
     part.loft([stab_ring(x, stab_hinge, one, [0.0, 0.5, 1.0]) for x in (-1.9, 0.0, 1.9)],
-              "yellow", start="yellow", end="yellow")
-    objects.append(part.to_object("elevator", material, (0, 3.85, 0.55)))
+              "cream", start="cream", end="cream")
+    objects.append(part.to_object("elevator", material, (0, 4.60, 0.55)))
 
-    # Deriva e leme (dobradiça em y=3.92).
+    # Deriva e leme (dobradiça em y=4.67), com o topo redondo como na arte:
+    # no último meio metro os bordos de ataque e de fuga curvam até a dobradiça.
+    FIN_HINGE, FIN_BASE, FIN_TOP = 4.67, 0.55, 2.05
+    def fin_edges(z):
+        f = (z - FIN_BASE) / (FIN_TOP - FIN_BASE)
+        le, te = 3.75 + 0.62 * f, 3.75 + 0.62 * f + 1.20 - 0.60 * f
+        u = max(0.0, (z - 1.45) / (FIN_TOP - 1.45))
+        k = max(0.14, math.sqrt(max(0.0, 1 - u * u)))
+        return FIN_HINGE - (FIN_HINGE - le) * k, FIN_HINGE + (te - FIN_HINGE) * k
     def fin_point(z, s, xrel):
-        f = (z - 0.55) / 1.5
-        le, c = 3.00 + 0.62 * f, 1.20 - 0.60 * f
+        le, te = fin_edges(z)
+        c = te - le
         return (xrel * c, le + s * c, z)
     def fin_hinge(z):
-        f = (z - 0.55) / 1.5
-        return (3.92 - (3.00 + 0.62 * f)) / (1.20 - 0.60 * f)
+        le, te = fin_edges(z)
+        return (FIN_HINGE - le) / (te - le)
     def fin_ring(z, lo, hi, us):
         s_list = [lo(z) + (hi(z) - lo(z)) * u for u in us]
         upper = [(s, naca_half(s, 0.10)) for s in s_list]
         lower = [(s, -naca_half(s, 0.10)) for s in reversed(s_list) if naca_half(s, 0.10) >= 1e-4]
         return [fin_point(z, s, xr) for s, xr in upper + lower]
-    air.loft([fin_ring(z, zero, fin_hinge, [0.0, 0.1, 0.35, 0.7, 1.0]) for z in (0.55, 2.05)],
+    fin_z = (0.55, 1.45, 1.70, 1.88, 2.00, 2.05)
+    air.loft([fin_ring(z, zero, fin_hinge, [0.0, 0.1, 0.35, 0.7, 1.0]) for z in fin_z],
              "cream", start="cream", end="green")
     part = Part()
-    part.loft([fin_ring(z, fin_hinge, one, [0.0, 0.5, 1.0]) for z in (0.55, 2.05)],
+    part.loft([fin_ring(z, fin_hinge, one, [0.0, 0.5, 1.0]) for z in fin_z],
               "green", start="green", end="green")
-    objects.append(part.to_object("rudder", material, (0, 3.92, 0.55)))
+    objects.append(part.to_object("rudder", material, (0, 4.67, 0.55)))
 
     # Trem convencional: pernas de mola, rodas e bequilha.
     for side in (-1, 1):
         air.tube((side * 0.35, -0.70, -0.28), (side * 1.20, -0.85, -1.12), 0.09, "dark", height=0.05)
         air.wheel((side * 1.32, -0.85, -1.15), 0.32, 0.18, "tire")
         air.box((side * 1.43, -0.85, -1.15), (0.04, 0.16, 0.16), "alu")
-    air.tube((0, 3.70, 0.42), (0, 4.00, -0.26), 0.05, "dark")
-    air.wheel((0, 4.02, -0.31), 0.12, 0.07, "tire", sides=6)
+    air.tube((0, 4.45, 0.42), (0, 4.75, -0.26), 0.05, "dark")
+    air.wheel((0, 4.77, -0.31), 0.12, 0.07, "tire", sides=6)
 
     # Sistema de pulverização: bomba de cata-vento sob a barriga, cano até a
     # barra, barra sob o bordo de fuga seguindo o diedro, bicos a cada 48 cm.
@@ -338,13 +369,13 @@ def build(material) -> list[bpy.types.Object]:
     objects.append(air.to_object("airframe", material))
 
     # Hélice bipá com spinner; origem no cubo.
-    hub = (0, -3.08, 0.18)
+    hub = (0, -1.97, 0.18)
     prop = Part()
     prop.loft(
         [
-            [(0.20 * math.cos(a), -3.00, 0.18 + 0.20 * math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]],
-            [(0.13 * math.cos(a), -3.22, 0.18 + 0.13 * math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]],
-            [(0, -3.33, 0.18)],
+            [(0.20 * math.cos(a), -1.89, 0.18 + 0.20 * math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]],
+            [(0.13 * math.cos(a), -2.11, 0.18 + 0.13 * math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]],
+            [(0, -2.22, 0.18)],
         ],
         ["cream", "cream"],
     )
@@ -353,7 +384,7 @@ def build(material) -> list[bpy.types.Object]:
             c, s = math.cos(pitch), math.sin(pitch)
             pts = []
             for dx, dy in ((-width / 2, -0.025), (width / 2, -0.025), (width / 2, 0.025), (-width / 2, 0.025)):
-                pts.append((flip * (dx * c - dy * s), -3.10 + dx * s + dy * c, 0.18 + flip * r))
+                pts.append((flip * (dx * c - dy * s), -1.99 + dx * s + dy * c, 0.18 + flip * r))
             return pts
         prop.loft(
             [section(0.10, 0.15, math.radians(35)), section(0.95, 0.13, math.radians(18)),

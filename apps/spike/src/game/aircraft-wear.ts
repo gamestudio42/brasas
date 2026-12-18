@@ -6,7 +6,7 @@ import * as THREE from 'three';
  * shader, the Carcará Seriema 260's scheme from the owner's reference
  * (art-hud/aviao-4-fases-ref.png), matched to the panel's colours: olive
  * green, a broad cream band down the fuselage, a cream cowl and cream upper
- * wing, green tips, a striped rudder, orange propeller tips. The scheme is
+ * wing, green tips, one cream band on the fin, orange propeller tips. The scheme is
  * drawn by masks on the position in the aircraft's own frame, over the
  * texels that are paint (glass, tyres and black parts keep theirs).
  *
@@ -100,22 +100,22 @@ float wearNoise(vec3 x) {
     vec3 cream = ${lin('#e6cf9a')};
     vec3 colour = olive;
     bool wing = ax > 0.7 && p.z > -3.0 && p.z < 1.6 && p.y < 0.5;
-    bool tail = p.z < -3.2;
+    bool tail = p.z < -3.95;
     // ...a broad cream band down the fuselage, from the cowl to the tail,
     if (!wing && !tail && p.y > 0.08 && p.y < 0.42) colour = cream;
     if (tail && ax < 0.12 && p.y > 0.12 && p.y < 0.36) colour = cream;
     // the cowl cream,
-    if (!wing && p.z > 2.05 && p.z < 3.05) colour = cream;
+    if (!wing && p.z > 1.2 && p.z < 2.4) colour = cream;
     // the wing cream on top, green at the tips,
     if (wing && n.y > 0.3) colour = cream;
     if (wing && ax > 5.2) colour = olive;
-    // the tailplane cream with green tips, the fin and rudder in bands,
+    // the tailplane cream with green tips, the fin and rudder with one band,
     if (tail && ax > 0.15 && p.y < 0.75) colour = ax > 1.45 ? olive : cream;
-    if (tail && ax < 0.15 && p.y > 0.7) colour = mod(floor((p.y - 0.7) / 0.28), 2.0) < 0.5 ? cream : olive;
+    if (tail && ax < 0.15 && p.y > 0.7) colour = p.y > 1.05 && p.y < 1.5 ? cream : olive;
     // and the propeller's tips orange.
     float hub = length(p.xy - vec2(0.0, 0.18));
-    if (p.z > 2.95 && hub > 0.85) colour = ${lin('#e08a1e')};
-    if (p.z > 2.95 && hub <= 0.85 && hub > 0.25) colour = texel;
+    if (p.z > 1.91 && hub > 0.85) colour = ${lin('#e08a1e')};
+    if (p.z > 1.91 && hub <= 0.85 && hub > 0.25) colour = texel;
     diffuseColor.rgb = colour;
   }
   if (uWear > 0.0 && !glass) {
@@ -169,7 +169,7 @@ export function wearObject(object: THREE.Object3D): void {
 
 const PUFFS = 40;
 /** Where the exhaust is, in the model's frame: low on the cowl's right side (the pilot's right is -X). */
-const EXHAUST = new THREE.Vector3(-0.5, -0.12, 2.3);
+const EXHAUST = new THREE.Vector3(-0.56, -0.22, 0.9);
 const LIFE = 1.4;
 
 /**

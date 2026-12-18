@@ -259,13 +259,13 @@ const lamp = (colour: number, x: number, y: number, z: number, size = 0.3): THRE
 };
 // The model's +X is the pilot's left. Where aircraft-ag.glb has them (owner, 13/12: they floated
 // a metre over the wings, set for an older model): the wingtips end at x 6.25, y 0.4 to 0.6, z -1.1
-// to 0.4; the rudder's top is at y 2.05 and its trailing edge at z -4.22; the cowl's front at z 3.
+// to 0.4; the rudder's top is at y 2.05 and its trailing edge at z -4.97; the cowl's front at z 1.87 (the short nose, 18/12).
 lamp(0xff2a1a, 6.3, 0.5, 0.1);
 lamp(0x2aff5a, -6.3, 0.5, 0.1);
-lamp(0xffffff, 0, 1.85, -4.28, 0.22);
+lamp(0xffffff, 0, 1.85, -4.95, 0.22);
 const strobes = [lamp(0xffffff, 6.3, 0.5, -0.6, 0.2), lamp(0xffffff, -6.3, 0.5, -0.6, 0.2)];
 /** The landing light: burnt out on the worn aircraft (conservation.ts), and its beam with it. */
-const landingLamp = lamp(0xfff4d0, 0, -0.3, 2.95, 0.24);
+const landingLamp = lamp(0xfff4d0, 0, -0.3, 1.91, 0.24);
 const beam = new THREE.Mesh(
   new THREE.ConeGeometry(5, 44, 12, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
@@ -273,7 +273,7 @@ const beam = new THREE.Mesh(
 // The cone's tip at the light, opening ahead and a little down.
 beam.geometry.translate(0, -22, 0);
 beam.rotation.x = -Math.PI / 2 + 0.12;
-beam.position.set(0, -0.3, 3.05);
+beam.position.set(0, -0.3, 2.01);
 navLights.add(beam);
 plane.add(navLights);
 

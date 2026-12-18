@@ -143,14 +143,14 @@ function deflect(surface: Surface | undefined, wanted: number, dt: number): void
 /**
  * The tail on its wheel (owner, 13/12: on the ground the tail wheel did not touch).
  * The Seriema is a tail-dragger: stopped and rolling slowly she sits on the main
- * wheels and the tail wheel, the nose 11.5 degrees up (read from aircraft-ag.glb:
- * main wheels at z 0.97, y -1.446; tail wheel at z -4.02, y -0.43). The physics
+ * wheels and the tail wheel, the nose 10 degrees up (read from aircraft-ag.glb:
+ * main wheels at z 0.97, y -1.446; tail wheel at z -4.77, y -0.43; the tail 0.75 m longer, 18/12). The physics
  * keeps her level; this is the look alone. With speed on the roll the tail comes
  * up (15 to 30 m/s, well before the 42 of the lift-off), and in the air it is gone.
  * Turned about the main wheels' contact, so they stay on the ground.
  */
 const propellerSpin = new WeakMap<THREE.Object3D, number>();
-export const TAIL_DOWN = Math.atan2(1.016, 4.99);
+export const TAIL_DOWN = Math.atan2(1.016, 5.74);
 export const MAIN_WHEELS = new THREE.Vector3(0, -1.446, 0.97);
 const tailState = new WeakMap<THREE.Object3D, number>();
 const pivot = new THREE.Vector3();
