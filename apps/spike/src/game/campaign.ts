@@ -1,3 +1,5 @@
+import { boostAfter, readBoost, type Boost } from './meals.ts';
+
 /**
  * The campaign: who plays, the mission, and the pilot's licence.
  *
@@ -97,11 +99,17 @@ export interface Campaign {
   done: number[];
   /** The days without flying already told (game/off-days.ts keys: "oficina-1986-14"). */
   offDays: string[];
+  /** Tonight's dinner so far (game/meals.ts). */
+  ate: 'nada' | 'simples' | 'do-dia';
+  /** He chose to sleep without dinner. */
+  hungry: boolean;
+  /** Today's boost, from last night's dinner, or the hungry night's penalty. */
+  boost: Boost | null;
 }
 
 /** A new game: the hiring test. */
 export function newCampaign(): Campaign {
-  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [] };
+  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null };
 }
 
 /**
@@ -109,7 +117,7 @@ export function newCampaign(): Campaign {
  * field) is a game already past the test: licence in hand, free play.
  */
 export function readCampaign(value: unknown): Campaign {
-  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [] };
+  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null };
   const raw = value as Partial<Campaign>;
   const mission: Mission = raw.mission === 'teste' ? 'teste' : 'livre';
   const licence = raw.licence === true || mission === 'livre';
@@ -124,6 +132,9 @@ export function readCampaign(value: unknown): Campaign {
     done: Array.isArray(raw.done) ? raw.done.filter((n): n is number => Number.isInteger(n) && n >= 0) : raw.passed === true || mission === 'livre' ? [0] : [],
     offDays: Array.isArray(raw.offDays) ? raw.offDays.filter((key): key is string => typeof key === 'string') : [],
     flightSeconds: typeof raw.flightSeconds === 'number' && Number.isFinite(raw.flightSeconds) ? Math.max(0, raw.flightSeconds) : 0,
+    ate: raw.ate === 'simples' || raw.ate === 'do-dia' ? raw.ate : 'nada',
+    hungry: raw.hungry === true,
+    boost: readBoost(raw.boost),
   };
 }
 
@@ -159,6 +170,14 @@ export function nextContract(campaign: Campaign, count: number, from: number, op
     if (open(index)) return index;
   }
   return (from + 1) % count;
+}
+
+/** The night over: tomorrow's boost from tonight's dinner (game/meals.ts), and a new evening. */
+export function turnNight(campaign: Campaign, day: number): Boost | null {
+  campaign.boost = campaign.ate === 'nada' ? (campaign.hungry ? 'fome' : null) : boostAfter({ ate: campaign.ate, day });
+  campaign.ate = 'nada';
+  campaign.hungry = false;
+  return campaign.boost;
 }
 
 /** At the base after passing: the licence handed over, the test over. True when it happened now. */

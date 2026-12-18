@@ -238,8 +238,12 @@ export interface HangarDeps {
   toggleMusic?(): boolean;
   /** The weather (world/weather.ts): today's and tomorrow's forecast lines, and tomorrow's date. */
   forecast?(): { today: string[]; tomorrow: string[]; date: string; read?: { today: Reading; tomorrow: Reading } };
-  /** The house in the village: the day ends here. */
-  sleep(): void;
+  /** The house in the village: the day ends here (`hungry`: without dinner, by choice). */
+  sleep(hungry?: boolean): void;
+  /** Whether he has had dinner tonight (game/meals.ts). */
+  ate?(): boolean;
+  /** Tonight's plate of the day: its name, its boost and what it does. */
+  plate?(): { name: string; boost: string; effect: string };
   /** The money (game/economy.ts): cash, debt, the bar's tab, what the co-op owes. */
   money(): { cash: number; debt: number; tab: number; owed: number };
   /** The bench's bill, a price per damage, and paying it (the answer, in words). */
@@ -260,8 +264,8 @@ export interface HangarDeps {
   payDebt(value: number): number;
   /** The co-op pays what it owes; the sum. */
   collect(): number;
-  /** A plate on the tab; the tab after it. */
-  eat(): number;
+  /** A plate on the tab, the plain one or the plate of the day; the tab after it. */
+  eat(kind?: 'simples' | 'do-dia'): number;
   /** Pays the tab as far as the cash goes; what was paid. */
   payTab(): number;
   /** A click's sound. */
@@ -463,14 +467,7 @@ export class Hangar {
     else if (place === 'caderneta') this.showSheet(this.ledgerSheet());
     else if (place === 'pagamento') this.showSheet(this.receiptSheet());
     else if (place === 'fiado') this.showSheet(this.tabSheet());
-    else if (place === 'jantar') {
-      const money = deps.money();
-      this.note = {
-        title: L('JANTAR', 'DINNER'),
-        lines: [L('A JANTA DO BAR, TRAZIDA NA MARMITA.', 'DINNER FROM THE BAR, IN A LUNCHBOX.'), L(`FIADO: ${reais(money.tab)} · NO BOLSO: ${reais(money.cash)}`, `TAB: ${reais(money.tab)} · IN POCKET: ${reais(money.cash)}`), L('O PRATO FEITO É R$ 18.', 'THE PLATE OF THE DAY IS R$ 18.')],
-        action: { label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: () => { const tab = deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } },
-      };
-    }
+    else if (place === 'jantar') this.note = this.dinnerNote();
     else if (place === 'tambores') {
       if (this.filling < 0) this.filling = 0;
     } else if (place === 'radio') {
@@ -510,9 +507,21 @@ export class Hangar {
       this.gossip += 1;
       this.note = { title: L('NA MESA DE TRUCO', 'AT THE TRUCO TABLE'), lines: [a, b] };
     } else if (place === 'dormir') {
-      this.hide();
-      deps.sleep();
-      return;
+      // Without dinner, it asks first (owner, 18/12: "aviso e um castigo leve"); it never blocks the night.
+      if (deps.ate && !deps.ate()) {
+        this.note = {
+          title: L('VAI DORMIR COM FOME?', 'GOING TO BED HUNGRY?'),
+          lines: [L('SEM JANTA, ACORDA MEIA HORA MAIS TARDE.', 'NO DINNER, YOU WAKE HALF AN HOUR LATE.')],
+          actions: [
+            { label: L('JANTAR', 'HAVE DINNER'), run: () => { this.note = this.dinnerNote(); } },
+            { label: L('DORMIR ASSIM MESMO', 'SLEEP ANYWAY'), run: () => { this.note = null; this.hide(); deps.sleep(true); } },
+          ],
+        };
+      } else {
+        this.hide();
+        deps.sleep();
+        return;
+      }
     } else if (place === 'igreja') this.note = { title: L('PRAÇA DA IGREJA', 'CHURCH SQUARE'), lines: [L('O SINO BATE A CADA HORA.', 'THE BELL RINGS EVERY HOUR.')] };
     else if (place === 'bancada') this.showSheet(this.benchSheet());
     else if (place === 'comprar') this.showSheet(this.counterSheet());
@@ -1093,6 +1102,29 @@ export class Hangar {
     const y = Math.max(22, place.y - 16);
     card(c, x, y, w, LINE_HEIGHT + 7);
     drawText(c, place.label, x + 5, y + 4, lit ? RED : INK);
+  }
+
+  /** JANTAR at home: the bar's plate in a lunchbox, the plain one or the plate of the day (game/meals.ts). */
+  private dinnerNote(): NonNullable<Hangar['note']> {
+    const deps = this.deps;
+    const money = deps.money();
+    if (deps.ate?.()) return { title: L('JANTAR', 'DINNER'), lines: [L('JÁ JANTOU HOJE. A MARMITA ESTÁ VAZIA.', 'YOU HAD DINNER ALREADY. THE LUNCHBOX IS EMPTY.')] };
+    const plate = deps.plate?.();
+    const enjoy = (tab: number, lines: string[]): void => {
+      this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [...lines, L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] };
+    };
+    return {
+      title: L('JANTAR', 'DINNER'),
+      lines: [
+        L('A JANTA DO BAR, TRAZIDA NA MARMITA.', 'DINNER FROM THE BAR, IN A LUNCHBOX.'),
+        L(`FIADO: ${reais(money.tab)} · NO BOLSO: ${reais(money.cash)}`, `TAB: ${reais(money.tab)} · IN POCKET: ${reais(money.cash)}`),
+        ...(plate ? [L(`PF DO DIA: ${plate.name}, ${reais(ECONOMY.dinnerSpecial)}.`, `PLATE OF THE DAY: ${plate.name}, ${reais(ECONOMY.dinnerSpecial)}.`), L(`AMANHÃ: ${plate.boost} (${plate.effect}).`, `TOMORROW: ${plate.boost} (${plate.effect}).`)] : []),
+      ],
+      actions: [
+        { label: L(`PF SIMPLES, ${reais(ECONOMY.dinner)}`, `PLAIN PLATE, ${reais(ECONOMY.dinner)}`), run: () => enjoy(deps.eat('simples'), [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.')]) },
+        ...(plate ? [{ label: L(`PF DO DIA, ${reais(ECONOMY.dinnerSpecial)}`, `PLATE OF THE DAY, ${reais(ECONOMY.dinnerSpecial)}`), run: () => enjoy(deps.eat('do-dia'), [plate.name + '.', L(`AMANHÃ: ${plate.boost}.`, `TOMORROW: ${plate.boost}.`)]) }] : []),
+      ],
+    };
   }
 
   private drawNote(c: Ctx, note: NonNullable<Hangar['note']>): void {

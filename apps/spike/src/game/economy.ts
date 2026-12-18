@@ -29,6 +29,8 @@ export const ECONOMY = {
   fuelTank: 90,
   /** The bar's plate of the day, on the tab. */
   dinner: 18,
+  /** The plate of the day (game/meals.ts), with its boost for the next day. */
+  dinnerSpecial: 26,
   /** The bench's repairs, by damage (ground.ts). */
   repairs: {
     'trem-torto': 650,

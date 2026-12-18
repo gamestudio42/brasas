@@ -28,7 +28,7 @@ import { Cabin3D } from './game/cabin3d';
 import { GameAudio } from './game/audio';
 import { offDayFor, offDayKey, offDayPanels, seasonYear, type OffDay } from './game/off-days';
 import { END_DAY, LETTERS, authorNote, chapterOf, disclaimer, goalOf, lettersFound, screenPanels, screensFor, storyDone, type SeasonBalance, type StoryEvent } from './game/story';
-import { AIRCRAFT_MODEL, GAME_START, LENT_STAGE, PLAYER, PLAYER_AGE, calendarDate, gameDate, REGISTRATION, TEST_STAGE, contractDone as passTest, deliverLicence, finishContract, markSeen, nextContract, flightHours, newCampaign, offSeasonStart, readCampaign, seasonOf, seasonStart, type Campaign } from './game/campaign';
+import { AIRCRAFT_MODEL, GAME_START, LENT_STAGE, PLAYER, PLAYER_AGE, calendarDate, gameDate, REGISTRATION, TEST_STAGE, contractDone as passTest, deliverLicence, finishContract, markSeen, nextContract, flightHours, newCampaign, offSeasonStart, readCampaign, seasonOf, seasonStart, turnNight, type Campaign } from './game/campaign';
 import { handCursor } from './game/pixel-draw';
 import { PauseScreen } from './game/pause';
 import { clipboardHoldsTime, mapKey } from './game/clipboard-time';
@@ -36,6 +36,7 @@ import { RadioBubble } from './game/radio-bubble';
 import { darkSkippable, stillDark } from './game/dark-screen';
 import { HeightRuler } from './game/height-ruler';
 import { DAY_END, DAY_LATE, DAY_START, dayEnd, forcedLandingLine, workDoneAfterContract } from './game/day';
+import { BOOSTS, dayEndShift, morningStart, overlapCounted, paymentWith, plateOf, shakeWith } from './game/meals';
 import { Hangar, type HangarPlace } from './game/hangar';
 import { PhotoNovel, type Panel } from './game/photo-novel';
 import { FILL_REACH, TRUCKS, TRUCK_BOXES, buildParking, buildStripGear, nearestTruck } from './world/strip-gear';
@@ -654,8 +655,8 @@ const clipboard = new Clipboard({
   stamp: () => cockpit.stampImage,
   ledger: () => ledger,
   pay: () => ({
-    full: contractPay(spray.contractHectares, 1, 0, 0, serviceNow().rate).payment,
-    now: contractPay(spray.contractHectares, spray.coverage, spray.overlap, spray.sensitiveCells, serviceNow().rate).payment,
+    full: paymentWith(contractPay(spray.contractHectares, 1, 0, 0, serviceNow().rate).payment, campaign.boost),
+    now: paymentWith(contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate).payment, campaign.boost),
   }),
   score: () => ({ coverage: spray.coverage, overlap: spray.overlap, drift: spray.driftOff, boomHeight: sprayEffects.height }),
   drawBoomHeight: (c, height, y, x, width) => cockpit.drawBoomHeight(c, height, y, x, width),
@@ -967,7 +968,9 @@ function updateDay(dt: number): void {
   // The clock waits in the hangar, the clipboard and the photo-novels; it runs in the village.
   if ((inHangar && hangar.scene === 'hangar') || clipboardHolds() || photoNovel.open || title.open) return;
   day.minutes += dt * CLOCK_RATE;
-  if (!warned.late && day.minutes >= DAY_LATE && day.minutes < DAY_END) {
+  // FÔLEGO (game/meals.ts): the end of the day's calls come 40 min later.
+  const shifted = day.minutes - dayEndShift(campaign.boost);
+  if (!warned.late && shifted >= DAY_LATE && shifted < DAY_END) {
     warned.late = true;
     cockpit.say([L('JÁ SÃO 15:30. POUSA', "IT'S 15:30 ALREADY. LAND"), L('ANTES DAS 16:20, VIU?', 'BEFORE 16:20, HEAR?')], 16, 'dulce', 'serio');
   }
@@ -975,7 +978,7 @@ function updateDay(dt: number): void {
   const p = aircraft.position;
   const away = Math.hypot(p.x - stand.x, p.z - stand.z);
   if (!warned.end && !testing) {
-    const end = dayEnd({ minutes: day.minutes, inHangar, parkedAtBase: aircraft.reading.stopped && !aircraft.reading.offField && away < HANGAR_REACH });
+    const end = dayEnd({ minutes: shifted, inHangar, parkedAtBase: aircraft.reading.stopped && !aircraft.reading.offField && away < HANGAR_REACH });
     // 16:20 in the air: the wisp out of the cabin and Rosália on the radio; the day ends at 16:30.
     if (end.kind === 'smoke' && !warned.smoke) {
       warned.smoke = true;
@@ -1149,7 +1152,7 @@ function enterHangar(): void {
   advanceContract();
   if (handOverLicence(() => enterHangar())) return;
   if (story('hangar', () => enterHangar())) return;
-  if (day.minutes >= DAY_END || workDone) {
+  if (day.minutes - dayEndShift(campaign.boost) >= DAY_END || workDone) {
     const books = closeBooks();
     photoNovel.play(
       [
@@ -1262,9 +1265,12 @@ function playMorning(then: () => void): boolean {
 function nextDay(): void {
   // The night's fuel top-up is paid too.
   if (fuel < 1) spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), (1 - fuel) * ECONOMY.fuelTank);
+  // Last night's dinner (game/meals.ts): the morning starts earlier, later, or as always.
+  const boost = turnNight(campaign, day.number);
   day.number += 1;
-  day.minutes = DAY_START;
+  day.minutes = morningStart(DAY_START, boost);
   cockpit.hush();
+  if (boost) cockpit.toast(`${BOOSTS[boost].name}: ${BOOSTS[boost].effect}`, 6);
   warned.late = false;
   warned.end = false;
   warned.smoke = false;
@@ -1335,9 +1341,17 @@ const hangar = new Hangar({
     return short > 0 ? L(`CONSERTADO. DONA DULCE ADIANTOU ${reais(short)}.`, `REPAIRED. DONA DULCE ADVANCED ${reais(short)}.`) : L(`CONSERTADO POR ${reais(bill.total)}.`, `REPAIRED FOR ${reais(bill.total)}.`);
   },
   collect: () => collect(ledger, day.number),
-  eat: () => {
-    onTab(ledger, day.number, L('PRATO FEITO', 'PLATE OF THE DAY'), ECONOMY.dinner);
+  eat: (kind = 'simples') => {
+    // The plain plate fills him up; the plate of the day (game/meals.ts) leaves tomorrow's boost.
+    if (kind === 'do-dia') onTab(ledger, day.number, L(`PF DO DIA: ${plateOf(day.number).name}`, `PLATE OF THE DAY: ${plateOf(day.number).name}`), ECONOMY.dinnerSpecial);
+    else onTab(ledger, day.number, L('PRATO FEITO', 'PLATE OF THE DAY'), ECONOMY.dinner);
+    if (campaign.ate !== 'do-dia') campaign.ate = kind;
     return ledger.tab;
+  },
+  ate: () => campaign.ate !== 'nada',
+  plate: () => {
+    const boost = BOOSTS[plateOf(day.number).boost];
+    return { name: plateOf(day.number).name, boost: boost.name, effect: boost.effect };
   },
   payTab: () => payTab(ledger, day.number),
   click: () => audio?.click(),
@@ -1376,11 +1390,13 @@ const hangar = new Hangar({
     grabMouse();
   },
   clipboard: () => toggleClipboard(true, 'salvar'),
-  sleep: function sleepAtHome(): void {
-    if (story('dormir-casa', () => sleepAtHome())) return;
+  sleep: function sleepAtHome(hungry = false): void {
+    if (hungry) campaign.hungry = true;
+    if (story('dormir-casa', () => sleepAtHome(hungry))) return;
     const books = closeBooks();
+    const night = campaign.ate === 'nada' ? L(`O ${PLAYER.first} VAI DORMIR COM FOME.`, `${PLAYER.first} GOES TO BED HUNGRY.`) : L(`O ${PLAYER.first} JANTA E VAI DORMIR.`, `${PLAYER.first} HAS DINNER AND GOES TO BED.`);
     photoNovel.play(
-      [{ scene: 'sunset', art: 'fim-dia-casa', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), L(`O ${PLAYER.first} JANTA E VAI DORMIR.`, `${PLAYER.first} HAS DINNER AND GOES TO BED.`)] }],
+      [{ scene: 'sunset', art: 'fim-dia-casa', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), night] }],
       () => endOfDayReceipt(books, 'casa'),
     );
   },
@@ -1497,7 +1513,8 @@ function showResult(): void {
   const coverage = spray.coverage;
   const overlap = spray.overlap;
   const hectares = spray.hectares;
-  const { quality, payment } = contractPay(spray.contractHectares, coverage, overlap, spray.sensitiveCells, serviceNow().rate);
+  const { quality, payment: paid } = contractPay(spray.contractHectares, coverage, overlapCounted(overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate);
+  const payment = paymentWith(paid, campaign.boost);
   card.innerHTML = `<div style="border:1px solid rgb(233 227 210 / 22%);border-radius:6px;padding:22px 34px;background:rgb(16 22 26 / 92%)">
     <div style="letter-spacing:.18em;color:#d9a441;margin-bottom:12px">PASSAGEM ENCERRADA</div>
     <div style="min-width:280px;text-align:left;display:inline-block">
@@ -2674,7 +2691,9 @@ function updateWorld(dt: number): void {
   if (!contractDone && spray.coverage >= 0.9) contractDone = !testing && campaign.done.includes(contractIndex);
   if (!contractDone && spray.coverage >= 0.9) {
     contractDone = true;
-    const pay = contractPay(spray.contractHectares, spray.coverage, spray.overlap, spray.sensitiveCells, serviceNow().rate);
+    const counted = contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate);
+    // Last night's plate of the day (game/meals.ts): a sharp eye, smooth talk.
+    const pay = { quality: counted.quality, payment: paymentWith(counted.payment, campaign.boost) };
     // The test plot pays nothing and is no order of the round: the tutorial says what comes next.
     const testPlot = contractIndex === TEST_CONTRACT;
     if (testPlot) {
@@ -2788,7 +2807,7 @@ function updateWorld(dt: number): void {
   sitOnTail(plane, aircraft.reading, dt);
   // The worn airframe shakes: a buzz with the throttle and a jolt now and then.
   // The rain's gusts shake it too.
-  const bumpy = aircraft.vibration + (aircraft.reading.onGround ? 0 : 0.9 * rain.amount);
+  const bumpy = shakeWith(aircraft.vibration + (aircraft.reading.onGround ? 0 : 0.9 * rain.amount), campaign.boost);
   shaking = shake(aircraft.shakeTime, bumpy, aircraft.reading.throttle);
   if (bumpy > 0) {
     plane.position.add(shakeOffset.set(shaking.x, shaking.y, shaking.z).applyQuaternion(plane.quaternion));
