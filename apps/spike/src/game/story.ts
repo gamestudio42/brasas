@@ -67,8 +67,24 @@ export interface StoryFacts {
   licence: boolean;
   /** The MVP's end has been seen. */
   ended?: boolean;
-  /** The milestones of act 2 reached (0 to 3): each one opens the next chapter, 6 to 8. */
+  /** The milestones of act 2 reached (0 to 3): each one opens the next chapter, 6 to 8 (act2Of). */
   act2?: number;
+  /** What happened that the act 2 screens wait on (campaign.milestones): 'arlindo-pagou'. */
+  milestones?: readonly string[];
+}
+
+/** The screens that close each of act 2's chapters (5 to 7): seen, they open the next. */
+const ACT2_CLOSES = [14] as const;
+
+/** The act 2 milestones reached, from the screens seen. */
+export function act2Of(seen: readonly number[]): number {
+  return ACT2_CLOSES.filter((n) => seen.includes(n)).length;
+}
+
+/** Whether a farm of act 2 is open (its orders on the board): Boa Esperança from Seu Arlindo's call, screen 13. */
+export function farmOpen(farm: string, seen: readonly number[]): boolean {
+  if (farm === 'boaesperanca') return seen.includes(13);
+  return true;
 }
 
 /** The chapter the game is in. */
@@ -103,6 +119,11 @@ export function screensFor(event: StoryEvent, facts: StoryFacts, seen: readonly 
   if (event === 'dia' && facts.licence && facts.day >= 2) want.push(5);
   // The first morning of the off-season: the season's balance, then the dry months.
   if (event === 'dia' && facts.licence && facts.day >= offSeasonStart(1)) want.push(11, 12);
+  // The 2nd season's first morning: the phone rings at the bar (Seu Arlindo, Boa Esperança).
+  const second = seasonOf(facts.day);
+  if (event === 'dia' && facts.licence && (second.season >= 2 && !second.offSeason)) want.push(13);
+  // Back at the base with Seu Arlindo's corn done: he pays, partly in kind. Chapter 5 closes.
+  if (event === 'hangar' && facts.licence && facts.milestones?.includes('arlindo-pagou')) want.push(14);
   if (event === 'voar' && facts.licence) want.push(6);
   if (event === 'ferro-velho' && facts.licence) want.push(7);
   if (event === 'dormir-casa' && facts.licence) want.push(8);
@@ -345,6 +366,22 @@ export function screenPanels(n: number, name: string, registration: string, bala
         s('night', 'juvenal', 'orgulhoso', L('UMA SAFRA INTEIRA, DONA. E O SERIEMA AINDA INTEIRO.', 'A WHOLE SEASON, MA\'AM. AND THE SERIEMA STILL IN ONE PIECE.')),
       ];
     }
+    case 13:
+      return [
+        s('plain', 'rosalia', 'fofocando', L('BRASA! TELEFONE PRA VOCÊ, DA BOA ESPERANÇA!', 'BRASA! A CALL FOR YOU, FROM BOA ESPERANÇA!')),
+        s('plain', 'juvenal', 'surpreso', L('ALÔ? SEU ARLINDO? PULVERIZAR O MILHO?', 'HELLO? SEU ARLINDO? SPRAY THE CORN?')),
+        s('plain', 'arlindo', 'falando', L('O SERVIÇO É PEQUENO, MAS O PAGAMENTO É GARANTIDO!', 'THE JOB IS SMALL, BUT THE PAY IS GUARANTEED!')),
+        s('plain', 'arlindo', 'desculpa', L('...MAIS OU MENOS GARANTIDO.', '...MORE OR LESS GUARANTEED.')),
+        s('plain', 'rosalia', 'rindo', L('ANOTEI: BOA ESPERANÇA, A LESTE DO KAMINSKI.', 'NOTED: BOA ESPERANÇA, EAST OF THE KAMINSKIS.'), L('JÁ ESTÁ NO QUADRO.', "IT'S ON THE BOARD.")),
+      ];
+    case 14:
+      return [
+        s('plain', 'arlindo', 'rindo', L(`FICOU UMA BELEZA, SEU ${name}!`, `IT CAME OUT BEAUTIFUL, SEU ${name}!`)),
+        s('plain', 'arlindo', 'desculpa', L('O DINHEIRO... VEIO UMA PARTE.', 'THE MONEY... PART OF IT CAME.'), L('O RESTO É ESSE PORQUINHO GORDO.', 'THE REST IS THIS FAT LITTLE PIG.')),
+        s('plain', 'juvenal', 'envergonhado', L('E O QUE EU FAÇO COM UM PORCO, SEU ARLINDO?', 'AND WHAT DO I DO WITH A PIG, SEU ARLINDO?')),
+        s('plain', 'arlindo', 'rindo', L('E TRÊS SACOS DE ARROZ! É DE CORAÇÃO, HEIN!', 'AND THREE SACKS OF RICE! FROM THE HEART!')),
+        s('plain', undefined, undefined, L('O NOME DO BRASA COMEÇA A CORRER NA PRAÇA.', "BRASA'S NAME STARTS GOING ROUND TOWN.")),
+      ];
     case 12:
       return [
         s('plain', undefined, undefined, L('MAIO A AGOSTO DE 1987: A ENTRESSAFRA.', 'MAY TO AUGUST 1987: THE OFF-SEASON.'), L('SEM SOJA NO CHÃO. SÓ O MILHO SAFRINHA E O PASTO SECO.', 'NO SOY IN THE GROUND. JUST THE WINTER CORN AND THE DRY PASTURE.')),

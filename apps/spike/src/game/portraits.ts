@@ -19,7 +19,7 @@ export type Mood = 'neutro' | 'alegre' | 'rindo' | 'serio' | 'bravo' | 'surpreso
 /** A line's expression: a mood, or one of the speaker's own (SHEETS). */
 export type Expression = Mood | string;
 
-export type Character = 'juvenal' | 'dulce' | 'rosalia' | 'ozias' | 'bile' | 'haroldo' | 'cida' | 'bar' | 'kaminski' | 'vidal' | 'tiao' | 'nenem' | 'mulher';
+export type Character = 'juvenal' | 'dulce' | 'rosalia' | 'ozias' | 'bile' | 'haroldo' | 'cida' | 'bar' | 'kaminski' | 'vidal' | 'tiao' | 'nenem' | 'mulher' | 'arlindo' | 'ingrid' | 'takeda' | 'moura';
 
 /**
  * Each sheet's cells, left to right and top to bottom, as the prompts ask
@@ -40,6 +40,11 @@ export const SHEETS: Record<Character, readonly string[]> = {
   tiao: ['neutro', 'falando', 'animado', 'cansado'],
   nenem: ['neutro', 'falando', 'animado', 'cansado'],
   mulher: ['neutro', 'falando', 'brava', 'rindo'],
+  // The long campaign's clients (18/12).
+  arlindo: ['neutro', 'falando', 'desculpa', 'rindo'],
+  ingrid: ['neutro', 'falando', 'desaprovando', 'satisfeita'],
+  takeda: ['neutro', 'falando', 'preocupado', 'aprovando'],
+  moura: ['neutro', 'falando', 'impaciente', 'rindo'],
 };
 
 /** For each person, the face of theirs nearest each mood (a mood missing here is 'neutro'). */
@@ -57,6 +62,10 @@ const NEAREST: Record<Character, Partial<Record<Mood, string>>> = {
   tiao: { alegre: 'animado', rindo: 'animado', surpreso: 'animado', serio: 'cansado', preocupado: 'cansado', bravo: 'cansado' },
   nenem: { alegre: 'animado', rindo: 'animado', surpreso: 'animado', serio: 'cansado', preocupado: 'cansado', bravo: 'cansado' },
   mulher: { alegre: 'rindo', rindo: 'rindo', serio: 'brava', bravo: 'brava', surpreso: 'brava', preocupado: 'brava' },
+  arlindo: { alegre: 'rindo', rindo: 'rindo', serio: 'desculpa', preocupado: 'desculpa', surpreso: 'desculpa', pensativo: 'desculpa' },
+  ingrid: { alegre: 'satisfeita', rindo: 'satisfeita', serio: 'desaprovando', bravo: 'desaprovando', surpreso: 'desaprovando', preocupado: 'desaprovando', pensativo: 'desaprovando' },
+  takeda: { alegre: 'aprovando', rindo: 'aprovando', serio: 'preocupado', bravo: 'preocupado', preocupado: 'preocupado', pensativo: 'preocupado' },
+  moura: { alegre: 'rindo', rindo: 'rindo', serio: 'impaciente', bravo: 'impaciente', preocupado: 'impaciente', pensativo: 'impaciente' },
 };
 
 export interface CastMember {
@@ -80,6 +89,10 @@ export const CAST: Record<Character, CastMember> = {
   tiao: { name: 'TIÃO', side: 'right' },
   nenem: { name: 'NENÉM', side: 'right' },
   mulher: { name: L('A MULHER', 'THE WOMAN'), side: 'right' },
+  arlindo: { name: 'SEU ARLINDO', side: 'right' },
+  ingrid: { name: 'DONA INGRID', side: 'right' },
+  takeda: { name: 'SEU TAKEDA', side: 'right' },
+  moura: { name: 'SEU MOURA', side: 'right' },
 };
 
 /** The face of `who`'s sheet for `wanted`: their own if they have it, else the nearest to the mood. */

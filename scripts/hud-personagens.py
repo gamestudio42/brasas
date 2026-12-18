@@ -112,6 +112,10 @@ SHEETS = {
     'tiao': ['neutro', 'falando', 'animado', 'cansado'],
     'nenem': ['neutro', 'falando', 'animado', 'cansado'],
     'mulher': ['neutro', 'falando', 'brava', 'rindo'],
+    'arlindo': ['neutro', 'falando', 'desculpa', 'rindo'],
+    'ingrid': ['neutro', 'falando', 'desaprovando', 'satisfeita'],
+    'takeda': ['neutro', 'falando', 'preocupado', 'aprovando'],
+    'moura': ['neutro', 'falando', 'impaciente', 'rindo'],
 }
 # A mouth sheet's cells, in order (game/portraits.ts, MOUTHS).
 MOUTHS = ['repouso', 'a', 'e', 'i', 'o', 'u', 'mbp', 'fv']

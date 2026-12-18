@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, END_DAY, LETTERS, authorNote, chapterOf, disclaimer, goalOf, lettersFound, screenPanels, screensFor, storyDone, type StoryFacts } from '../src/game/story.ts';
+import { CHAPTERS, END_DAY, LETTERS, act2Of, authorNote, chapterOf, disclaimer, farmOpen, goalOf, lettersFound, screenPanels, screensFor, storyDone, type StoryFacts } from '../src/game/story.ts';
 import { SHEETS } from '../src/game/portraits.ts';
 
 const facts = (over: Partial<StoryFacts> = {}): StoryFacts => ({ day: 1, stage: 3, debt: 18000, licence: false, ...over });
@@ -37,7 +37,7 @@ test('the end: as new and nothing owed', () => {
 });
 
 test('every screen has its lines, its speakers in the cast, short enough for a balloon', () => {
-  for (let n = 1; n <= 12; n += 1) {
+  for (let n = 1; n <= 14; n += 1) {
     const panels = screenPanels(n, 'JUVENAL', 'AB-0427', { earned: 41250, spent: 23800, debt: 2300, hours: '61,5', best: 'CHAPADÃO F1 A F3' });
     assert.ok(panels.length > 0, `screen ${n}`);
     for (const panel of panels) {
@@ -46,7 +46,7 @@ test('every screen has its lines, its speakers in the cast, short enough for a b
       for (const line of panel.lines) assert.ok(line.length <= 64, `${n}: ${line}`);
     }
   }
-  assert.deepEqual(screenPanels(13, 'X', 'Y'), []);
+  assert.deepEqual(screenPanels(15, 'X', 'Y'), []);
 });
 
 test('the clues of Dona Dulce\'s secret come with the chapters and the season', () => {
@@ -92,4 +92,17 @@ test('the balance tells the debt carried over, or that nothing is owed', () => {
   const clear = screenPanels(11, 'JUVENAL', 'AB-0427', { earned: 1, spent: 1, debt: 0, hours: '1,0', best: 'T1' });
   assert.ok(clear.some((p) => p.lines.includes('T1')));
   assert.ok(!clear.some((p) => p.lines.some((l) => l.includes('SEM JUROS'))));
+});
+
+test('act 2 opens with Seu Arlindo on the phone, and his pay in kind closes chapter 5', () => {
+  const lic = { licence: true, stage: 3, debt: 0 };
+  assert.deepEqual(screensFor('dia', facts({ ...lic, day: 41 }), [5, 11, 12]), [], 'not in the off-season');
+  assert.deepEqual(screensFor('dia', facts({ ...lic, day: 42 }), [5, 11, 12]), [13]);
+  assert.ok(!farmOpen('boaesperanca', [5, 11, 12]));
+  assert.ok(farmOpen('boaesperanca', [13]));
+  assert.deepEqual(screensFor('hangar', facts({ ...lic, day: 44 }), [9, 10, 13]), []);
+  assert.deepEqual(screensFor('hangar', facts({ ...lic, day: 44, milestones: ['arlindo-pagou'] }), [9, 10, 13]), [14]);
+  assert.equal(act2Of([13]), 0);
+  assert.equal(act2Of([13, 14]), 1);
+  assert.equal(chapterOf(facts({ ...lic, day: 44, act2: act2Of([13, 14]) })).n, 6);
 });

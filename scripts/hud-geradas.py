@@ -72,7 +72,13 @@ SHEETS = {
     'vidal': 'vidal expressoes',
     'tiao': 'tiao expressoes',
     'nenem': 'nene expressoes',
+    # The long campaign's clients (docs/arte/geracao/prompts/LOTE-18-12.md, R1 to R4).
+    'arlindo': '../../referencia/personagens/arlindo expressoes',
+    'ingrid': '../../referencia/personagens/ingrid-expressoes',
+    'takeda': 'takeda expressoes',
+    'moura': 'seu moura',
 }
+NEW_SHEETS = ('arlindo', 'ingrid', 'takeda', 'moura')
 MOUTHS = {'juvenal': 'juvenal bocas', 'dulce': 'dulce bocas', 'rosalia': 'roslia vozes'}
 # Who is drawn looking the wrong way, to be mirrored (none: Juvenal came looking right, as asked).
 MIRRORED: set[str] = set()
@@ -515,6 +521,13 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['eventos']:
         events()
         boards()
+        raise SystemExit
+    if sys.argv[1:] == ['retratos-novos']:
+        folder = ART / 'retratos'
+        for who in NEW_SHEETS:
+            faces = [face.resize((CELL, CELL), Image.Resampling.LANCZOS) for face in cells(GEN / f'{SHEETS[who]}.png')]
+            on_magenta(sheet_of(faces)).save(folder / f'{who}.png', optimize=True)
+            print(who, len(faces), 'faces')
         raise SystemExit
     if sys.argv[1:] == ['fotonovela-2']:
         pictures(ACT2_SCREENS, 'fotonovela', 'tela-{}.png')

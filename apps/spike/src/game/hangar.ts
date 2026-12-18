@@ -147,7 +147,7 @@ export const INSIDE_PLACES: Record<Inside, readonly Place[]> = {
     { id: 'dormir', label: L('DORMIR: FIM DO DIA', 'SLEEP: END THE DAY'), x: 466, y: 178, w: 174, h: 150 },
     { id: 'jantar', label: L('JANTAR', 'DINNER'), x: 46, y: 228, w: 154, h: 128 },
     { id: 'album', label: L('ÁLBUM: SALVAR E CARREGAR', 'ALBUM: SAVE AND LOAD'), x: 484, y: 57, w: 134, h: 91 },
-    { id: 'cozinhar', label: L('COZINHAR', 'COOK'), x: 167, y: 142, w: 86, h: 132 },
+    { id: 'cozinhar', label: L('FOGÃO A LENHA', 'WOOD STOVE'), x: 167, y: 142, w: 86, h: 132 },
     { id: 'previsao', label: L('PREVISÃO DE AMANHÃ', "TOMORROW'S FORECAST"), x: 11, y: 60, w: 151, h: 118 },
     { id: 'radio', label: L('RÁDIO: MÚSICA', 'RADIO: MUSIC'), x: 384, y: 53, w: 57, h: 31 },
     { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 260, y: 100, w: 89, h: 167 },
@@ -189,7 +189,7 @@ const SOON: Partial<Record<HangarPlace, [string, string[]]>> = {
   encomendas: [L('ENCOMENDAS', 'ORDERS'), [L('O QUE VOCÊ PEDIU E QUANDO CHEGA.', 'WHAT YOU ORDERED AND WHEN IT COMES.'), L('EM BREVE.', 'COMING SOON.')]],
   telefone: [L('TELEFONE', 'PHONE'), [L('LIGAR PARA OS FAZENDEIROS.', 'CALL THE FARMERS.'), L('EM BREVE.', 'COMING SOON.')]],
   historico: [L('HISTÓRICO', 'HISTORY'), [L('OS TALHÕES FEITOS E AS NOTAS.', 'THE FIELDS DONE AND THE GRADES.'), L('EM BREVE.', 'COMING SOON.')]],
-  cozinhar: [L('COZINHAR', 'COOK'), [L('O FOGÃO A LENHA AINDA ESTÁ FRIO.', 'THE WOOD STOVE IS STILL COLD.'), L('EM BREVE.', 'COMING SOON.')]],
+  cozinhar: [L('FOGÃO A LENHA', 'WOOD STOVE'), [L('O FOGÃO É SÓ DE ENFEITE.', 'THE STOVE IS JUST FOR SHOW.'), L(`O JUVENAL VIVE DE PF: O JANTAR VEM DO BAR.`, 'JUVENAL LIVES ON THE BAR\'S PLATE: DINNER COMES FROM THERE.')]],
   vendedor: [L('BILÉ, DO FERRO-VELHO', 'BILÉ, FROM THE SCRAPYARD'), [L('ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', "THIS PART? CAME OFF A CONGRESSMAN'S PLANE."), L('O BALCÃO DE PEÇAS ABRE EM BREVE.', 'THE PARTS COUNTER OPENS SOON.')]],
   atendente: [L('CIDA, SECRETÁRIA DA COOPERATIVA', 'CIDA, THE CO-OP SECRETARY'), [L('OS CONTRATOS PASSAM POR AQUI, PILOTO.', 'CONTRACTS GO THROUGH HERE, PILOT.'), L('QUEM ASSINA É O DOUTOR HAROLDO.', 'DR. HAROLDO SIGNS THEM.')]],
 };
@@ -242,6 +242,8 @@ export interface HangarDeps {
   sleep(hungry?: boolean): void;
   /** Whether he has had dinner tonight (game/meals.ts). */
   ate?(): boolean;
+  /** The bar's orelhão (act 2): the lines of who has called. */
+  phone?(): string[];
   /** Tonight's plate of the day: its name, its boost and what it does. */
   plate?(): { name: string; boost: string; effect: string };
   /** The money (game/economy.ts): cash, debt, the bar's tab, what the co-op owes. */
@@ -497,6 +499,7 @@ export class Hangar {
       this.filling = -1;
       deps.entered?.(this.scene);
     } else if (place === 'mapa') deps.contracts();
+    else if (place === 'telefone' && deps.phone) this.note = { title: L('TELEFONE', 'PHONE'), lines: deps.phone() };
     else if (SOON[place]) {
       const [title, lines] = SOON[place]!;
       this.note = { title, lines };

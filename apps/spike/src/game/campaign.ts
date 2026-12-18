@@ -105,11 +105,13 @@ export interface Campaign {
   hungry: boolean;
   /** Today's boost, from last night's dinner, or the hungry night's penalty. */
   boost: Boost | null;
+  /** What happened that act 2's screens wait on (game/story.ts): 'arlindo-pagou'. */
+  milestones: string[];
 }
 
 /** A new game: the hiring test. */
 export function newCampaign(): Campaign {
-  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null };
+  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [] };
 }
 
 /**
@@ -117,7 +119,7 @@ export function newCampaign(): Campaign {
  * field) is a game already past the test: licence in hand, free play.
  */
 export function readCampaign(value: unknown): Campaign {
-  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null };
+  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [] };
   const raw = value as Partial<Campaign>;
   const mission: Mission = raw.mission === 'teste' ? 'teste' : 'livre';
   const licence = raw.licence === true || mission === 'livre';
@@ -135,6 +137,7 @@ export function readCampaign(value: unknown): Campaign {
     ate: raw.ate === 'simples' || raw.ate === 'do-dia' ? raw.ate : 'nada',
     hungry: raw.hungry === true,
     boost: readBoost(raw.boost),
+    milestones: Array.isArray(raw.milestones) ? raw.milestones.filter((key): key is string => typeof key === 'string') : [],
   };
 }
 

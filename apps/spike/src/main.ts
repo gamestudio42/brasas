@@ -27,7 +27,7 @@ import { CABIN_PITCH, CABIN_YAW, Cabin } from './game/cabin';
 import { Cabin3D } from './game/cabin3d';
 import { GameAudio } from './game/audio';
 import { offDayFor, offDayKey, offDayPanels, seasonYear, type OffDay } from './game/off-days';
-import { END_DAY, LETTERS, authorNote, chapterOf, disclaimer, goalOf, lettersFound, screenPanels, screensFor, storyDone, type SeasonBalance, type StoryEvent } from './game/story';
+import { END_DAY, LETTERS, act2Of, authorNote, chapterOf, disclaimer, farmOpen, goalOf, lettersFound, screenPanels, screensFor, storyDone, type SeasonBalance, type StoryEvent } from './game/story';
 import { AIRCRAFT_MODEL, GAME_START, LENT_STAGE, PLAYER, PLAYER_AGE, calendarDate, gameDate, REGISTRATION, TEST_STAGE, contractDone as passTest, deliverLicence, finishContract, markSeen, nextContract, flightHours, newCampaign, offSeasonStart, readCampaign, seasonOf, seasonStart, turnNight, type Campaign } from './game/campaign';
 import { handCursor } from './game/pixel-draw';
 import { PauseScreen } from './game/pause';
@@ -1009,8 +1009,8 @@ let ledger: Ledger = newLedger();
 let campaign: Campaign = newCampaign();
 
 /** What the story needs of the game now (game/story.ts). */
-function storyFacts(): { day: number; stage: number; debt: number; licence: boolean } {
-  return { day: day.number, stage: conservation, debt: ledger.debt, licence: campaign.licence };
+function storyFacts(): { day: number; stage: number; debt: number; licence: boolean; act2: number; milestones: readonly string[] } {
+  return { day: day.number, stage: conservation, debt: ledger.debt, licence: campaign.licence, act2: act2Of(campaign.seen), milestones: campaign.milestones };
 }
 
 /** The 1st season in money, for screen 11 (the balance, the first morning of the off-season). */
@@ -1349,6 +1349,12 @@ const hangar = new Hangar({
     return ledger.tab;
   },
   ate: () => campaign.ate !== 'nada',
+  // The bar's orelhão (act 2): who has called, and what they ask for this month.
+  phone: () => {
+    if (!farmOpen('boaesperanca', campaign.seen)) return [L('NINGUÉM LIGOU AINDA.', 'NOBODY HAS CALLED YET.'), L('A ROSÁLIA AVISA QUANDO TOCAR.', 'ROSÁLIA WILL SAY WHEN IT RINGS.')];
+    const service = serviceFor(BOA_ESPERANCA, gameDate(day.number).month);
+    return [L('SEU ARLINDO, DA BOA ESPERANÇA:', 'SEU ARLINDO, FROM BOA ESPERANÇA:'), service ? L(`QUER ${service.product} NO MILHO.`, `WANTS ${service.product} ON THE CORN.`) : L('ESTE MÊS NÃO TEM SERVIÇO.', 'NO JOB THIS MONTH.'), L('O PEDIDO ESTÁ NO QUADRO DO HANGAR.', "THE ORDER IS ON THE HANGAR'S BOARD.")];
+  },
   plate: () => {
     const boost = BOOSTS[plateOf(day.number).boost];
     return { name: plateOf(day.number).name, boost: boost.name, effect: boost.effect };
@@ -1359,7 +1365,7 @@ const hangar = new Hangar({
   // The orders the season has on the board (game/season-orders.ts), and the one being flown.
   board: () =>
     CONTRACTS.slice(0, BOARD_CONTRACTS).flatMap((contract, index) => {
-      if (index !== contractIndex && !onBoard(index, gameDate(day.number).month)) return [];
+      if (index !== contractIndex && !openOrder(index)) return [];
       const fields = CONTRACT_FIELDS.filter((field) => contract.fields.includes(fieldKey(field)));
       const { crop } = cropOf(fields[0]?.kind ?? 0);
       const { product, rate } = serviceOf(index);
@@ -1660,10 +1666,17 @@ const projection = new THREE.Matrix4();
 let contractIndex = 0;
 const TARGET = { x: 0, z: 0 };
 let contractDone = false;
+/** Seu Arlindo's corn (act 2): on the board once he has phoned (game/story.ts, screen 13). */
+const BOA_ESPERANCA = CONTRACTS.findIndex((contract) => contract.fields.includes('boaesperanca/milho'));
+/** Whether order `index` is on the board today: its farm asks for it this month, and the farm is open. */
+function openOrder(index: number): boolean {
+  if (index === BOA_ESPERANCA && !farmOpen('boaesperanca', campaign.seen)) return false;
+  return onBoard(index, gameDate(day.number).month);
+}
 /** The contract flown done: back at the base, the next work order takes its place (game/campaign.ts). */
 function advanceContract(): void {
   if (campaign.mission === 'teste' || !campaign.done.includes(contractIndex)) return;
-  setContract(nextContract(campaign, BOARD_CONTRACTS, contractIndex, (index) => onBoard(index, gameDate(day.number).month)));
+  setContract(nextContract(campaign, BOARD_CONTRACTS, contractIndex, (index) => openOrder(index)));
 }
 /**
  * The service an order asks for this month (game/season-orders.ts). An order
@@ -1678,13 +1691,13 @@ const serviceNow = (): { product: string; rate: number } => serviceOf(contractIn
 /** A new week: an order the season took off the board, not started, gives way to one on it. */
 function seasonOrders(): void {
   if (campaign.mission === 'teste' || contractIndex === TEST_CONTRACT) return;
-  if (onBoard(contractIndex, gameDate(day.number).month) || spray.coverage > 0.05) {
+  if (openOrder(contractIndex) || spray.coverage > 0.05) {
     // The same order, this month's service on its paper.
     const contract = CONTRACTS[contractIndex]!;
     cockpit.setContract(contractIndex, contract.name, contract.fields, serviceNow().product);
     return;
   }
-  setContract(nextContract(campaign, BOARD_CONTRACTS, contractIndex, (index) => onBoard(index, gameDate(day.number).month)));
+  setContract(nextContract(campaign, BOARD_CONTRACTS, contractIndex, (index) => openOrder(index)));
 }
 
 function setContract(index: number): void {
@@ -1891,9 +1904,8 @@ function startScenario(name: string | null): boolean {
   day.minutes = DAY_START;
   ledger.cash = scenario.cash;
   ledger.debt = scenario.debt;
-  const month = gameDate(scenario.day).month;
   let first = 0;
-  while (first < BOARD_CONTRACTS - 1 && !onBoard(first, month)) first += 1;
+  while (first < BOARD_CONTRACTS - 1 && !openOrder(first)) first += 1;
   setContract(first);
   startDay();
   cockpit.toast(`CENÁRIO DE TESTE: ${name!.toUpperCase()}`, 4);
@@ -2701,8 +2713,16 @@ function updateWorld(dt: number): void {
     } else if (!testing) {
       // Out of the round of orders: the board offers the next one back at the base.
       finishContract(campaign, contractIndex);
-      owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()}`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()}`), pay.payment);
-      cockpit.say([L('COOPERATIVA: PAGAMENTO', 'CO-OP: PAYMENT'), L(`DE ${reais(pay.payment)} LIBERADO`, `OF ${reais(pay.payment)} RELEASED`)], 10, 'rosalia');
+      if (contractIndex === BOA_ESPERANCA) {
+        // Seu Arlindo pays part of it; the rest in kind, a pig and three sacks of rice (screen 14, back at the base).
+        const cash = Math.round(pay.payment * 0.6);
+        owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PARTE)`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PART)`), cash);
+        if (!campaign.milestones.includes('arlindo-pagou')) campaign.milestones.push('arlindo-pagou');
+        cockpit.say([L(`SEU ARLINDO: ${reais(cash)} E O RESTO`, `SEU ARLINDO: ${reais(cash)} AND THE REST`), L('EM PORCO E ARROZ', 'IN PIG AND RICE')], 10, 'rosalia', 'rindo');
+      } else {
+        owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()}`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()}`), pay.payment);
+        cockpit.say([L('COOPERATIVA: PAGAMENTO', 'CO-OP: PAYMENT'), L(`DE ${reais(pay.payment)} LIBERADO`, `OF ${reais(pay.payment)} RELEASED`)], 10, 'rosalia');
+      }
     }
     if (!testing && passTest(campaign)) cockpit.say([L('PASSOU! PODE VOLTAR,', 'PASSED! COME ON BACK,'), L('QUE A CARTEIRA É SUA.', 'THE LICENSE IS YOURS.')], 10, 'dulce', 'alegre');
     cockpit.toast(testPlot ? L('ÁREA DE TESTE COBERTA', 'TEST PLOT COVERED') : L(`CONTRATO CONCLUÍDO: ${reais(pay.payment)} NA COOPERATIVA`, `CONTRACT DONE: ${reais(pay.payment)} AT THE CO-OP`), 5);

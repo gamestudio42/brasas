@@ -95,6 +95,9 @@ export const FARM_YARD: readonly BuildingPlace[] = [
   // Chapadão (1.85, 1.45)
   { name: 'casa-sede', x: -1850, z: 1450, rotation: -0.1 },
   { name: 'barn', x: -1892, z: 1428, rotation: 0.2 },
+  // Boa Esperança (1.86, −0.64): Seu Arlindo's small house, with its pigs and hens.
+  { name: 'farmhouse', x: -1862, z: -636, rotation: 1.4 },
+  { name: 'rancho', x: -1890, z: -608, rotation: 0.3 },
 ];
 
 /** What a working yard has around the buildings. */
@@ -108,6 +111,8 @@ export const YARD_PROPS: readonly BuildingPlace[] = [
   { name: 'haystack', x: 732, z: 570 },
   { name: 'well', x: 766, z: 534 },
   { name: 'pigsty', x: -1180, z: -1326, rotation: 0.2 },
+  { name: 'pigsty', x: -1884, z: -664, rotation: -0.4 },
+  { name: 'hen-house', x: -1838, z: -606, rotation: 0.5 },
   { name: 'tractor', x: -1862, z: 1482, rotation: -0.4 },
 ];
 

@@ -44,6 +44,11 @@ export const VOICES: Record<string, Voice> = {
   nenem: { pitch: 285, length: 0.045, wave: 'triangle', wobble: 0.14, bright: 2300 },
   bar: { pitch: 132, length: 0.07, wave: 'sawtooth', wobble: 0.06, bright: 1000 },
   mulher: { pitch: 225, length: 0.055, wave: 'square', wobble: 0.08, bright: 1700 },
+  // The long campaign's clients: Arlindo thin and hoarse, Ingrid firm and slow, Takeda low and soft, Moura deep and loud.
+  arlindo: { pitch: 150, length: 0.07, wave: 'sawtooth', hoarse: 0.6, wobble: 0.14, bright: 1100 },
+  ingrid: { pitch: 200, length: 0.075, wave: 'square', wobble: 0.02, bright: 1600 },
+  takeda: { pitch: 118, length: 0.09, wave: 'sine', wobble: 0.03, bright: 900 },
+  moura: { pitch: 98, length: 0.065, wave: 'sawtooth', wobble: 0.09, bright: 1100 },
 };
 
 /** Each vowel: a share of the voice's pitch (i above a above u), and its three formants, Hz. */

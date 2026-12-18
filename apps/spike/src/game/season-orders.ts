@@ -9,7 +9,8 @@
  * Each service pays its own share of the hectare (ECONOMY.hectare).
  *
  * Indexes are CONTRACTS' (world/map-mvp.ts): 0 Kaminski T1, 1 Kaminski T2 e T3,
- * 2 São Bento pasto, 3 Beira-Rio arroz, 4 Chapadão F1 a F3.
+ * 2 São Bento pasto, 3 Beira-Rio arroz, 4 Chapadão F1 a F3, 5 Boa Esperança milho (act 2:
+ * main.ts puts it on the board only once Seu Arlindo has phoned).
  *
  * Pure: no Three, no DOM. The tests read it.
  */
@@ -64,6 +65,15 @@ const ORDERS: Record<number, Record<number, Service>> = {
     2: { product: L('INSETICIDA', 'INSECTICIDE'), rate: 1 },
   },
   4: { 11: SOY[11]!, 12: SOY[12]!, 1: SOY[1]!, 2: SOY[2]!, 3: SOY[3]! },
+  // Seu Arlindo's summer corn, and the safrinha after it. He pays a little less (and the rest in kind).
+  5: {
+    10: { product: L('HERBICIDA (MILHO)', 'HERBICIDE (CORN)'), rate: 0.85 },
+    11: { product: L('INSETICIDA (LAGARTA-DO-CARTUCHO)', 'INSECTICIDE (FALL ARMYWORM)'), rate: 0.85 },
+    12: { product: L('INSETICIDA (LAGARTA-DO-CARTUCHO)', 'INSECTICIDE (FALL ARMYWORM)'), rate: 0.85 },
+    1: { product: L('FUNGICIDA (MILHO)', 'FUNGICIDE (CORN)'), rate: 0.9 },
+    5: SAFRINHA[5]!,
+    6: SAFRINHA[6]!,
+  },
 };
 
 /** The service contract `index` asks for in `month` (1..12), or null when the farm has nothing then. */

@@ -220,6 +220,8 @@ export const FIELDS: readonly FieldPolygon[] = [
   rect(FIELD_SOIL, -0.8, -0.7, 0.5, 0.6),
   rect(FIELD_SOIL, 1.15, 1.26, -1.36, -1.25),
   rect(FIELD_SOIL, 1.8, 1.92, 1.4, 1.5),
+  // Boa Esperança, Seu Arlindo's (act 2): the yard east of its corn.
+  rect(FIELD_SOIL, 1.8, 1.92, -0.7, -0.58),
   // Kaminski: three of soy, the third on the contour. T1, the first contract,
   // is 400 × 190 m: ten passes of the 19 m swath, about six minutes with the
   // turns (measured with __brasas.sprayRun). T2 and T3 are the second, larger.
@@ -271,6 +273,9 @@ export const FIELDS: readonly FieldPolygon[] = [
   // Aero Brasa's test plot, 100 m south of the strip: 200 × 60 m of soy, three or four
   // passes of the 19 m swath, for the hiring test's guided flight (game/tutorial.ts).
   rect(FIELD_SOY, -0.1, 0.1, -1.57, -1.51, 'aerobrasa', 'teste'),
+  // Boa Esperança (act 2, docs/jogo/campanha-longa.md): Seu Arlindo's small corn, east of the Kaminskis'
+  // contour, 400 × 280 m. After the test plot, so the older talhões keep their ids in the raster (and the saves).
+  rect(FIELD_CORN, 1.35, 1.75, -0.8, -0.52, 'boaesperanca', 'milho'),
   // The capões.
   field(FIELD_MATA, [
     [0.15, 0.25],
@@ -304,6 +309,8 @@ export const CONTRACTS: readonly { name: string; fields: readonly string[] }[] =
   { name: L('São Bento · pasto', 'São Bento · pasture'), fields: ['saobento/pasto'] },
   { name: L('Beira-Rio · arroz', 'Beira-Rio · rice'), fields: ['beirario/arroz'] },
   { name: L('Chapadão · F1 a F3', 'Chapadão · F1 to F3'), fields: ['chapadao/F1', 'chapadao/F2', 'chapadao/F3'] },
+  // Act 2's first new farm: on the board once Seu Arlindo has phoned (game/story.ts, screen 13).
+  { name: L('Boa Esperança · milho', 'Boa Esperança · corn'), fields: ['boaesperanca/milho'] },
   // The hiring test's plot: last, off the board (BOARD_CONTRACTS), paying nothing.
   { name: L('Aero Brasa · teste', 'Aero Brasa · test'), fields: ['aerobrasa/teste'] },
 ];
@@ -438,6 +445,7 @@ export const SEDES: readonly { name: string; at: Point }[] = [
   { name: 'Beira-Rio', at: km(-0.75, 0.55) },
   { name: 'São Bento', at: km(1.2, -1.3) },
   { name: 'Chapadão', at: km(1.85, 1.45) },
+  { name: 'Boa Esperança', at: km(1.86, -0.64) },
 ];
 
 // ---------------------------------------------------------------------------
