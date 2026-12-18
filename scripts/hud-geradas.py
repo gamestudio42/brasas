@@ -506,6 +506,83 @@ def village() -> None:
     image.resize((640, 360), Image.Resampling.BOX).save(OUT / 'vila.png')
 
 
+# The parts' screens (docs/jogo/campanha-longa.md, 2): Bilé's shelves and the orders' notebook
+# inside a cyan frame on magenta, the scrapyard's yard on its own sky; and the parts' icons, a 4 x 4
+# grid of cyan boxes (the first 8 drawn). public/hud/lugares/<key>.png, public/hud/pecas/<id>.png.
+FRAMED = {'catalogo': 'lugar catalogo', 'encomendas': 'lugar encomendas'}
+ICONS = ('tanque-grande', 'bicos-leque', 'bicos-gota', 'motor-envenenado', 'helice-nova', 'farol', 'radioaltimetro', 'radio-vhf')
+
+
+def cyan(a: np.ndarray) -> np.ndarray:
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    return (g > 170) & (b > 170) & (r < 120)
+
+
+def inside_frame(image: Image.Image) -> Image.Image:
+    """What a cyan frame holds: from its lines inward, a few pixels in past them."""
+    a = np.asarray(image.convert('RGB'))
+    mask = cyan(a)
+    rows = np.where(mask.sum(axis=1) > a.shape[1] * 0.5)[0]
+    cols = np.where(mask.sum(axis=0) > a.shape[0] * 0.5)[0]
+    return image.crop((int(cols[0]) + 6, int(rows[0]) + 6, int(cols[-1]) - 5, int(rows[-1]) - 5))
+
+
+def parts() -> None:
+    out = OUT / 'lugares'
+    for key, name in FRAMED.items():
+        image = inside_frame(Image.open(GEN / f'{name}.png').convert('RGB'))
+        scale = min((SIZE[0] - 16) / image.width, (SIZE[1] - 16) / image.height)
+        small = paleta.lock(image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.BOX).convert('RGBA'))
+        canvas = Image.new('RGBA', SIZE, (0, 0, 0, 0))
+        canvas.paste(small, ((SIZE[0] - small.width) // 2, (SIZE[1] - small.height) // 2), small)
+        canvas.save(out / f'{key}.png', optimize=True)
+    # The yard: the generator's flat band on top painted as the sky goes, lighter downward.
+    yard = np.asarray(Image.open(GEN / 'lugar sucata.png').convert('RGB')).astype(np.float32)
+    flat = np.abs(np.diff(yard[:, 40:-40].mean(axis=1), axis=0)).sum(axis=1)
+    edge = int(np.argmax(flat[: yard.shape[0] // 2])) + 1
+    below = yard[edge + 3 : edge + 12]
+    skyish = (below[..., 2] > below[..., 0] + 40).all(axis=0)
+    tone = np.median(below[:, skyish].reshape(-1, 3), axis=0)
+    top = tone * np.array([0.78, 0.86, 0.95])
+    for y in range(edge):
+        yard[y] = top + (tone - top) * (y / max(1, edge))
+    image = Image.fromarray(yard.clip(0, 255).astype(np.uint8)).resize(SIZE, Image.Resampling.BOX).convert('RGBA')
+    paleta.lock(image).save(out / 'sucata.png', optimize=True)
+    # The icons: each box's inside, keyed, to 40 x 40.
+    folder = OUT / 'pecas'
+    folder.mkdir(exist_ok=True)
+    grid = Image.open(GEN / 'icones pecas.png').convert('RGB')
+    a = np.asarray(grid)
+    mask = cyan(a)
+    cols = [int(x) for x in np.where(mask.sum(axis=0) > a.shape[0] * 0.3)[0]]
+    rows = [int(y) for y in np.where(mask.sum(axis=1) > a.shape[1] * 0.3)[0]]
+
+    def spans(lines: list[int]) -> list[tuple[int, int]]:
+        groups: list[list[int]] = []
+        for v in lines:
+            if groups and v - groups[-1][-1] <= 3:
+                groups[-1].append(v)
+            else:
+                groups.append([v])
+        edges = [(g[0], g[-1]) for g in groups]
+        return [(edges[k][1] + 4, edges[k + 1][0] - 4) for k in range(0, len(edges) - 1, 2)]
+
+    xs, ys = spans(cols), spans(rows)
+    for n, key in enumerate(ICONS):
+        x0, x1 = xs[n % 4]
+        y0, y1 = ys[n // 4]
+        cell = keyed(grid.crop((x0, y0, x1, y1)))
+        cell = cell.crop(cell.getchannel('A').getbbox())
+        side = max(cell.size)
+        square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+        square.paste(cell, ((side - cell.width) // 2, (side - cell.height) // 2), cell)
+        small = square.resize((40, 40), Image.Resampling.BOX)
+        al = np.asarray(small.getchannel('A'))
+        small.putalpha(Image.fromarray(np.where(al >= 128, 255, 0).astype(np.uint8)))
+        paleta.lock(small).save(folder / f'{key}.png', optimize=True)
+    print('parts:', len(ICONS), 'icons,', 'yard sky to row', edge)
+
+
 def scenes() -> None:
     shutil.copyfile(GEN / 'hangar.png', ART / 'hangar-original.png')
     shutil.copyfile(GEN / 'bar sem mesa.png', ART / 'bar-original.png')
@@ -529,6 +606,9 @@ if __name__ == '__main__':
             on_magenta(sheet_of(faces)).save(folder / f'{who}.png', optimize=True)
             print(who, len(faces), 'faces')
         raise SystemExit
+    if sys.argv[1:] == ['pecas']:
+        parts()
+        raise SystemExit
     if sys.argv[1:] == ['fotonovela-2']:
         pictures(ACT2_SCREENS, 'fotonovela', 'tela-{}.png')
         raise SystemExit
@@ -537,6 +617,7 @@ if __name__ == '__main__':
     pictures(ACT2_SCREENS, 'fotonovela', 'tela-{}.png')
     pictures(LETTERS, 'cartas', 'carta-{}.png')
     places()
+    parts()
     events()
     boards()
     scenes()

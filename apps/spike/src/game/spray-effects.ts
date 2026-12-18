@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BOOM_HALF_SPAN, CROP_ABOVE, DRAG_TIME, EJECT_DOWN, EJECT_OUT, SETTLE, doseAcross, landingOf, swathAt, type Landing, type Swath } from './drift';
+import { BOOM_HALF_SPAN, CROP_ABOVE, DRAG_TIME, EJECT_DOWN, EJECT_OUT, SETTLE, doseAcross, landingOf, nozzled, swathAt, type Landing, type Swath } from './drift';
 
 /**
  * What the pass looks like: the product leaving the boom and the mist it
@@ -300,6 +300,8 @@ export class SprayEffects {
   height = 0;
   /** This frame's swath for that height and the wind (drift.ts, swathAt): the score lays it, the mist shows it. */
   readonly swath: Swath = swathAt(5);
+  /** The nozzles on the boom (game/parts.ts): the swath's width and what the wind takes of it. */
+  nozzles = { width: 1, drift: 1 };
 
   private readonly wind: { x: number; z: number };
 
@@ -358,6 +360,7 @@ export class SprayEffects {
     landingOf(this.boomCentre, velocity, this.wind, this.groundAt, this.landing);
     this.height = this.boomCentre.y - this.groundAt(this.boomCentre.x, this.boomCentre.z) - CROP_ABOVE;
     swathAt(this.height, Math.hypot(this.wind.x, this.wind.z), this.swath);
+    nozzled(this.swath, this.nozzles);
     if (spraying) {
       this.emitSmoke(dt, position, quaternion, velocity);
       // Sprayed too high, what is left is too thin to show where it lands: it went with the wind.

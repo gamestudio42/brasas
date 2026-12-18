@@ -55,9 +55,9 @@ dizem quem são; os nomes virão do lore.
 | --- | --- | --- | --- |
 | O vendedor (sprite 72 × 76 em 247, 144) | BILÉ, DO FERRO-VELHO | "Veio de avião de deputado" | 249, 144, 68 × 74 |
 | Balcão e caixa registradora | COMPRAR | Os consertos da bancada, com preço; peças novas 🟡 depois | 186, 165, 290 × 140 |
-| Prateleiras | CATÁLOGO | 🟡 Em breve | 80, 48, 178 × 240 |
-| Porta dos fundos, pátio de sucata | SUCATA: USADAS BARATAS | 🟡 Em breve | 476, 86, 136 × 180 |
-| Caderninho na parede | ENCOMENDAS | 🟡 Em breve | 270, 104, 34 × 54 |
+| Prateleiras | CATÁLOGO | As 6 peças novas (game/parts.ts): compra, monta, tira para a prateleira; abre com a tela 10 ou na 2ª safra | 80, 48, 178 × 240 |
+| Porta dos fundos, pátio de sucata | SUCATA: USADAS BARATAS | 3 peças usadas por semana a 40%, defeito escondido, o Ozias olha por R$ 100; só depois da tela 10 | 476, 86, 136 × 180 |
+| Caderninho na parede | ENCOMENDAS | Radioaltímetro (R$ 5.000, 3 dias) e rádio VHF (R$ 3.500, 2 dias), pelo ônibus | 270, 104, 34 × 54 |
 | Porta | SAIR PARA A VILA | Volta à vila | 0, 70, 80 × 236 |
 
 ### Bar e mercearia

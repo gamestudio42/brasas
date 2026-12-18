@@ -21,10 +21,13 @@ export type SheetArt =
   | 'recibo'
   | 'fiado'
   | 'calendario'
-  | 'previsao';
+  | 'previsao'
+  | 'catalogo'
+  | 'sucata'
+  | 'encomendas';
 
 /** Every sheet, so the hangar asks for their art ahead (game/hangar.ts). */
-export const SHEET_ARTS: readonly SheetArt[] = ['quadro-contratos', 'bancada-consertos', 'caderneta-contas', 'balcao-pecas', 'contrato-coop', 'recibo', 'fiado', 'calendario', 'previsao'];
+export const SHEET_ARTS: readonly SheetArt[] = ['quadro-contratos', 'bancada-consertos', 'caderneta-contas', 'balcao-pecas', 'contrato-coop', 'recibo', 'fiado', 'calendario', 'previsao', 'catalogo', 'sucata', 'encomendas'];
 
 export interface Box {
   x: number;
@@ -100,6 +103,41 @@ export const AREAS = {
     tube: { x: 134, y: 99, w: 21, h: 170 },
     dial: { x: 280, y: 179, r: 61 },
     note: { x: 380, y: 128, w: 160, h: 122 },
+  },
+  // Bilé's shelves: three rows of two, the parts' icons on the boards; the top beam for the pocket.
+  catalogo: {
+    cells: [
+      { x: 64, y: 84, w: 246, h: 66 },
+      { x: 330, y: 84, w: 248, h: 66 },
+      { x: 64, y: 170, w: 246, h: 68 },
+      { x: 330, y: 170, w: 248, h: 68 },
+      { x: 64, y: 256, w: 246, h: 68 },
+      { x: 330, y: 256, w: 248, h: 68 },
+    ],
+    beam: { x: 170, y: 62, w: 300, h: 14 },
+  },
+  // The yard out the back: the sky for the words, the table for the used parts, three spots on it.
+  sucata: {
+    sky: { x: 150, y: 10, w: 340, h: 60 },
+    buttons: [
+      { x: 160, y: 80, w: 150, h: 16 },
+      { x: 330, y: 80, w: 150, h: 16 },
+    ],
+    spots: [
+      { x: 204, y: 216, w: 60, h: 50 },
+      { x: 294, y: 216, w: 60, h: 50 },
+      { x: 384, y: 216, w: 60, h: 50 },
+    ],
+    back: { x: 572, y: 8, w: 60, h: 16 },
+  },
+  // The orders' notebook: its squared page, the bus ticket clipped on its top right.
+  encomendas: {
+    head: { x: 124, y: 92, w: 250, h: 24 },
+    rows: [
+      { x: 120, y: 124, w: 336, h: 56 },
+      { x: 120, y: 186, w: 336, h: 56 },
+    ],
+    foot: { x: 124, y: 254, w: 330, h: 44 },
   },
 } as const;
 

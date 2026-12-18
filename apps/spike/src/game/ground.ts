@@ -55,6 +55,8 @@ export interface Burden {
   /** The airframe's age (conservation.ts, heaviness), 0..1. */
   heaviness: number;
   damage: readonly Damage[];
+  /** The parts on the aircraft (game/parts.ts, tuningOf): the hopper's size, the pull and the climb. */
+  tuning?: { capacity: number; power: number; climb: number };
 }
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -62,9 +64,11 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The envelope the instructor flies with this weight, this age and this damage. */
 export function burdened(base: InstructorConfig, burden: Burden): InstructorConfig {
-  const load = clamp(burden.load, 0, 1);
+  const tune = burden.tuning ?? { capacity: 1, power: 1, climb: 1 };
+  // The big hopper full weighs more than the old one full.
+  const load = clamp(burden.load, 0, 1) * tune.capacity;
   const old = clamp(burden.heaviness, 0, 1);
-  let thrust = base.thrust * (1 - 0.28 * load) * (1 - 0.1 * old);
+  let thrust = base.thrust * (1 - 0.28 * load) * (1 - 0.1 * old) * tune.power;
   let maxSpeed = base.maxSpeed;
   let maxRollRate = base.maxRollRate * (1 - 0.2 * load) * (1 - 0.15 * old);
   if (burden.damage.includes('helice-lascada')) thrust *= 0.9;
@@ -80,7 +84,7 @@ export function burdened(base: InstructorConfig, burden: Burden): InstructorConf
     maxSpeed,
     maxRollRate,
     minSpeed: base.minSpeed + 5 * load + 2 * old,
-    maxClimb: base.maxClimb * (1 - 0.35 * load) * (1 - 0.1 * old),
+    maxClimb: base.maxClimb * (1 - 0.35 * load) * (1 - 0.1 * old) * tune.climb,
     response: base.response * (1 - 0.2 * load) * (1 - 0.3 * old),
     maxPitchRate: base.maxPitchRate * (1 - 0.15 * load),
   };

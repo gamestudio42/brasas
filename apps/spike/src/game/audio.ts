@@ -60,6 +60,8 @@ export interface AudioFrame {
   /** The aircraft closing on the camera, m/s (away: negative), and how far, m: the Doppler and the fall-off. */
   closing?: number;
   distance?: number;
+  /** The engine's loudness from its parts (game/parts.ts: the new propeller is quieter), 1 by default. */
+  loudness?: number;
 }
 
 /**
@@ -127,6 +129,8 @@ export class GameAudio {
   private musicSpeaker: { clean: GainNode; small: GainNode } | null = null;
   /** The engine's level under the dash radio: down 2.5 dB while it plays in the air. */
   private engineDuck: GainNode | null = null;
+  /** The engine's loudness from its parts (AudioFrame.loudness). */
+  private loudness = 1;
   private readonly musicPlan = new MusicPlan();
   private musicNow: { source: AudioBufferSourceNode; gain: GainNode; name: string } | null = null;
   /** The track ran out by itself this frame (not faded): the plan hears it next frame. */
@@ -1022,7 +1026,7 @@ export class GameAudio {
       this.musicSpeaker.clean.gain.setTargetAtTime(ground ? 1 : 0, now, 0.3);
       this.musicSpeaker.small.gain.setTargetAtTime(ground ? 0 : 1.6, now, 0.3);
     }
-    this.engineDuck?.gain.setTargetAtTime(!ground && this.musicNow ? DASH_RADIO_DUCK : 1, now, 0.8);
+    this.engineDuck?.gain.setTargetAtTime((!ground && this.musicNow ? DASH_RADIO_DUCK : 1) * this.loudness, now, 0.8);
   }
 
   /** The radio keyed: a burst of hiss (the squelch) at `at`, for `length`. */
@@ -1055,6 +1059,7 @@ export class GameAudio {
   }
 
   update(dt: number, frame: AudioFrame): void {
+    this.loudness = frame.loudness ?? 1;
     this.time += dt;
     const ctx = this.ctx;
     if (!ctx || !this.engine) return;

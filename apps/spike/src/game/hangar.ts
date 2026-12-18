@@ -35,6 +35,7 @@ import { LINE_HEIGHT, drawText, textWidth } from './pixel-font';
 import { CREAM, INK, OCHRE, RED, YELLOW, card, handCursor, rect, ring, scratch, type Ctx } from './pixel-draw';
 import { L, pick } from './lang.ts';
 import { bandText } from './drift';
+import { CATALOG, CHECK_PRICE, DEFECT_NAMES, PARTS, RARE, partOf, type PartId, type PartsState, type ScrapOffer } from './parts.ts';
 
 /** A day's numbers for the forecast board: the low and high (°C), the humidity at noon (%). */
 export interface Reading {
@@ -190,7 +191,7 @@ const SOON: Partial<Record<HangarPlace, [string, string[]]>> = {
   telefone: [L('TELEFONE', 'PHONE'), [L('LIGAR PARA OS FAZENDEIROS.', 'CALL THE FARMERS.'), L('EM BREVE.', 'COMING SOON.')]],
   historico: [L('HISTÓRICO', 'HISTORY'), [L('OS TALHÕES FEITOS E AS NOTAS.', 'THE FIELDS DONE AND THE GRADES.'), L('EM BREVE.', 'COMING SOON.')]],
   cozinhar: [L('FOGÃO A LENHA', 'WOOD STOVE'), [L('O FOGÃO É SÓ DE ENFEITE.', 'THE STOVE IS JUST FOR SHOW.'), L(`O JUVENAL VIVE DE PF: O JANTAR VEM DO BAR.`, 'JUVENAL LIVES ON THE BAR\'S PLATE: DINNER COMES FROM THERE.')]],
-  vendedor: [L('BILÉ, DO FERRO-VELHO', 'BILÉ, FROM THE SCRAPYARD'), [L('ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', "THIS PART? CAME OFF A CONGRESSMAN'S PLANE."), L('O BALCÃO DE PEÇAS ABRE EM BREVE.', 'THE PARTS COUNTER OPENS SOON.')]],
+  vendedor: [L('BILÉ, DO FERRO-VELHO', 'BILÉ, FROM THE SCRAPYARD'), [L('ESSA PEÇA? VEIO DE AVIÃO DE DEPUTADO.', "THIS PART? CAME OFF A CONGRESSMAN'S PLANE."), L('PEÇA NOVA NA PRATELEIRA, USADA LÁ NOS FUNDOS.', 'NEW PARTS ON THE SHELVES, USED ONES OUT BACK.')]],
   atendente: [L('CIDA, SECRETÁRIA DA COOPERATIVA', 'CIDA, THE CO-OP SECRETARY'), [L('OS CONTRATOS PASSAM POR AQUI, PILOTO.', 'CONTRACTS GO THROUGH HERE, PILOT.'), L('QUEM ASSINA É O DOUTOR HAROLDO.', 'DR. HAROLDO SIGNS THEM.')]],
 };
 
@@ -281,7 +282,22 @@ export interface HangarDeps {
   statement(): { day: number; text: string; value: number }[];
   /** Who signs: the player's name. */
   signer(): string;
+  /** The parts (game/parts.ts): what is bought, on order, the scrapyard's table, and whether the shop and the yard are open. */
+  parts?(): { state: PartsState; day: number; shop: boolean; scrap: boolean; offers: ScrapOffer[]; checked: readonly string[] };
+  /** A new part from the shelves, or a rare one ordered: the answer, in words. */
+  buyPart?(id: PartId): string;
+  /** An owned part on the aircraft (`on`) or to the shelf, by its index. */
+  fitPart?(index: number, on: boolean): void;
+  /** Seu Ozias opens the scrapyard's part `key` (R$ 100), or it is bought: the answer. */
+  checkScrap?(key: string): string;
+  buyScrap?(key: string): string;
 }
+
+/** A date as the notebook writes it: "03/12". */
+const shortDate = (n: number): string => {
+  const date = gameDate(n);
+  return `${String(date.day).padStart(2, '0')}/${String(date.month).padStart(2, '0')}`;
+};
 
 /** The parts on Bilé's counter, a cell each, and what each belongs to: an overhaul's stage, or the bench's propeller. */
 const COUNTER: { name: string; stage?: number; damage?: string }[] = [
@@ -363,6 +379,8 @@ export class Hangar {
       };
       const files: Record<SceneName, string> = { hangar: 'hangar', vila: VILLAGE_V2 ? 'vila-v2' : 'vila', pecas: 'pecas', bar: 'bar', coop: 'coop', casa: 'casa' };
       for (const name of ['vendedor', 'dono', 'atendente', 'truco']) load(`hud/gente-${name}.png`, (image) => (this.art.people[name] = image));
+      // The parts' icons (game/parts.ts), for the shelves, the yard's table and the notebook.
+      for (const part of PARTS) load(`hud/pecas/${part.id}.png`, (image) => (this.art.people[`peca-${part.id}`] = image));
       for (const scene of Object.keys(files) as SceneName[]) load(`hud/${files[scene]}.png`, (image) => (this.art.scenes[scene] = image), () => this.failed.add(scene));
       // The places' sheets too, ahead: one opened before its art came showed a bare card with the words.
       for (const art of SHEET_ARTS) this.loadSheet(art);
@@ -499,6 +517,9 @@ export class Hangar {
       this.filling = -1;
       deps.entered?.(this.scene);
     } else if (place === 'mapa') deps.contracts();
+    else if (place === 'catalogo' && deps.parts) this.showSheet(this.catalogSheet());
+    else if (place === 'sucata' && deps.parts) this.showSheet(this.scrapSheet());
+    else if (place === 'encomendas' && deps.parts) this.showSheet(this.ordersSheet());
     else if (place === 'telefone' && deps.phone) this.note = { title: L('TELEFONE', 'PHONE'), lines: deps.phone() };
     else if (SOON[place]) {
       const [title, lines] = SOON[place]!;
@@ -764,6 +785,122 @@ export class Hangar {
       });
     };
     return { art: 'balcao-pecas', texts, buttons, marks };
+  }
+
+  /** A part's icon (public/hud/pecas/<id>.png), or a plain tag while it loads. */
+  private drawPart(c: Ctx, id: PartId, x: number, y: number): void {
+    const icon = this.art.people[`peca-${id}`];
+    if (icon) c.drawImage(icon, x, y);
+    else card(c, x + 4, y + 4, 32, 32);
+  }
+
+  /** The index of the part `id` owned: the one on the aircraft first, then a new one, then any. */
+  private ownedOf(state: PartsState, id: PartId): number {
+    const owned = state.owned;
+    const on = owned.findIndex((one) => one.id === id && one.fitted);
+    if (on >= 0) return on;
+    const fresh = owned.findIndex((one) => one.id === id && !one.used);
+    return fresh >= 0 ? fresh : owned.findIndex((one) => one.id === id);
+  }
+
+  /** An owned part's line: on the aircraft (take it off) or on the shelf (put it on). */
+  private ownedLine(state: PartsState, index: number): string {
+    const one = state.owned[index]!;
+    const used = one.used ? L(' · USADA', ' · USED') : '';
+    return one.fitted ? L(`NO AVIÃO (TIRAR)${used}`, `ON THE PLANE (REMOVE)${used}`) : L(`GUARDADA (MONTAR)${used}`, `ON THE SHELF (FIT)${used}`);
+  }
+
+  /** Clicked on a part: owned, it goes on or off; else bought (or ordered). The sheet again, with the answer. */
+  private pressPart(id: PartId, again: (said?: string) => Sheet): void {
+    const deps = this.deps;
+    const view = deps.parts!();
+    const index = this.ownedOf(view.state, id);
+    let said: string;
+    if (index >= 0) {
+      const on = !view.state.owned[index]!.fitted;
+      deps.fitPart?.(index, on);
+      said = on ? L(`O OZIAS MONTOU: ${partOf(id).name}.`, `OZIAS FITTED IT: ${partOf(id).name}.`) : L(`${partOf(id).name}: NA PRATELEIRA DO HANGAR.`, `${partOf(id).name}: ON THE HANGAR'S SHELF.`);
+    } else said = deps.buyPart?.(id) ?? '';
+    this.showSheet(again(said), 'page');
+  }
+
+  /** Bilé's shelves (the catalogue): the six new parts, what each gains and loses, and what is on the aircraft. */
+  private catalogSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const view = deps.parts!();
+    const { cells, beam } = AREAS.catalogo;
+    const cash = deps.money().cash;
+    const texts: SheetText[] = [
+      { ...beam, lines: [said ?? (view.shop ? L(`PRATELEIRA DO BILÉ · NO BOLSO ${reais(cash)}`, `BILÉ'S SHELVES · IN POCKET ${reais(cash)}`) : L('O BILÉ: AS PEÇAS NOVAS CHEGAM NA ENTRESSAFRA.', 'BILÉ: THE NEW PARTS COME IN THE OFF-SEASON.'))], card: true, align: 'center', colour: said ? RED : INK },
+    ];
+    const buttons: SheetButton[] = [];
+    CATALOG.forEach((part, n) => {
+      const cell = cells[n]!;
+      const index = this.ownedOf(view.state, part.id);
+      const status = index >= 0 ? this.ownedLine(view.state, index) : reais(part.price);
+      texts.push({ x: cell.x + 50, y: cell.y + 10, w: cell.w - 58, step: 11, card: true, lines: [part.name, `+ ${part.gain}`, `- ${part.loss}`, status], colour: index >= 0 && view.state.owned[index]!.fitted ? RED : INK });
+      if (view.shop) buttons.push({ ...cell, label: part.name, plain: true, run: () => this.pressPart(part.id, (s) => this.catalogSheet(s)) });
+    });
+    const marks = (c: Ctx): void => CATALOG.forEach((part, n) => this.drawPart(c, part.id, cells[n]!.x + 2, cells[n]!.y + Math.round((cells[n]!.h - 40) / 2)));
+    return { art: 'catalogo', texts, buttons, marks };
+  }
+
+  /** The orders' notebook: the rare parts from São Paulo, on the bus, paid at once. */
+  private ordersSheet(said?: string): Sheet {
+    const deps = this.deps;
+    const view = deps.parts!();
+    const { head, rows, foot } = AREAS.encomendas;
+    const texts: SheetText[] = [
+      { ...head, lines: [L('ENCOMENDAS DE SÃO PAULO', 'ORDERS FROM SÃO PAULO'), L('PELO ÔNIBUS. PAGA NA HORA.', 'BY BUS. PAID UP FRONT.')], colour: RED, step: 11 },
+    ];
+    const buttons: SheetButton[] = [];
+    RARE.forEach((part, n) => {
+      const row = rows[n]!;
+      const index = this.ownedOf(view.state, part.id);
+      const coming = view.state.orders.find((one) => one.id === part.id);
+      const status = index >= 0 ? this.ownedLine(view.state, index) : coming ? L(`A CAMINHO: CHEGA DIA ${shortDate(coming.arrives)}`, `ON ITS WAY: COMES ON ${shortDate(coming.arrives)}`) : L(`${reais(part.price)} · CHEGA EM ${part.lead} DIAS`, `${reais(part.price)} · COMES IN ${part.lead} DAYS`);
+      texts.push({ x: row.x + 50, y: row.y + 8, w: row.w - 56, step: 11, lines: [part.name, `+ ${part.gain}`, status], colour: index >= 0 && view.state.owned[index]!.fitted ? RED : INK });
+      if (view.shop && !coming) buttons.push({ ...row, label: part.name, plain: true, run: () => this.pressPart(part.id, (s) => this.ordersSheet(s)) });
+    });
+    texts.push({ ...foot, step: 11, lines: said ? [said] : view.shop ? [L(`NO BOLSO ${reais(deps.money().cash)}`, `IN POCKET ${reais(deps.money().cash)}`), L('O AVIÃO NOVO TAMBÉM VEM POR AQUI. UM DIA.', 'THE NEW PLANE COMES THIS WAY TOO. SOME DAY.')] : [L('O BILÉ SÓ ENCOMENDA DEPOIS DA SAFRA.', 'BILÉ ONLY ORDERS AFTER THE HARVEST.')], colour: said ? RED : INK });
+    const marks = (c: Ctx): void => RARE.forEach((part, n) => this.drawPart(c, part.id, rows[n]!.x + 4, rows[n]!.y + 6));
+    return { art: 'encomendas', texts, buttons, marks };
+  }
+
+  /** The scrapyard out the back: three used parts on the table, Seu Ozias to open one, after screen 10 only. */
+  private scrapSheet(said?: string, pick?: string): Sheet {
+    const deps = this.deps;
+    const view = deps.parts!();
+    const { sky, buttons: tapes, spots, back } = AREAS.sucata;
+    const offer = view.offers.find((one) => one.key === pick);
+    const checked = offer ? view.checked.includes(offer.key) : false;
+    const lines = !view.scrap
+      ? [L('O OZIAS: "PEÇA DO BILÉ, NÃO."', 'OZIAS: "NOT BILÉ\'S JUNK."'), L('ELE NÃO QUER SUCATA NO SERIEMA.', "HE WANTS NO SCRAP ON THE SERIEMA.")]
+      : offer
+        ? [L(`${partOf(offer.id).name}, USADA: ${reais(offer.price)}`, `${partOf(offer.id).name}, USED: ${reais(offer.price)}`), `+ ${partOf(offer.id).gain}`, checked ? L(`O OZIAS ABRIU: ${DEFECT_NAMES[offer.defect]}.`, `OZIAS OPENED IT: ${DEFECT_NAMES[offer.defect]}.`) : L(`TEM UM DEFEITO. O OZIAS OLHA POR ${reais(CHECK_PRICE)}.`, `IT HAS A DEFECT. OZIAS LOOKS FOR ${reais(CHECK_PRICE)}.`)]
+        : view.offers.length
+          ? [L('O OZIAS: "TRAZ QUE EU OLHO."', 'OZIAS: "BRING IT, I\'LL LOOK."'), L('USADAS A 40%. CADA UMA COM UM DEFEITO ESCONDIDO.', 'USED, AT 40%. EACH WITH A HIDDEN DEFECT.'), L('CLIQUE NUMA PEÇA DA MESA.', 'CLICK A PART ON THE TABLE.')]
+          : [L('A MESA ESTÁ VAZIA.', 'THE TABLE IS EMPTY.'), L('O BILÉ JUNTA MAIS NA SEMANA QUE VEM.', 'BILÉ GATHERS MORE NEXT WEEK.')];
+    const texts: SheetText[] = [{ ...sky, step: 11, card: true, lines: [L(`SUCATA DO BILÉ · NO BOLSO ${reais(deps.money().cash)}`, `BILÉ'S SCRAP · IN POCKET ${reais(deps.money().cash)}`), ...lines, ...(said ? [said] : [])] }];
+    const buttons: SheetButton[] = [{ ...back, label: L('VOLTAR', 'BACK'), run: () => this.dismissSheet() }];
+    if (view.scrap) {
+      view.offers.forEach((one, n) => buttons.push({ ...spots[n]!, label: partOf(one.id).name, plain: true, run: () => this.showSheet(this.scrapSheet(undefined, one.key), 'page') }));
+      if (offer) {
+        buttons.push({ ...tapes[0]!, label: L(`COMPRAR ${reais(offer.price)}`, `BUY ${reais(offer.price)}`), run: () => this.showSheet(this.scrapSheet(deps.buyScrap?.(offer.key)), 'page') });
+        if (!checked) buttons.push({ ...tapes[1]!, label: L(`OZIAS OLHA: ${reais(CHECK_PRICE)}`, `OZIAS LOOKS: ${reais(CHECK_PRICE)}`), run: () => this.showSheet(this.scrapSheet(deps.checkScrap?.(offer.key), offer.key), 'page') });
+      }
+    }
+    const marks = (c: Ctx): void => {
+      // The buttons on cards: they read over the sky and the roof.
+      for (const button of buttons) if (!button.plain) card(c, button.x, button.y - 1, button.w, button.h + 3);
+      if (!view.scrap) return;
+      view.offers.forEach((one, n) => {
+        const spot = spots[n]!;
+        this.drawPart(c, one.id, spot.x + 10, spot.y + 4);
+        if (one.key === pick) rect(c, spot.x + 10, spot.y + spot.h - 4, 40, 2, YELLOW);
+      });
+    };
+    return { art: 'sucata', texts, buttons, marks };
   }
 
   /** The co-op's contract for the order being flown: ASSINAR signs, the stamp falls, the clipboard opens on it. */

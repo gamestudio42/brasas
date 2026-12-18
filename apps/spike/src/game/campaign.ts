@@ -1,4 +1,5 @@
 import { boostAfter, readBoost, type Boost } from './meals.ts';
+import { newParts, readParts, type PartsState } from './parts.ts';
 
 /**
  * The campaign: who plays, the mission, and the pilot's licence.
@@ -107,11 +108,13 @@ export interface Campaign {
   boost: Boost | null;
   /** What happened that act 2's screens wait on (game/story.ts): 'arlindo-pagou'. */
   milestones: string[];
+  /** The parts bought, on the aircraft or on the shelf, and those on order (game/parts.ts). */
+  parts: PartsState;
 }
 
 /** A new game: the hiring test. */
 export function newCampaign(): Campaign {
-  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [] };
+  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts() };
 }
 
 /**
@@ -119,7 +122,7 @@ export function newCampaign(): Campaign {
  * field) is a game already past the test: licence in hand, free play.
  */
 export function readCampaign(value: unknown): Campaign {
-  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [] };
+  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts() };
   const raw = value as Partial<Campaign>;
   const mission: Mission = raw.mission === 'teste' ? 'teste' : 'livre';
   const licence = raw.licence === true || mission === 'livre';
@@ -138,6 +141,7 @@ export function readCampaign(value: unknown): Campaign {
     hungry: raw.hungry === true,
     boost: readBoost(raw.boost),
     milestones: Array.isArray(raw.milestones) ? raw.milestones.filter((key): key is string => typeof key === 'string') : [],
+    parts: readParts(raw.parts),
   };
 }
 

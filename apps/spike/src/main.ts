@@ -37,6 +37,7 @@ import { darkSkippable, stillDark } from './game/dark-screen';
 import { HeightRuler } from './game/height-ruler';
 import { DAY_END, DAY_LATE, DAY_START, dayEnd, forcedLandingLine, workDoneAfterContract } from './game/day';
 import { BOOSTS, dayEndShift, morningStart, overlapCounted, paymentWith, plateOf, shakeWith } from './game/meals';
+import { CHECK_PRICE, NO_TUNING, buyNew, buyUsed, failingToday, fit, morning, onOrder, order, partOf, scrapOffers, scrapOpen, shopOpen, tuningOf, unfit, type PartId, type Tuning } from './game/parts';
 import { Hangar, type HangarPlace } from './game/hangar';
 import { PhotoNovel, type Panel } from './game/photo-novel';
 import { FILL_REACH, TRUCKS, TRUCK_BOXES, buildParking, buildStripGear, nearestTruck } from './world/strip-gear';
@@ -356,6 +357,8 @@ const ASSIST_GATES = 2;
 let assistOnLine = false;
 const assistFrom = new THREE.Vector3();
 let sprayTank = 1;
+/** What the parts on the aircraft do today (game/parts.ts), read each frame. */
+let tuning: Tuning = NO_TUNING;
 /** The fuel, 0..1: it goes down slowly in flight; both tanks are filled on a strip. */
 let fuel = 1;
 let spraying = false;
@@ -968,8 +971,8 @@ function updateDay(dt: number): void {
   // The clock waits in the hangar, the clipboard and the photo-novels; it runs in the village.
   if ((inHangar && hangar.scene === 'hangar') || clipboardHolds() || photoNovel.open || title.open) return;
   day.minutes += dt * CLOCK_RATE;
-  // FÔLEGO (game/meals.ts): the end of the day's calls come 40 min later.
-  const shifted = day.minutes - dayEndShift(campaign.boost);
+  // FÔLEGO (game/meals.ts): the end of the day's calls come 40 min later; the landing light (game/parts.ts), at 18:00.
+  const shifted = day.minutes - dayEndShift(campaign.boost) - tuning.later;
   if (!warned.late && shifted >= DAY_LATE && shifted < DAY_END) {
     warned.late = true;
     cockpit.say([L('JÁ SÃO 15:30. POUSA', "IT'S 15:30 ALREADY. LAND"), L('ANTES DAS 16:20, VIU?', 'BEFORE 16:20, HEAR?')], 16, 'dulce', 'serio');
@@ -1152,7 +1155,7 @@ function enterHangar(): void {
   advanceContract();
   if (handOverLicence(() => enterHangar())) return;
   if (story('hangar', () => enterHangar())) return;
-  if (day.minutes - dayEndShift(campaign.boost) >= DAY_END || workDone) {
+  if (day.minutes - dayEndShift(campaign.boost) - tuning.later >= DAY_END || workDone) {
     const books = closeBooks();
     photoNovel.play(
       [
@@ -1262,6 +1265,34 @@ function playMorning(then: () => void): boolean {
   return true;
 }
 
+/** The scrapyard's parts Seu Ozias has opened this visit (game/parts.ts): bought after, the defect is known. */
+const scrapChecked = new Set<string>();
+
+/** A new part off the shelves (on the aircraft at once), or a rare one ordered: the answer, in words. */
+function buyPart(id: PartId): string {
+  const part = partOf(id);
+  if (part.lead && onOrder(campaign.parts, id)) return L('ESSA JÁ ESTÁ A CAMINHO.', 'THAT ONE IS ON ITS WAY.');
+  if (ledger.cash < part.price) return L(`FALTA DINHEIRO: ${reais(part.price)}.`, `NOT ENOUGH MONEY: ${reais(part.price)}.`);
+  spend(ledger, day.number, part.name, part.price);
+  if (part.lead) {
+    const placed = order(campaign.parts, id, day.number);
+    return L(`PEDIDO FEITO. CHEGA DIA ${calendarDate(placed.arrives)}.`, `ORDERED. IT COMES ON ${calendarDate(placed.arrives)}.`);
+  }
+  buyNew(campaign.parts, id, day.number);
+  return L(`O OZIAS MONTOU: ${part.name}.`, `OZIAS FITTED IT: ${part.name}.`);
+}
+
+/** The morning's parts: the orders come, a used part that lasted its season goes, one fails today. */
+function partsMorning(): void {
+  const news = morning(campaign.parts, day.number);
+  const lines = [
+    ...news.came.map((id) => L(`CHEGOU DE ÔNIBUS: ${partOf(id).name}`, `CAME ON THE BUS: ${partOf(id).name}`)),
+    ...news.broke.map((id) => L(`${partOf(id).name} USADO DEU O QUE TINHA`, `THE USED ${partOf(id).name} IS DONE`)),
+    ...failingToday(campaign.parts, day.number).map((name) => L(`${name} USADO FALHOU HOJE`, `THE USED ${name} FAILED TODAY`)),
+  ];
+  if (lines.length) cockpit.toast(lines.join(' · '), 8);
+}
+
 function nextDay(): void {
   // The night's fuel top-up is paid too.
   if (fuel < 1) spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), (1 - fuel) * ECONOMY.fuelTank);
@@ -1271,6 +1302,8 @@ function nextDay(): void {
   day.minutes = morningStart(DAY_START, boost);
   cockpit.hush();
   if (boost) cockpit.toast(`${BOOSTS[boost].name}: ${BOOSTS[boost].effect}`, 6);
+  // The parts (game/parts.ts): what the bus brought, what lasted its season, what fails today.
+  partsMorning();
   warned.late = false;
   warned.end = false;
   warned.smoke = false;
@@ -1293,7 +1326,7 @@ function nextDay(): void {
 const hangar = new Hangar({
   stage: () => conservation,
   damage: () => aircraft.damage.map((damage) => DAMAGE_NAMES[damage]),
-  tankSeconds: () => defectsOf(conservation).tankSeconds,
+  tankSeconds: () => Math.round(defectsOf(conservation).tankSeconds * tuning.capacity),
   day: () => ({ number: day.number, clock: clockText() }),
   tanks: () => ({ calda: sprayTank, fuel }),
   fill: () => {
@@ -1341,6 +1374,23 @@ const hangar = new Hangar({
     return short > 0 ? L(`CONSERTADO. DONA DULCE ADIANTOU ${reais(short)}.`, `REPAIRED. DONA DULCE ADVANCED ${reais(short)}.`) : L(`CONSERTADO POR ${reais(bill.total)}.`, `REPAIRED FOR ${reais(bill.total)}.`);
   },
   collect: () => collect(ledger, day.number),
+  parts: () => ({ state: campaign.parts, day: day.number, shop: shopOpen(campaign.seen, seasonOf(day.number).season), scrap: scrapOpen(campaign.seen), offers: scrapOffers(campaign.parts, day.number), checked: [...scrapChecked] }),
+  buyPart: (id) => buyPart(id),
+  fitPart: (index, on) => (on ? fit(campaign.parts, index, day.number) : unfit(campaign.parts, index)),
+  checkScrap: (key) => {
+    if (ledger.cash < CHECK_PRICE) return L(`FALTA DINHEIRO: ${reais(CHECK_PRICE)}.`, `NOT ENOUGH MONEY: ${reais(CHECK_PRICE)}.`);
+    spend(ledger, day.number, L('O OZIAS OLHOU UMA PEÇA', 'OZIAS CHECKED A PART'), CHECK_PRICE);
+    scrapChecked.add(key);
+    return L('O OZIAS ABRIU E FECHOU. AGORA VOCÊ SABE.', 'OZIAS OPENED IT UP. NOW YOU KNOW.');
+  },
+  buyScrap: (key) => {
+    const offer = scrapOffers(campaign.parts, day.number).find((one) => one.key === key);
+    if (!offer) return L('ESSA JÁ FOI.', 'THAT ONE IS GONE.');
+    if (ledger.cash < offer.price) return L(`FALTA DINHEIRO: ${reais(offer.price)}.`, `NOT ENOUGH MONEY: ${reais(offer.price)}.`);
+    spend(ledger, day.number, L(`${partOf(offer.id).name} USADA`, `USED ${partOf(offer.id).name}`), offer.price);
+    buyUsed(campaign.parts, offer, day.number, scrapChecked.has(key));
+    return L(`O OZIAS MONTOU: ${partOf(offer.id).name}.`, `OZIAS FITTED IT: ${partOf(offer.id).name}.`);
+  },
   eat: (kind = 'simples') => {
     // The plain plate fills him up; the plate of the day (game/meals.ts) leaves tomorrow's boost.
     if (kind === 'do-dia') onTab(ledger, day.number, L(`PF DO DIA: ${plateOf(day.number).name}`, `PLATE OF THE DAY: ${plateOf(day.number).name}`), ECONOMY.dinnerSpecial);
@@ -2599,6 +2649,12 @@ function updateWorld(dt: number): void {
   aircraft.lever = (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN);
   // A bigger hopper weighs a little more full: 26 s is the old load, 40 s a quarter more.
   aircraft.load = sprayTank * (1 + (0.25 * (defectsOf(conservation).tankSeconds - 26)) / 14);
+  // The parts on the aircraft (game/parts.ts): the hopper, the engine, the nozzles, the panel's altimeter, the light.
+  tuning = tuningOf(campaign.parts, day.number);
+  aircraft.tuning = tuning;
+  sprayEffects.nozzles = tuning;
+  cockpit.newAltimeter = tuning.radioalt;
+  landingLamp.visible = beam.visible = tuning.later > 0 || !defectsOf(conservation).landingLightOut;
   aircraft.update(dt);
   handleAircraftEvents();
   elapsed += dt;
@@ -2631,7 +2687,7 @@ function updateWorld(dt: number): void {
   // the aircraft's speed, the air brakes it and the wind takes it. One drift
   // model (game/drift.ts) says where; the smoke, the mist and the score use it.
   // The fuel goes down in flight; on a strip, on the wheels, both tanks are filled.
-  if (!aircraft.reading.onGround) fuel = Math.max(0, fuel - dt / 1500);
+  if (!aircraft.reading.onGround) fuel = Math.max(0, fuel - (dt * tuning.fuel) / 1500);
   updateFill(dt);
   updateDay(dt);
   hangar.update(dt);
@@ -2656,7 +2712,7 @@ function updateWorld(dt: number): void {
   }
   if (wasSpraying) {
     if (swath.kept < 1) spray.lose(aircraft.reading.speed * dt * SWATH_HALF * 2 * (1 - swath.kept));
-    sprayTank = Math.max(0, sprayTank - dt / defectsOf(conservation).tankSeconds);
+    sprayTank = Math.max(0, sprayTank - dt / (defectsOf(conservation).tankSeconds * tuning.capacity));
     if (sprayTank === 0) cockpit.toast(L('CALDA ACABOU: VOLTE PARA ENCHER', 'MIX IS OUT: GO BACK TO REFILL'), 4);
   }
   const reaches = swath.kept > 0.01;
@@ -2718,10 +2774,15 @@ function updateWorld(dt: number): void {
         const cash = Math.round(pay.payment * 0.6);
         owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PARTE)`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PART)`), cash);
         if (!campaign.milestones.includes('arlindo-pagou')) campaign.milestones.push('arlindo-pagou');
+        // The VHF radio (game/parts.ts): the co-op hears him and pays at once.
+        if (tuning.vhf) collect(ledger, day.number);
         cockpit.say([L(`SEU ARLINDO: ${reais(cash)} E O RESTO`, `SEU ARLINDO: ${reais(cash)} AND THE REST`), L('EM PORCO E ARROZ', 'IN PIG AND RICE')], 10, 'rosalia', 'rindo');
       } else {
         owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()}`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()}`), pay.payment);
-        cockpit.say([L('COOPERATIVA: PAGAMENTO', 'CO-OP: PAYMENT'), L(`DE ${reais(pay.payment)} LIBERADO`, `OF ${reais(pay.payment)} RELEASED`)], 10, 'rosalia');
+        if (tuning.vhf) {
+          collect(ledger, day.number);
+          cockpit.say([L('COOPERATIVA, NO VHF: PAGAMENTO', 'CO-OP, ON THE VHF: PAYMENT'), L(`DE ${reais(pay.payment)} JÁ NO CAIXA`, `OF ${reais(pay.payment)} IN THE CASH`)], 10, 'rosalia');
+        } else cockpit.say([L('COOPERATIVA: PAGAMENTO', 'CO-OP: PAYMENT'), L(`DE ${reais(pay.payment)} LIBERADO`, `OF ${reais(pay.payment)} RELEASED`)], 10, 'rosalia');
       }
     }
     if (!testing && passTest(campaign)) cockpit.say([L('PASSOU! PODE VOLTAR,', 'PASSED! COME ON BACK,'), L('QUE A CARTEIRA É SUA.', 'THE LICENSE IS YOURS.')], 10, 'dulce', 'alegre');
@@ -2779,6 +2840,7 @@ function updateWorld(dt: number): void {
       wind: Math.hypot(WIND.x, WIND.z),
       rain: rain.amount,
       onGround: reading.onGround,
+      loudness: tuning.loudness,
       ...heard(dt),
     });
     updateMusic(dt);
@@ -3560,6 +3622,12 @@ if (DEV_TOOLS) Object.assign(window, {
     /** The aircraft's voices that sound from a recording; none with `?som=proc`. */
     recordedVoices: () => audio?.recordedVoices ?? [],
     /** The money (game/economy.ts): a copy of the ledger; with `set`, its cash, debt, tab, a payment owed or the damage first. */
+    /** The parts (game/parts.ts): with `give`, a new one on the aircraft; `open`, screen 10 seen (the shop and the yard); then the state and today's tuning. */
+    parts: (set?: { give?: PartId; open?: boolean }) => {
+      if (set?.open) markSeen(campaign, [10]);
+      if (set?.give) buyNew(campaign.parts, set.give, day.number);
+      return { ...campaign.parts, tuning: tuningOf(campaign.parts, day.number) };
+    },
     money: (set?: { cash?: number; debt?: number; tab?: number; owe?: number; damage?: Damage[] }) => {
       if (set?.damage) aircraft.damage = [...set.damage];
       if (set?.cash !== undefined) ledger.cash = set.cash;

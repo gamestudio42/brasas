@@ -107,6 +107,8 @@ export class Aircraft {
   load = 0;
   heaviness = 0;
   damage: Damage[] = [];
+  /** The parts on the aircraft (game/parts.ts): the hopper's size, the pull and the climb. */
+  tuning = { capacity: 1, power: 1, climb: 1 };
   /** Where the wind blows to, m/s: it carries the aircraft with the air. */
   wind: { x: number; z: number } = { x: 0, z: 0 };
   /** What the ground is at a point: a strip, open flat ground, or something that breaks the aircraft. */
@@ -262,7 +264,7 @@ export class Aircraft {
       this.autopilot = false;
       this.releaseElastic();
     }
-    this.config = burdened(SPRAYER_INSTRUCTOR, { load: this.load, heaviness: this.heaviness, damage: this.damage });
+    this.config = burdened(SPRAYER_INSTRUCTOR, { load: this.load, heaviness: this.heaviness, damage: this.damage, tuning: this.tuning });
     this.shakeTime += dt;
     if (this.rolling) {
       this.updateRoll(dt);

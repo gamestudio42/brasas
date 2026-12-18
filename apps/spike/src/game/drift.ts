@@ -106,6 +106,19 @@ export function swathAt(height: number, wind = 0, out: Swath = { half: 0, ramp: 
 }
 
 /**
+ * The swath through other nozzles (game/parts.ts): `width` times as wide and
+ * `drift` times what the wind took. The same product over the new width.
+ */
+export function nozzled(swath: Swath, nozzle: { width: number; drift: number }): Swath {
+  if (nozzle.width === 1 && nozzle.drift === 1) return swath;
+  swath.kept = Math.max(0, Math.min(1, 1 - (1 - swath.kept) * nozzle.drift));
+  swath.half *= nozzle.width;
+  swath.ramp *= nozzle.width;
+  swath.peak = (swath.kept * 2 * SWATH_HALF) / (2 * swath.half);
+  return swath;
+}
+
+/**
  * What to tell the pilot with the boom open: 'alto' when most of the product
  * blows away before it lands (the tank empties for nothing), 'baixo' under the
  * height where the swath narrows to the boom's own width. Null at the working height.

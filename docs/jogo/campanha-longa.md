@@ -89,6 +89,15 @@ Por R$ 100 ele abre a peça e diz o defeito antes de montar. É o jeito de ele f
 na hora, chegam em 2 ou 3 dias. É o único jeito de ter a peça mais rara de cada safra (por exemplo, o
 radioaltímetro melhor, o rádio VHF) e de comprar o 2º avião.
 
+**Como ficou no jogo (0.3.0, game/parts.ts):** comprar põe a peça no avião na hora; clicar de novo tira
+para a prateleira, e clicar outra vez monta. Catálogo e encomendas abrem com a tela 10 ou na 2ª safra; a
+sucata só com a tela 10. Na sucata ficam 3 peças por semana na mesa. Os defeitos: GASTA (+15% de
+combustível), FALHA (um dia em quatro a peça não funciona, avisado de manhã) e DURA UMA SAFRA (quebra
+35 dias depois de montada). As raras: o radioaltímetro deixa o mostrador do painel limpo em qualquer
+estágio (sem vidro trincado ou atraso); o rádio VHF faz a cooperativa pagar no fim do contrato, sem
+esperar o fim do dia. O farol estica o dia até 18:00 e acende o farol do avião mesmo no estágio em que
+ele está queimado. A hélice nova deixa o motor 30% mais baixo e puxa 6% mais.
+
 ## 3. Mais fazendas e o telefone
 
 O orelhão do bar e o telefone do quadro de cortiça abrem na safra 2. O Juvenal liga para oferecer o serviço,

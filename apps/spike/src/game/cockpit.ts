@@ -579,6 +579,9 @@ export class Cockpit {
   }
 
   /** The aircraft's state of conservation: the panel's plate and its parts' faults follow it. */
+  /** The radar altimeter bought by order (game/parts.ts): the panel's reads clean, whatever the stage. */
+  newAltimeter = false;
+
   setConservation(stage: Conservation): void {
     this.conservation = stage;
     this.useArt();
@@ -1660,7 +1663,8 @@ export class Cockpit {
     });
     // The altimeter: behind cracked, fogged glass at stage 0 (no number, the
     // needle a smear), scratched and half a second late at 1, dirty at 2.
-    const altimeter = defects.altimeter;
+    // A radar altimeter from São Paulo (game/parts.ts) reads clean on any stage.
+    const altimeter = this.newAltimeter ? 'clean' : defects.altimeter;
     const shownHeight = altimeter === 'scratched' ? (this.heights.find(([t]) => t >= this.time - 0.5) ?? [0, state.height])[1] : state.height;
     // The application's radio altimeter: the boom over the crop, 0 to 30 m, linear; green 3 to 7 m
     // (drift.ts), amber either side, red under 2 m. Over 30 m the needle rests on the stop.
