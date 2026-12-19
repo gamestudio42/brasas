@@ -902,11 +902,11 @@ export class Hangar {
     const offer = view.offers.find((one) => one.key === pick);
     const checked = offer ? view.checked.includes(offer.key) : false;
     const lines = !view.scrap
-      ? [L('O OZIAS: "PEÇA DO BILÉ, NÃO."', 'OZIAS: "NOT BILÉ\'S JUNK."'), L('ELE NÃO QUER SUCATA NO SERIEMA.', "HE WANTS NO SCRAP ON THE SERIEMA.")]
+      ? [L('O OZIAS: PEÇA DO BILÉ, NÃO.', 'OZIAS: NOT BILÉ\'S JUNK.'), L('ELE NÃO QUER SUCATA NO SERIEMA.', "HE WANTS NO SCRAP ON THE SERIEMA.")]
       : offer
         ? [L(`${partOf(offer.id).name}, USADA: ${reais(offer.price)}`, `${partOf(offer.id).name}, USED: ${reais(offer.price)}`), `+ ${partOf(offer.id).gain}`, checked ? L(`O OZIAS ABRIU: ${DEFECT_NAMES[offer.defect]}.`, `OZIAS OPENED IT: ${DEFECT_NAMES[offer.defect]}.`) : L(`TEM UM DEFEITO. O OZIAS OLHA POR ${reais(CHECK_PRICE)}.`, `IT HAS A DEFECT. OZIAS LOOKS FOR ${reais(CHECK_PRICE)}.`)]
         : view.offers.length
-          ? [L('O OZIAS: "TRAZ QUE EU OLHO."', 'OZIAS: "BRING IT, I\'LL LOOK."'), L('USADAS A 40%. CADA UMA COM UM DEFEITO ESCONDIDO.', 'USED, AT 40%. EACH WITH A HIDDEN DEFECT.'), L('CLIQUE NUMA PEÇA DA MESA.', 'CLICK A PART ON THE TABLE.')]
+          ? [L('O OZIAS: TRAZ QUE EU OLHO.', 'OZIAS: BRING IT, I\'LL LOOK.'), L('USADAS A 40%. CADA UMA COM UM DEFEITO ESCONDIDO.', 'USED, AT 40%. EACH WITH A HIDDEN DEFECT.'), L('CLIQUE NUMA PEÇA DA MESA.', 'CLICK A PART ON THE TABLE.')]
           : [L('A MESA ESTÁ VAZIA.', 'THE TABLE IS EMPTY.'), L('O BILÉ JUNTA MAIS NA SEMANA QUE VEM.', 'BILÉ GATHERS MORE NEXT WEEK.')];
     const texts: SheetText[] = [{ ...sky, step: 11, card: true, lines: [L(`SUCATA DO BILÉ · NO BOLSO ${reais(deps.money().cash)}`, `BILÉ'S SCRAP · IN POCKET ${reais(deps.money().cash)}`), ...lines, ...(said ? [said] : [])] }];
     const buttons: SheetButton[] = [{ ...back, label: L('VOLTAR', 'BACK'), run: () => this.dismissSheet() }];
