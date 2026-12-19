@@ -1175,10 +1175,13 @@ function enterHangar(): void {
   if (handOverLicence(() => enterHangar())) return;
   if (story('hangar', () => enterHangar())) return;
   if (day.minutes - dayShift() >= DAY_END || workDone) {
+    // The day closed in the hangar with no dinner is a hungry night too, as the bed at home is (owner, 19/12).
+    const hungry = campaign.ate === 'nada';
+    if (hungry) campaign.hungry = true;
     const books = closeBooks();
     photoNovel.play(
       [
-        { scene: 'sunset', art: 'fim-dia-hangar', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), L('O SERIEMA DORME NO HANGAR.', 'THE SERIEMA SLEEPS IN THE HANGAR.')] },
+        { scene: 'sunset', art: 'fim-dia-hangar', lines: [L(`FIM DO DIA ${day.number}.`, `END OF DAY ${day.number}.`), ...(forcedToday ? [forcedToday] : []), L('O SERIEMA DORME NO HANGAR.', 'THE SERIEMA SLEEPS IN THE HANGAR.'), ...(hungry ? [L(`E O ${PLAYER.first} VAI DORMIR COM FOME.`, `AND ${PLAYER.first} GOES TO BED HUNGRY.`)] : [])] },
         { scene: 'hangar', art: 'fim-dia-hangar', who: 'dulce', expression: 'alegre', lines: [L('AMANHÃ CEDO TEM MAIS.', 'MORE TOMORROW MORNING.'), L('VAI DESCANSAR, MENINO.', 'GO GET SOME REST, KID.')] },
       ],
       // The day's receipt on the hangar, then the morning.
