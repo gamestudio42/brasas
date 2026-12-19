@@ -196,6 +196,7 @@ export class PaperMap {
     const c = this.sheet.getContext('2d')!;
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, W, H);
+    placed.length = 0;
     // The paper: the art, or drawn here with worn edges.
     if (this.paper) c.drawImage(this.paper, 0, 0, W, H);
     else rect(c, 3, 3, W - 3, H - 3, 'rgba(20,14,10,0.55)');
@@ -279,38 +280,6 @@ export class PaperMap {
       }
     }
     c.restore();
-    // Strips, the town, the sedes, the hazards.
-    for (const strip of STRIPS) {
-      const [ax, ay] = toMap(strip.from.x, strip.from.z);
-      const [bx, by] = toMap(strip.to.x, strip.to.z);
-      line(c, ax, ay, bx, by, '#7a2a1a');
-      line(c, ax, ay + 1, bx, by + 1, '#7a2a1a');
-    }
-    const [aeroX, aeroY] = toMap(STRIPS[0]!.from.x, STRIPS[0]!.from.z);
-    label(c, 'AERO BRASA', aeroX - 4, aeroY + 4, -0.04, INK);
-    const [chapX, chapY] = toMap(STRIPS[1]!.from.x, STRIPS[1]!.from.z);
-    label(c, L('PISTA CHAPADÃO', 'CHAPADÃO STRIP'), chapX - 18, chapY - 12, 0.05, INK);
-    const [townX, townY] = toMap(TOWN_CENTRE.x, TOWN_CENTRE.z);
-    rect(c, townX - 1, townY - 3, 3, 1, INK);
-    rect(c, townX, townY - 4, 1, 3, INK);
-    label(c, 'STA. BRASA', townX - 64, townY - 12, 0.06, INK);
-    for (const sede of SEDES) {
-      const [sx, sy] = toMap(sede.at.x, sede.at.z);
-      rect(c, sx - 1, sy - 1, 3, 3, INK);
-      const name = sede.name.toUpperCase();
-      // Near the sheet's right edge the name goes to the left of the house; Beira-Rio's above its rice.
-      let lx = sx + 4 + textWidth(name) > MAP.x + MAP.size - 2 ? sx - 4 - textWidth(name) : sx + 4;
-      let ly = sede.name === 'Beira-Rio' ? sy - 12 : sy - 3;
-      // Where the names would sit on another's (QA 0.5, M2): beside, above or under their own fields.
-      const moved = SEDE_LABELS[sede.name];
-      if (moved) {
-        lx = moved.left ? sx - 4 - textWidth(name) : sx + (moved.dx ?? 4);
-        ly = sy + moved.dy;
-      }
-      label(c, name, lx, ly, (hash2(sx, sy) - 0.5) * 0.12, '#4a3a2a');
-    }
-    hazard(c, COOPERATIVA, 'SILOS', 4, -11);
-    hazard(c, RADIO_MAST, L('TORRE', 'TOWER'), -30, -21);
     // The talhões, named.
     CONTRACT_FIELDS.forEach((field) => {
       let sx = 0;
@@ -324,8 +293,41 @@ export class PaperMap {
       // A plot narrower than its name (Seu Takeda's) goes unnamed: the name would cover its neighbours.
       const xs = field.points.map((p) => toMap(p.x, p.z)[0]);
       if (Math.max(...xs) - Math.min(...xs) < textWidth(name) + 2) return;
+      const w = textWidth(name);
+      if (!claim(lx + 1 - w / 2, ly - 3, w, 8)) return;
       drawText(c, name, lx + 1, ly - 3, '#3a3020', 'center');
     });
+    // Strips, the town, the sedes, the hazards: each name where it covers no other (QA 0.5, M2).
+    for (const strip of STRIPS) {
+      const [ax, ay] = toMap(strip.from.x, strip.from.z);
+      const [bx, by] = toMap(strip.to.x, strip.to.z);
+      line(c, ax, ay, bx, by, '#7a2a1a');
+      line(c, ax, ay + 1, bx, by + 1, '#7a2a1a');
+    }
+    const [aeroX, aeroY] = toMap(STRIPS[0]!.from.x, STRIPS[0]!.from.z);
+    label(c, 'AERO BRASA', aeroX - 4, aeroY + 4, -0.04, INK, true);
+    const [chapX, chapY] = toMap(STRIPS[1]!.from.x, STRIPS[1]!.from.z);
+    label(c, L('PISTA CHAPADÃO', 'CHAPADÃO STRIP'), chapX - 18, chapY - 12, 0.05, INK, true);
+    const [townX, townY] = toMap(TOWN_CENTRE.x, TOWN_CENTRE.z);
+    rect(c, townX - 1, townY - 3, 3, 1, INK);
+    rect(c, townX, townY - 4, 1, 3, INK);
+    label(c, 'STA. BRASA', townX - 64, townY - 12, 0.06, INK, true);
+    for (const sede of SEDES) {
+      const [sx, sy] = toMap(sede.at.x, sede.at.z);
+      rect(c, sx - 1, sy - 1, 3, 3, INK);
+      const name = sede.name.toUpperCase();
+      // Near the sheet's right edge the name goes to the left of the house; Beira-Rio's above its rice.
+      const w = textWidth(name);
+      const right = sx + 4 + w > MAP.x + MAP.size - 2 ? sx - 4 - w : sx + 4;
+      const spots: [number, number][] = [[right, sede.name === 'Beira-Rio' ? sy - 12 : sy - 3]];
+      const moved = SEDE_LABELS[sede.name];
+      if (moved) spots.unshift([moved.left ? sx - 4 - w : sx + (moved.dx ?? 4), sy + moved.dy]);
+      spots.push([sx - 4 - w, sy - 3], [sx - w / 2, sy - 13], [sx - w / 2, sy + 1], [sx + 4, sy - 13], [sx - 4 - w, sy - 13], [sx + 4, sy + 1], [sx - 4 - w, sy + 1], [sx - w / 2, sy - 22], [sx - w / 2, sy + 10], [sx + 4, sy + 10], [sx - 4 - w, sy + 10]);
+      const [lx, ly] = best(spots, w);
+      label(c, name, lx, ly, (hash2(sx, sy) - 0.5) * 0.12, '#4a3a2a', true);
+    }
+    hazard(c, COOPERATIVA, 'SILOS', 4, -11);
+    hazard(c, RADIO_MAST, L('TORRE', 'TOWER'), -30, -21);
     // The current contract, circled in red pen.
     const keys = CONTRACTS[contract]?.fields ?? [];
     let e0 = Infinity;
@@ -353,7 +355,11 @@ export class PaperMap {
         dot(c, cx + Math.cos(a) * rx * wobble, cy + Math.sin(a) * ry * wobble, RED);
         dot(c, cx + Math.cos(a) * rx * wobble + 1, cy + Math.sin(a) * ry * wobble, RED);
       }
-      label(c, L(`SERVIÇO ${contract + 1}`, `JOB ${contract + 1}`), cx - rx - 8, cy + ry + 1, -0.08, RED);
+      const job = L(`SERVIÇO ${contract + 1}`, `JOB ${contract + 1}`);
+      const w = textWidth(job);
+      const spots: [number, number][] = [[cx - rx - 8, cy + ry + 1], [cx - w / 2, cy + ry + 1], [cx + rx - w + 6, cy + ry + 1], [cx - w / 2, cy - ry - 11], [cx + rx + 2, cy - 5], [cx - rx - w - 4, cy - 5], [cx - w / 2, cy + ry - 12], [cx - w / 2, cy - ry + 3]];
+      const [jx, jy] = best(spots, w);
+      label(c, job, jx, jy, -0.08, RED);
     }
     // The folds: one across, one down, a light and a dark line each.
     const fx = Math.round(W / 2);
@@ -420,7 +426,7 @@ export class PaperMap {
 
 /** The sedes whose names move off their neighbours' (QA 0.5, M2): `left` of the house, or `dx`/`dy` from it, in map pixels. */
 const SEDE_LABELS: Readonly<Record<string, { left?: boolean; dx?: number; dy: number }>> = {
-  'Boa Esperança': { left: true, dy: -13 },
+  'Boa Esperança': { left: true, dy: -30 },
   Takeda: { left: true, dy: -4 },
   // Under its field A, clear of the Chapadão strip's name; Vidal's under his soy, clear of the town's.
   'Santa Clara': { dx: -34, dy: 24 },
@@ -441,8 +447,46 @@ function polyline(c: Ctx, points: readonly Point[], colour: string, width = 1, d
   }
 }
 
-/** A hand-lettered label: a little crooked. */
-function label(c: Ctx, text: string, x: number, y: number, angle: number, colour: string): void {
+/** The names already on the sheet, as boxes, so the next one can go where it covers none. */
+const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+
+function overlaps(x: number, y: number, w: number, h: number): boolean {
+  return placed.some((b) => x < b.x1 && x + w > b.x0 && y < b.y1 && y + h > b.y0);
+}
+
+/** Takes the box if it is free; false when another name is there. */
+function claim(x: number, y: number, w: number, h: number): boolean {
+  if (overlaps(x, y, w, h)) return false;
+  placed.push({ x0: x, y0: y, x1: x + w, y1: y + h });
+  return true;
+}
+
+/** How much of a label of width `w` at (x, y) would cover other names, or fall off the map (0: none). */
+function covered(x: number, y: number, w: number): number {
+  const x1 = x + w + 4;
+  const y0 = y + 2;
+  const y1 = y + 11;
+  let area = 0;
+  for (const b of placed) area += Math.max(0, Math.min(x1, b.x1) - Math.max(x, b.x0)) * Math.max(0, Math.min(y1, b.y1) - Math.max(y0, b.y0));
+  const off = Math.max(0, MAP.x - x) + Math.max(0, x1 - MAP.x - MAP.size) + Math.max(0, MAP.y - y0) + Math.max(0, y1 - MAP.y - MAP.size);
+  return area + off * 40;
+}
+
+/** The first spot that covers nothing; failing that, the one that covers least. */
+function best(spots: readonly [number, number][], w: number): [number, number] {
+  let pick = spots[0]!;
+  let least = Infinity;
+  for (const spot of spots) {
+    const cost = covered(spot[0], spot[1], w);
+    if (cost === 0) return spot;
+    if (cost < least) [pick, least] = [spot, cost];
+  }
+  return pick;
+}
+
+/** A hand-lettered label: a little crooked. `keep` books its box for the names after it. */
+function label(c: Ctx, text: string, x: number, y: number, angle: number, colour: string, keep = false): void {
+  if (keep) placed.push({ x0: x, y0: y + 2, x1: x + textWidth(text) + 4, y1: y + 11 });
   const w = textWidth(text) + 2;
   const { canvas, c: lc } = scratch(w + 2, 12);
   drawText(lc, text, 1, 3, colour);
@@ -457,5 +501,8 @@ function warning(c: Ctx, x: number, y: number): void {
 function hazard(c: Ctx, at: Point, name: string, dx: number, dy: number): void {
   const [x, y] = toMap(at.x, at.z);
   warning(c, Math.round(x), Math.round(y));
-  label(c, name, x + dx, y + dy, 0.08, RED);
+  const w = textWidth(name);
+  const spots: [number, number][] = [[x + dx, y + dy], [x + 5, y - 6], [x - 5 - w, y - 6], [x - w / 2, y - 16], [x - w / 2, y + 2], [x + 5, y + 2], [x - 5 - w, y + 2], [x - w / 2, y - 26], [x - w / 2, y + 12], [x + 12, y - 6], [x - 12 - w, y - 6]];
+  const [lx, ly] = best(spots, w);
+  label(c, name, lx, ly, 0.08, RED, true);
 }
