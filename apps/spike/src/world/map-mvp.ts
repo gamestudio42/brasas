@@ -439,6 +439,23 @@ export const POWER_BRANCHES: readonly (readonly Point[])[] = [
     [1.85, 1.575],
   ]),
 ];
+/**
+ * The high-voltage line (the owner, 19/12: "postes de alta tensão"): steel lattice
+ * towers 34 m high every ~330 m, three conductors and a shield wire on top,
+ * running north to south past the farms' east edge. Out of every field, but a
+ * crop-duster turning wide over Boa Esperança or São Bento meets it. An obstacle.
+ */
+export const HIGH_LINE: readonly Point[] = path([
+  [2.1, -2.6],
+  [2.06, -0.2],
+  [2.1, 1.2],
+  [2.16, 2.6],
+]);
+export const HIGH_TOWER_SPACING = 330;
+export const HIGH_TOWER_HEIGHT = 34;
+/** A high-voltage span's sag at its middle, m. */
+export const HIGH_SAG = 7;
+
 /** Every line, the main one first: poles and wires the same. */
 export const POWER_LINES: readonly (readonly Point[])[] = [POWER_LINE, ...POWER_BRANCHES];
 

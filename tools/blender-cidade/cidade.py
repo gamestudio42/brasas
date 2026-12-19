@@ -566,45 +566,122 @@ def ferro_velho(m):
 
 
 def hangar(m):
-    """Aero Brasa's: wood walls, an arched zinc roof, the big door in front."""
+    """Aero Brasa's: plank walls with battens, an arched zinc roof with its ribs and
+    eaves, the big door open between its posts, a lit sign, the office lean-to
+    (made over 19/12: the owner found the first one plain)."""
     w, d, h = 22.0, 18.0, 5.0
     p = Piece('hangar')
-    p.box(w, d, h, 0, 0, 0, 'madeira')
-    p.box(w + 0.06, d + 0.06, 0.8, 0, 0, 0, 'madeira-escura', top=False)
-    # The arch: a half cylinder along Y, its ends walled in wood.
-    sides = 10
-    r = w / 2 + 0.3
-    rise = 4.5
-    ring = [(-math.cos(math.pi * k / sides) * r, math.sin(math.pi * k / sides) * rise) for k in range(sides + 1)]
-    verts = []
-    for y in (-d / 2 - 0.4, d / 2 + 0.4):
-        for x, z in ring:
-            verts.append((x, y, h + z))
+    fy = -d / 2
+    # The slab under it, a step proud of the ground, and the apron's concrete before the door.
+    p.box(w + 0.8, d + 0.8, 0.18, 0, 0, 0, 'cimento')
+    p.box(16.0, 4.0, 0.06, 0, fy - 2.0, 0, 'concreto')
+    p.box(w + 2.0, d + 2.0, 0.04, 0, 0, 0, 'sombra')
+    # The walls: planks, a dark skirt, battens every 1.2 m on the sides and the back.
+    p.box(w, d, h, 0, 0, 0.18, 'madeira')
+    p.box(w + 0.06, d + 0.06, 0.7, 0, 0, 0.18, 'madeira-escura', top=False)
+    for k in range(int(d / 1.2) + 1):
+        y = -d / 2 + 0.3 + k * 1.2
+        if y > d / 2 - 0.2:
+            break
+        for x in (-w / 2 - 0.05, w / 2 + 0.05):
+            p.box(0.1, 0.14, h - 0.7, x, y, 0.88, 'madeira-escura')
+    for k in range(int(w / 1.2) + 1):
+        x = -w / 2 + 0.4 + k * 1.2
+        if x > w / 2 - 0.2:
+            break
+        p.box(0.14, 0.1, h - 0.7, x, d / 2 + 0.05, 0.88, 'madeira-escura')
+    # A band of high windows along each side.
+    for y in (-5.0, 0.0, 5.0):
+        p.window(-w / 2, y, 3.0, 1.8, 1.0, 'left')
+        p.window(w / 2, y, 3.0, 1.8, 1.0, 'right')
+    # The arch: a half cylinder along Y over the walls, its ribs, the eaves, the ridge vent.
+    sides = 14
+    r = w / 2 + 0.5
+    rise = 4.6
+    top = h + 0.18
+    def ring_at(radius, height):
+        return [(-math.cos(math.pi * k / sides) * radius, math.sin(math.pi * k / sides) * height) for k in range(sides + 1)]
+    ring = ring_at(r, rise)
     n = sides + 1
+    verts = [(x, y, top + z) for y in (-d / 2 - 0.6, d / 2 + 0.6) for x, z in ring]
     faces = [(k, k + 1, n + k + 1, n + k) for k in range(sides)]
     p.faces(verts, faces, 'zinco')
     p.faces(verts, [tuple(reversed(f)) for f in faces], 'zinco-escuro')
-    for y, flip in ((-d / 2, False), (d / 2, True)):
-        end = [(x * (w / 2) / r, y, h + z) for x, z in ring]
+    ribs = ring_at(r + 0.07, rise + 0.07)
+    for k in range(9):
+        y0 = -d / 2 - 0.5 + k * (d + 1.0) / 8
+        rv = [(x, yy, top + z) for yy in (y0 - 0.09, y0 + 0.09) for x, z in ribs]
+        p.faces(rv, faces, 'zinco-escuro')
+    # Darker streaks of weather down the roof, every other bay.
+    for k in range(4):
+        y0 = -d / 2 + 1.6 + k * 4.6
+        for part in (slice(0, 4), slice(sides - 3, sides + 1)):
+            sv = [(x, yy, top + z + 0.02) for yy in (y0, y0 + 1.2) for x, z in ring_at(r + 0.02, rise + 0.02)[part]]
+            p.faces(sv, [(j, j + 1, 4 + j + 1, 4 + j) for j in range(3)], 'ferrugem')
+    # The gutters along the eaves and a down pipe at each corner.
+    for x in (-r - 0.1, r + 0.1):
+        p.box(0.22, d + 1.4, 0.18, x, 0, top - 0.1, 'zinco-escuro')
+        for y in (-d / 2 - 0.4, d / 2 + 0.4):
+            p.box(0.12, 0.12, top, x, y, 0, 'zinco-escuro')
+    # The vents along the ridge.
+    for y in (-5.0, 0.0, 5.0):
+        p.cylinder(0.35, 0.5, 0, y, top + rise - 0.05, 'zinco-escuro', sides=8)
+        p.cylinder(0.5, 0.18, 0, y, top + rise + 0.45, 'zinco', sides=8, top_r=0.1)
+    # The arch's ends: boarded, the boards in two shades, a round vent in the front one.
+    for y, flip in ((fy, False), (d / 2, True)):
+        end = [(x * (w / 2) / r, y, top + z * 0.97) for x, z in ring]
         face = tuple(range(n)) if not flip else tuple(reversed(range(n)))
         p.faces(end, [face], 'madeira')
-    # the big door, open: the dark inside, the leaves slid aside
-    fy = -d / 2
-    p.box(14.0, 0.1, 4.6, 0, fy - 0.05, 0, 'preto')
-    p.box(3.6, 0.2, 4.8, -8.6, fy - 0.2, 0, 'madeira-escura')
-    p.box(3.6, 0.2, 4.8, 8.6, fy - 0.2, 0, 'madeira-escura')
-    p.box(16.0, 0.3, 0.3, 0, fy - 0.2, 4.8, 'ferrugem')
-    # the sign over the door, the side door, the office lean-to with its window
-    p.box(7.0, 0.1, 1.2, 0, fy - 0.12, h + 0.6, 'amarelo')
-    p.box(5.8, 0.12, 0.6, 0, fy - 0.16, h + 0.9, 'verde')
+        off = -0.06 if not flip else 0.06
+        for k in range(1, 4):
+            zz = top + k * rise / 4.5
+            half = (w / 2) * math.sqrt(max(0.0, 1 - (k * rise / 4.5 / rise) ** 2)) - 0.4
+            p.box(2 * half, 0.05, 0.12, 0, y + off, zz, 'madeira-escura')
+    p.cylinder(0.75, 0.12, 0, fy - 0.08, top + 2.6, 'moldura', sides=12, axis='y')
+    p.cylinder(0.6, 0.14, 0, fy - 0.1, top + 2.6, 'preto', sides=12, axis='y')
+    for k in range(3):
+        p.box(1.1, 0.06, 0.08, 0, fy - 0.18, top + 2.3 + k * 0.3, 'madeira-escura')
+    # The big door, open: the dark inside a step deep, its posts and lintel, the leaves slid aside on their track.
+    p.box(14.0, 1.2, 4.6, 0, fy + 0.55, 0.18, 'preto')
+    p.box(14.2, 0.2, 0.2, 0, fy + 0.2, 0.18, 'concreto')
+    for x in (-7.2, 7.2):
+        p.box(0.4, 0.4, 5.0, x, fy - 0.1, 0.18, 'madeira-escura')
+    p.box(15.0, 0.4, 0.4, 0, fy - 0.1, 4.8, 'madeira-escura')
+    p.box(22.0, 0.18, 0.18, 0, fy - 0.35, 5.0, 'ferrugem')
+    for x in (-9.0, 9.0):
+        p.box(3.8, 0.2, 4.7, x, fy - 0.3, 0.25, 'madeira-escura')
+        for k in range(4):
+            p.box(0.1, 0.08, 4.5, x - 1.5 + k * 1.0, fy - 0.42, 0.3, 'madeira')
+        p.box(3.4, 0.08, 0.12, x, fy - 0.42, 2.5, 'ferrugem', turn=0.0)
+        # the cross brace on each leaf
+        p.box(0.14, 0.08, 4.6, x, fy - 0.44, 0.3, 'ferrugem')
+    # The sign over the door, lit by two lamps on arms.
+    p.box(9.0, 0.12, 1.4, 0, fy - 0.25, top + 0.2, 'amarelo')
+    p.box(9.3, 0.1, 1.7, 0, fy - 0.2, top + 0.05, 'madeira-escura')
+    p.box(7.6, 0.14, 0.5, 0, fy - 0.33, top + 0.65, 'verde')
+    p.box(7.6, 0.14, 0.18, 0, fy - 0.33, top + 0.35, 'vermelho')
+    for x in (-3.5, 3.5):
+        p.box(0.08, 0.8, 0.08, x, fy - 0.6, top + 1.7, 'preto')
+        p.cone(0.3, 0.25, x, fy - 1.0, top + 1.5, 'verde', sides=8, turn=0.0)
+        p.box(0.2, 0.2, 0.1, x, fy - 1.0, top + 1.45, 'creme')
+    # The side door with its little roof, and a hose reel by it.
     p.door(w / 2, 4.0, 1.0, 2.1, 'right', 'porta-verde')
-    p.box(5.0, 5.0, 3.0, -w / 2 - 2.5, 3.0, 0, 'cal')
-    p.box(5.06, 5.06, 0.6, -w / 2 - 2.5, 3.0, 0, 'barrado', top=False)
-    p.shed(5.0, 5.0, 2.9, 3.4, -w / 2 - 2.5, 3.0, 0, 'zinco', over=0.3)
-    p.window(-w / 2 - 2.5, 0.5, 1.0, 1.2, 1.0, 'front', shutters='porta-verde')
-    # drums by the wall
-    for k, colour in enumerate(('ferrugem', 'oliva', 'creme')):
-        p.cylinder(0.32, 0.9, w / 2 + 0.8, -6.0 + k * 0.7, 0, colour, sides=8)
+    p.box(0.9, 1.6, 0.08, w / 2 + 0.45, 4.0, 2.55, 'zinco-escuro')
+    p.cylinder(0.35, 0.25, w / 2 + 0.3, 6.0, 1.0, 'verde', sides=10, axis='x')
+    # The office lean-to: plastered, a dado, a door and a window, its own zinc roof.
+    ox = -w / 2 - 2.6
+    p.box(5.2, 5.4, 3.0, ox, 3.0, 0.18, 'cal')
+    p.box(5.26, 5.46, 0.6, ox, 3.0, 0.18, 'barrado', top=False)
+    p.shed(5.2, 5.4, 3.0, 3.5, ox, 3.0, 0.18, 'zinco', over=0.4)
+    p.window(ox - 0.8, 0.3, 1.1, 1.2, 1.0, 'front', shutters='porta-verde')
+    p.door(ox + 1.3, 0.3, 0.9, 2.1, 'front', 'porta-verde')
+    p.window(ox - 2.6, 3.0, 1.1, 1.2, 1.0, 'left', shutters='porta-verde')
+    p.box(0.5, 0.35, 0.35, ox + 1.3, 0.1, 2.5, 'creme')
+    # drums by the wall, a bench, a fire extinguisher by the door
+    for k, colour in enumerate(('ferrugem', 'oliva', 'creme', 'vermelho')):
+        p.cylinder(0.32, 0.9, w / 2 + 0.8, -6.0 + k * 0.7, 0.18, colour, sides=10)
+    p.box(1.8, 0.45, 0.45, -5.0, d / 2 + 0.5, 0.18, 'madeira')
+    p.box(0.25, 0.25, 0.6, 7.7, fy - 0.35, 1.2, 'vermelho')
     return p.finish(m)
 
 

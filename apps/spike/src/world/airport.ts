@@ -293,9 +293,38 @@ export function buildAirport(): Airport {
     const hx = x1 - 10;
     const hz = z1 - 10;
     const hy = ground(hx, hz);
-    parts.push(box(4, 2.6, 3.4, 0xe8dcc0, hx, hy, hz));
-    parts.push(roof(4, 1, 3.4, 0x8e4a22, hx, hy + 2.6, hz - 1.7));
-    parts.push(box(0.9, 1.9, 0.08, 0x3a5a7a, hx - 2.02, hy, hz, Math.PI / 2));
+    // A whitewashed hut with a red dado, a tiled roof over its eaves, the door and a
+    // shuttered window to the apron, steps, the radio's box and the cable to the mast
+    // (made over 19/12: the owner found the first one a plain box).
+    parts.push(box(5.6, 0.04, 5.0, 0x4e3a2c, hx, hy, hz));
+    parts.push(box(4.6, 0.25, 4.0, 0xc8c2b4, hx, hy, hz));
+    parts.push(box(4, 2.6, 3.4, 0xf0eada, hx, hy + 0.25, hz));
+    parts.push(box(4.04, 0.65, 3.44, 0xb5734a, hx, hy + 0.25, hz));
+    parts.push(roof(4.6, 1.3, 4.2, 0xa4553a, hx, hy + 2.85, hz - 2.1));
+    parts.push(box(4.7, 0.12, 0.2, 0x8a4530, hx, hy + 2.8, hz - 2.2));
+    parts.push(box(4.7, 0.12, 0.2, 0x8a4530, hx, hy + 2.8, hz + 2.2));
+    // The door, its frame and step.
+    parts.push(box(0.12, 2.25, 1.15, 0xf2f2ee, hx - 2.03, hy + 0.25, hz + 0.6));
+    parts.push(box(0.1, 2.05, 0.9, 0x3f5f7a, hx - 2.06, hy + 0.25, hz + 0.6));
+    parts.push(box(0.6, 0.25, 1.3, 0xa9a49a, hx - 2.4, hy, hz + 0.6));
+    parts.push(box(0.12, 0.08, 0.08, 0xd9a441, hx - 2.12, hy + 1.25, hz + 0.95));
+    // The window with its green shutters open, a flower box under it.
+    parts.push(box(0.1, 1.05, 1.15, 0xf2f2ee, hx - 2.03, hy + 1.15, hz - 0.9));
+    parts.push(box(0.1, 0.85, 0.95, 0x3a4a52, hx - 2.06, hy + 1.25, hz - 0.9));
+    parts.push(box(0.06, 0.9, 0.5, 0x4e6b4a, hx - 2.08, hy + 1.22, hz - 1.65));
+    parts.push(box(0.06, 0.9, 0.5, 0x4e6b4a, hx - 2.08, hy + 1.22, hz - 0.15));
+    parts.push(box(0.3, 0.25, 1.1, 0x8a6440, hx - 2.15, hy + 0.9, hz - 0.9));
+    parts.push(box(0.26, 0.18, 1.0, 0x6fa444, hx - 2.15, hy + 1.1, hz - 0.9));
+    // A small window on the side, and the lamp over the door.
+    parts.push(box(0.9, 0.8, 0.1, 0xf2f2ee, hx, hy + 1.3, hz - 1.73));
+    parts.push(box(0.7, 0.6, 0.1, 0x3a4a52, hx, hy + 1.4, hz - 1.76));
+    parts.push(box(0.25, 0.2, 0.25, 0xebddb5, hx - 2.15, hy + 2.45, hz + 0.6));
+    // The radio's box on the wall toward the mast, the cable up to it.
+    parts.push(box(0.5, 0.7, 0.35, 0x8e9496, hx + 2.15, hy + 1.2, hz + 1));
+    parts.push(box(0.06, 1.0, 0.06, 0x2a2522, hx + 2.3, hy + 1.9, hz + 1));
+    parts.push(box(0.4, 0.06, 0.06, 0x2a2522, hx + 2.45, hy + 2.9, hz + 1));
+    // A water drum at the back corner.
+    parts.push(cylinder(0.35, 0.95, 0x4a7fa8, hx + 1.6, hy + 0.25, hz + 2.2, 0.35, 10));
     parts.push(box(0.2, 12, 0.2, 0x8f8c80, hx + 2.6, hy, hz + 1));
     parts.push(box(2.2, 0.1, 0.1, 0x8f8c80, hx + 2.6, hy + 11.2, hz + 1));
     parts.push(box(1.4, 0.1, 0.1, 0x8f8c80, hx + 2.6, hy + 10.2, hz + 1));

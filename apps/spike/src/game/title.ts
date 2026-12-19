@@ -165,7 +165,7 @@ export class TitleScreen {
         ]
       : [{ id: 'comecar', label: L('CLIQUE PARA COMEÇAR', 'CLICK TO START'), x: 220, y, w: 200, h: 24 }];
     // Under them, the settings: the volumes and the MENU's other rows, before playing.
-    // Beside them, once the first season is over, the free mode (campanha-longa, 6).
+    // Beside them, the free mode (campanha-longa, 6), from the first game on.
     if (this.deps.free?.()) {
       this.buttons.push({ id: 'ajustes', label: L('CONFIGURAÇÕES', 'SETTINGS'), x: 150, y: 310, w: 150, h: 24 });
       this.buttons.push({ id: 'livre', label: L('MODO LIVRE', 'FREE MODE'), x: 340, y: 310, w: 150, h: 24 });

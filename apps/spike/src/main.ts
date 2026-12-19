@@ -57,6 +57,7 @@ import { AssistPath, lineKey } from './game/assist-path';
 import { wantMood, type Mood } from './game/music';
 import { DEV_TOOLS } from './env';
 import { buildAirport } from './world/airport';
+import { buildParkedPlanes } from './world/parked-planes';
 /** The radio's lines murmured at this many letters a second (the photo-novel's own pace is TYPE_RATE, game/portraits.ts). */
 const RADIO_SPEAK_RATE = 15;
 import { buildBridges } from './world/bridges';
@@ -386,6 +387,9 @@ let hasLastLanding = false;
 // The rural kit from the Prestes project, placed in the yard, and its props.
 const airport = buildAirport();
 scene.add(airport.group);
+// The fleet's other planes on the apron, under their tarps until they are for sale.
+const parkedPlanes = buildParkedPlanes();
+scene.add(parkedPlanes.group);
 const bridges = buildBridges();
 scene.add(bridges.group);
 const roads = buildRoads();
@@ -2142,15 +2146,10 @@ const SCENARIOS: Record<string, { day: number; stage: number; cash: number; debt
 /** The free mode (campanha-longa, 6): on, the clock stands, the saves are off, the money is plenty. */
 let freeMode = false;
 
-/** The free mode's planes: the Seriema, and those the latest save has uncovered; null before the first season is over. */
+/** The free mode's planes: all of them, from the first game on. */
 function freeModels(): { id: ModelId; name: string }[] | null {
-  const state = latestSave(storage);
-  if (!state) return null;
-  const saved = readCampaign(state.campaign);
-  const season = seasonOf((state.day as { number?: number } | undefined)?.number ?? 1).season;
-  if (!saved.seen.includes(10) && season < 2) return null;
-  const ids = MODEL_IDS.filter((id) => id === 'seriema' || saved.fleet.planes.some((one) => one.model === id) || !parkedOf(season, saved.fleet).some((one) => one.model === id && one.covered));
-  return ids.map((id) => ({ id, name: modelOf(id).name }));
+  // From the first game on, every plane (the owner, 19/12: he looked for it online and it was locked).
+  return MODEL_IDS.map((id) => ({ id, name: modelOf(id).name }));
 }
 
 /** Flies `model` at `stage` in a July of the off-season (the fire and the parcel on the board), every screen seen. */
@@ -3380,7 +3379,9 @@ function frameStep(): void {
   }
   updateBubble(paused || clipboardHolds() ? 0 : dt);
   updateDark();
-  look.render(scene, camera);
+  // The title covers the view in black: the world under it is not drawn, and the
+  // title's buttons answer the mouse at once (the owner, 19/12: the hover was slow).
+  if (!title.open) look.render(scene, camera);
 
   const ms = raw * 1000;
   average += (ms - average) * 0.1;
@@ -3395,6 +3396,7 @@ function frameStep(): void {
   if (lastHud > 0.2) {
     lastHud = 0;
     hud.update(readState());
+    parkedPlanes.set(parkedOf(seasonOf(day.number).season, campaign.fleet));
   }
 }
 

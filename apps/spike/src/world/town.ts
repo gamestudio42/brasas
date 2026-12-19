@@ -5,6 +5,10 @@ import { terrainHeightAt } from './height';
 import type { BuildingBox } from './buildings';
 import {
   FIELDS,
+  HIGH_LINE,
+  HIGH_SAG,
+  HIGH_TOWER_HEIGHT,
+  HIGH_TOWER_SPACING,
   POLE_HEIGHT,
   POLE_SPACING,
   POWER_LINES,
@@ -175,7 +179,7 @@ export function buildTown(): Town {
   // ---- The power lines: poles every POLE_SPACING m, three wires between. The rural
   // branches (POWER_BRANCHES) start at a transformer pole and carry orange warning
   // balls on the top wire of each span, as the real ones over farmland do.
-  const wires: { a: THREE.Vector3; b: THREE.Vector3 }[] = [];
+  const wires: { a: THREE.Vector3; b: THREE.Vector3; sag?: number }[] = [];
   const points: number[] = [];
   POWER_LINES.forEach((line, lineIndex) => {
     const branch = lineIndex > 0;
@@ -237,6 +241,115 @@ export function buildTown(): Town {
       }
     }
   });
+  // ---- The high-voltage line (HIGH_LINE): lattice towers, three conductors on
+  // insulators and the shield wire over them, a long sag between.
+  {
+    const steel = 0x9a9e9c;
+    const insulator = 0x6a7a86;
+    const towers: Point[] = [];
+    for (let index = 0; index < HIGH_LINE.length - 1; index += 1) {
+      const a = HIGH_LINE[index]!;
+      const b = HIGH_LINE[index + 1]!;
+      const count = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / HIGH_TOWER_SPACING));
+      for (let part = 0; part < count; part += 1) towers.push({ x: a.x + ((b.x - a.x) * part) / count, z: a.z + ((b.z - a.z) * part) / count });
+    }
+    towers.push(HIGH_LINE[HIGH_LINE.length - 1]!);
+    const H = HIGH_TOWER_HEIGHT;
+    // A steel member from p to q, in the tower's frame (x across the line, z along it), placed and turned.
+    const member = (p: THREE.Vector3, q: THREE.Vector3, thick: number, base: THREE.Vector3, turn: number, colour = steel): void => {
+      const run = p.distanceTo(q);
+      const g = new THREE.BoxGeometry(thick, thick, run);
+      g.lookAt(new THREE.Vector3().subVectors(q, p));
+      g.translate((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2);
+      g.rotateY(turn);
+      g.translate(base.x, base.y, base.z);
+      parts.push(painted(g, colour));
+    };
+    const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+    // The body's half width at a height: wide feet, a waist under the arms, a slim top.
+    const waist = H - 12;
+    const half = (y: number): number => (y <= waist ? 3.6 - (2.7 * y) / waist : 0.9 - (0.3 * (y - waist)) / (H - waist));
+    const levels = [0, 5, 10, 15, waist, H - 6, H];
+    const attach: THREE.Vector3[][] = [];
+    towers.forEach((tower, index) => {
+      const next = towers[Math.min(towers.length - 1, index + 1)]!;
+      const previous = towers[Math.max(0, index - 1)]!;
+      // The arms stand across the line: the tower's local z runs along it.
+      const turn = Math.atan2(next.x - previous.x, next.z - previous.z);
+      const base = v(tower.x, ground(tower.x, tower.z), tower.z);
+      // Concrete footings under the four legs.
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) member(v(sx * 3.6, -0.5, sz * 3.6), v(sx * 3.6, 0.6, sz * 3.6), 1.0, base, turn, COLOURS.concrete);
+      for (let k = 0; k < levels.length - 1; k += 1) {
+        const y0 = levels[k]!;
+        const y1 = levels[k + 1]!;
+        const h0 = half(y0);
+        const h1 = half(y1);
+        const corners = (h: number, y: number): THREE.Vector3[] => [v(-h, y, -h), v(h, y, -h), v(h, y, h), v(-h, y, h)];
+        const lo = corners(h0, y0);
+        const hi = corners(h1, y1);
+        for (let c = 0; c < 4; c += 1) {
+          member(lo[c]!, hi[c]!, 0.32, base, turn);
+          // The bracing: an X on every face, a ring at every level.
+          const n = (c + 1) % 4;
+          member(lo[c]!, hi[n]!, 0.14, base, turn);
+          member(lo[n]!, hi[c]!, 0.14, base, turn);
+          member(hi[c]!, hi[n]!, 0.16, base, turn);
+        }
+      }
+      // The arms: the lower one wide with a conductor at each end, the upper one to one side,
+      // the shield wire's peak on top. Each arm a pair of booms and a tie back to the body.
+      const arm = (y: number, from: number, to: number): void => {
+        for (const z of [-0.6, 0.6]) {
+          member(v(from, y, z), v(to, y, z * 0.3), 0.22, base, turn);
+          member(v(from, y + 2.2, z), v(to, y, z * 0.3), 0.14, base, turn);
+        }
+      };
+      const low = H - 10;
+      const high = H - 4;
+      arm(low, -0.8, -7.2);
+      arm(low, 0.8, 7.2);
+      arm(high, 0.7, 5.6);
+      arm(high, -0.7, -2.4);
+      member(v(0, H, 0), v(0, H + 2.5, 0), 0.2, base, turn);
+      // Insulator strings hanging from the arms' ends.
+      const hang = (x: number, y: number): THREE.Vector3 => {
+        member(v(x, y, 0), v(x, y - 2.4, 0), 0.35, base, turn, insulator);
+        return v(x, y - 2.4, 0).applyAxisAngle(v(0, 1, 0), turn).add(base);
+      };
+      attach.push([hang(-7.0, low), hang(7.0, low), hang(5.4, high), v(0, H + 2.5, 0).applyAxisAngle(v(0, 1, 0), turn).add(base)]);
+      // A red and white band near the top, for the pilots.
+      for (const [y, colour] of [[H - 1.4, COLOURS.red], [H - 0.6, COLOURS.white]] as const) {
+        for (let c = 0; c < 4; c += 1) {
+          const h = half(y) + 0.05;
+          const lo = [v(-h, y, -h), v(h, y, -h), v(h, y, h), v(-h, y, h)];
+          member(lo[c]!, lo[(c + 1) % 4]!, 0.5, base, turn, colour);
+        }
+      }
+      obstacle(tower.x, tower.z, 4.5, 4.5, H + 2.5);
+    });
+    for (let index = 0; index < attach.length - 1; index += 1) {
+      for (let wire = 0; wire < 4; wire += 1) {
+        const a = attach[index]![wire]!;
+        const b = attach[index + 1]![wire]!;
+        const sag = wire === 3 ? HIGH_SAG * 0.8 : HIGH_SAG;
+        wires.push({ a, b, sag });
+        const segments = 16;
+        for (let s = 0; s < segments; s += 1) {
+          for (const t of [s / segments, (s + 1) / segments]) {
+            points.push(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t), a.z + (b.z - a.z) * t);
+          }
+        }
+      }
+      // Orange balls on the shield wire, every span: they are seen from far.
+      const a = attach[index]![3]!;
+      const b = attach[index + 1]![3]!;
+      for (const t of [0.25, 0.5, 0.75]) {
+        const ball = new THREE.IcosahedronGeometry(0.9, 0);
+        ball.translate(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - HIGH_SAG * 0.8 * 4 * t * (1 - t), a.z + (b.z - a.z) * t);
+        parts.push(painted(ball, COLOURS.marker));
+      }
+    }
+  }
   {
     const lineGeometry = new THREE.BufferGeometry();
     lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
@@ -280,14 +393,15 @@ export function buildTown(): Town {
   group.add(statics);
 
   const wireHit = (x: number, y: number, z: number): boolean => {
-    for (const { a, b } of wires) {
+    for (const wire of wires) {
+      const { a, b } = wire;
       const dx = b.x - a.x;
       const dz = b.z - a.z;
       const length = dx * dx + dz * dz;
       const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / length));
       const across = Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
       if (across > 6) continue;
-      const wireY = a.y + (b.y - a.y) * t - WIRE_SAG * 4 * t * (1 - t);
+      const wireY = a.y + (b.y - a.y) * t - (wire.sag ?? WIRE_SAG) * 4 * t * (1 - t);
       if (Math.abs(y - wireY) < 2.5) return true;
     }
     return false;

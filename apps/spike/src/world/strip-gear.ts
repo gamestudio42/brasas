@@ -95,31 +95,106 @@ function merge(geometries: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return out;
 }
 
-/** The truck, built round its own middle facing +Z: a cab, a tank, a hose reel and six wheels. */
+/** A cylinder along Z (a tank, a reel), or along X (`acrossX`: a wheel, an axle), centred at (x, y, z). */
+function drum(geometries: THREE.BufferGeometry[], r: number, length: number, x: number, y: number, z: number, colour: THREE.Color, sides = 12, acrossX = false): void {
+  const g = new THREE.CylinderGeometry(r, r, length, sides).toNonIndexed();
+  if (acrossX) g.rotateZ(Math.PI / 2);
+  else g.rotateX(Math.PI / 2);
+  g.translate(x, y, z);
+  paint(g, colour);
+  geometries.push(g);
+}
+
+/**
+ * The water truck, built round its own middle facing +Z: an old long-nosed
+ * truck (the bicudo of the farms), a white tank with bands and a catwalk, a
+ * pump and hose reel at the back, dual rear wheels (the owner asked for a
+ * better one, 19/12).
+ */
 function truckGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const cab = new THREE.Color(0xc9a23a);
-  const tank = new THREE.Color(0xd8d2c2);
+  const paintCab = new THREE.Color(0xc9a23a);
+  const paintDark = new THREE.Color(0x9a7a2a);
+  const tank = new THREE.Color(0xe4ded0);
+  const band = new THREE.Color(0xa8432c);
   const dark = new THREE.Color(0x2b2622);
-  const red = new THREE.Color(0xa8432c);
-  box(parts, 2.3, 0.5, 7, 0, 0.7, 0, dark);
-  box(parts, 2.3, 1.7, 1.9, 0, 1.2, 2.5, cab);
-  box(parts, 2.0, 0.6, 0.1, 0, 2.1, 3.46, new THREE.Color(0x6b8796));
-  const cylinder = new THREE.CylinderGeometry(1.05, 1.05, 4.4, 8).toNonIndexed();
-  cylinder.rotateX(Math.PI / 2);
-  cylinder.translate(0, 2.25, -1.0);
-  paint(cylinder, tank);
-  parts.push(cylinder);
-  box(parts, 2.2, 0.25, 0.25, 0, 3.3, -1.0, red);
-  box(parts, 0.7, 0.7, 0.7, 0.9, 1.25, -3.2, red);
-  for (const z of [2.4, -1.4, -2.8]) {
-    for (const x of [-1.1, 1.1]) {
-      const wheel = new THREE.CylinderGeometry(0.5, 0.5, 0.35, 8).toNonIndexed();
-      wheel.rotateZ(Math.PI / 2);
-      wheel.translate(x, 0.5, z);
-      paint(wheel, dark);
-      parts.push(wheel);
-    }
+  const chrome = new THREE.Color(0xb8b4aa);
+  const glass = new THREE.Color(0x5a7686);
+  const tyre = new THREE.Color(0x1e1b19);
+  const hub = new THREE.Color(0x8e8a80);
+  const amber = new THREE.Color(0xe8a030);
+  const red = new THREE.Color(0xc0302a);
+  const lamp = new THREE.Color(0xf4ecd0);
+  // The chassis: two rails, the cross members under the tank, the bumper.
+  for (const x of [-0.45, 0.45]) box(parts, 0.18, 0.28, 7.0, x, 0.62, 0, dark);
+  for (const z of [-2.8, -1.6, -0.4]) box(parts, 1.1, 0.16, 0.16, 0, 0.66, z, dark);
+  box(parts, 2.3, 0.3, 0.22, 0, 0.55, 3.55, chrome);
+  // The nose: the bonnet, a grille, the headlamps, the mudguards over the front wheels.
+  box(parts, 1.6, 0.95, 1.35, 0, 0.9, 2.8, paintCab);
+  box(parts, 1.5, 0.12, 1.3, 0, 1.85, 2.78, paintDark);
+  box(parts, 1.1, 0.7, 0.06, 0, 0.98, 3.49, dark);
+  for (let k = 0; k < 5; k += 1) box(parts, 1.0, 0.04, 0.07, 0, 1.06 + k * 0.12, 3.5, chrome);
+  for (const x of [-0.7, 0.7]) {
+    drum(parts, 0.16, 0.1, x, 1.45, 3.5, lamp, 10);
+    box(parts, 0.5, 0.1, 1.5, x * 1.32, 1.5, 2.55, paintDark);
+    box(parts, 0.5, 0.5, 0.1, x * 1.32, 1.05, 3.28, paintDark);
+  }
+  // The cab: walls, roof, the windscreen in two panes, the side windows, the mirrors.
+  box(parts, 2.2, 1.85, 1.6, 0, 0.95, 1.3, paintCab);
+  box(parts, 2.26, 0.12, 1.7, 0, 2.8, 1.3, paintDark);
+  box(parts, 2.24, 0.32, 1.64, 0, 0.95, 1.3, paintDark);
+  for (const x of [-0.5, 0.5]) box(parts, 0.9, 0.6, 0.06, x, 2.02, 2.11, glass);
+  for (const x of [-1.11, 1.11]) {
+    box(parts, 0.06, 0.55, 0.8, x, 2.05, 1.45, glass);
+    box(parts, 0.06, 0.6, 0.06, x * 1.12, 2.0, 2.15, dark);
+    box(parts, 0.08, 0.35, 0.18, x * 1.2, 2.25, 2.18, chrome);
+    box(parts, 0.4, 0.06, 0.5, x * 0.95, 0.55, 1.6, chrome);
+  }
+  box(parts, 0.2, 0.06, 0.2, 0.5, 2.92, 1.4, amber);
+  box(parts, 0.2, 0.06, 0.2, -0.5, 2.92, 1.4, amber);
+  // The exhaust stack behind the cab.
+  box(parts, 0.14, 1.7, 0.14, 0.95, 1.5, 0.4, dark);
+  // The tank: a cylinder with dished ends, three bands, a catwalk and a manhole on top.
+  const tz = -1.35;
+  const tl = 3.6;
+  const ty = 2.0;
+  drum(parts, 1.02, tl, 0, ty, tz, tank, 16);
+  for (const end of [-1, 1]) {
+    const cap = new THREE.SphereGeometry(1.02, 16, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
+    cap.scale(1, 0.22, 1);
+    cap.rotateX((end * Math.PI) / 2);
+    cap.translate(0, ty, tz + end * (tl / 2));
+    paint(cap, tank);
+    parts.push(cap);
+  }
+  for (const z of [tz - 1.3, tz, tz + 1.3]) drum(parts, 1.06, 0.14, 0, ty, z, band, 16);
+  box(parts, 0.7, 0.06, tl - 0.4, 0, ty + 1.02, tz, chrome);
+  const manhole = new THREE.CylinderGeometry(0.3, 0.3, 0.18, 12).toNonIndexed();
+  manhole.translate(0, ty + 1.08, tz + 0.6);
+  paint(manhole, chrome);
+  parts.push(manhole);
+  // The saddles under the tank and the ladder up its back.
+  for (const z of [tz - 1.4, tz + 1.4]) box(parts, 1.5, 0.35, 0.2, 0, 0.76, z, dark);
+  for (const x of [-0.25, 0.25]) box(parts, 0.05, 1.9, 0.05, x, 1.0, tz - tl / 2 - 0.42, chrome);
+  for (let k = 0; k < 5; k += 1) box(parts, 0.5, 0.04, 0.05, 0, 1.15 + k * 0.38, tz - tl / 2 - 0.42, chrome);
+  // The back: the pump, the hose reel with its hose, the lamps, the mud flaps.
+  box(parts, 0.7, 0.55, 0.55, 0.65, 0.78, -3.25, band);
+  drum(parts, 0.45, 0.5, -0.55, 1.25, -3.3, dark, 12, true);
+  drum(parts, 0.38, 0.52, -0.55, 1.25, -3.3, new THREE.Color(0x3a5a3a), 12, true);
+  for (const x of [-0.95, 0.95]) {
+    box(parts, 0.25, 0.14, 0.06, x, 0.75, -3.52, red);
+    box(parts, 0.5, 0.55, 0.04, x, 0.18, -3.1, dark);
+  }
+  box(parts, 2.3, 0.14, 0.16, 0, 0.5, -3.5, dark);
+  // The wheels: singles in front, duals behind, each with its hub.
+  const wheel = (x: number, z: number, wide: number): void => {
+    drum(parts, 0.52, wide, x, 0.52, z, tyre, 12, true);
+    drum(parts, 0.26, wide + 0.04, x, 0.52, z, hub, 8, true);
+  };
+  for (const x of [-0.98, 0.98]) wheel(x, 2.55, 0.32);
+  for (const z of [-1.35, -2.55]) {
+    for (const x of [-0.98, 0.98]) wheel(x, z, 0.5);
+    box(parts, 2.3, 0.08, 1.0, 0, 1.12, z, dark);
   }
   return merge(parts);
 }

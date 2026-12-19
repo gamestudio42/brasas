@@ -28,6 +28,7 @@ import {
   FIELD_TOWN,
   FIELD_VEREDA,
   FIELD_HORTA,
+  HIGH_LINE,
   POWER_LINES,
   RADIO_MAST,
   RIVER_POINTS,
@@ -267,6 +268,19 @@ export class PaperMap {
         rect(c, px, py - 2, 1, 3, INK);
       }
     }
+    // The high-voltage line: a doubled dark line, a tower's cross at each of its points.
+    polyline(c, HIGH_LINE, '#5a3a4a', 2);
+    for (let index = 0; index < HIGH_LINE.length - 1; index += 1) {
+      const [ax, ay] = toMap(HIGH_LINE[index]!.x, HIGH_LINE[index]!.z);
+      const [bx, by] = toMap(HIGH_LINE[index + 1]!.x, HIGH_LINE[index + 1]!.z);
+      const steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 16));
+      for (let step = 0; step <= steps; step += 1) {
+        const px = Math.round(ax + ((bx - ax) * step) / steps);
+        const py = Math.round(ay + ((by - ay) * step) / steps);
+        line(c, px - 2, py - 2, px + 2, py + 2, '#5a3a4a');
+        line(c, px - 2, py + 2, px + 2, py - 2, '#5a3a4a');
+      }
+    }
     // The eucalyptus rows: a dotted dark green line, a tree every few pixels.
     for (const row of WINDBREAKS) {
       for (let index = 0; index < row.points.length - 1; index += 1) {
@@ -397,6 +411,11 @@ export class PaperMap {
       [L('RIO', 'RIVER'), (x, y) => rect(c, x, y + 3, 8, 2, '#3f6f9a')],
       [L('ESTRADA', 'ROAD'), (x, y) => rect(c, x, y + 3, 8, 1, '#7a5a3a')],
       [L('REDE ELÉTR.', 'POWER LINE'), (x, y) => line(c, x, y + 3, x + 8, y + 3, INK, [2, 2])],
+      [L('ALTA TENSÃO', 'HIGH VOLTAGE'), (x, y) => {
+        rect(c, x, y + 3, 9, 2, '#5a3a4a');
+        line(c, x + 2, y + 1, x + 6, y + 5, '#5a3a4a');
+        line(c, x + 2, y + 5, x + 6, y + 1, '#5a3a4a');
+      }],
       [L('EUCALIPTO', 'EUCALYPTUS'), (x, y) => {
         for (let i = 0; i < 9; i += 3) rect(c, x + i, y + 2, 2, 2, EUCALYPTUS);
       }],
@@ -409,7 +428,7 @@ export class PaperMap {
       [L('SERVIÇO', 'JOB'), (x, y) => ring(c, x + 4, y + 3, 3, RED)],
     ];
     legend.forEach(([name, swatch], index) => {
-      const y = 118 + index * 11;
+      const y = 116 + index * 10;
       swatch(col, y);
       drawText(c, name, col + 12, y, INK);
     });
