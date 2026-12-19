@@ -1937,6 +1937,10 @@ const SCENARIOS: Record<string, { day: number; stage: number; cash: number; debt
   fevereiro: { day: 23, stage: 2, cash: 4000, debt: 6000, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9], hours: 70 },
   // Late March: as new and the debt paid; the hangar plays the last screen (Dulce's secret).
   final: { day: 27, stage: 3, cash: 6000, debt: 0, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9], hours: 95 },
+  // The 0.3.0: the first off-season (screens 11 and 12 on the morning), the parts' shop and scrapyard open.
+  entressafra: { day: 36, stage: 3, cash: 15000, debt: 0, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], hours: 110 },
+  // The second season's first day: the phone rings (screen 13), Boa Esperança opens.
+  safra2: { day: 42, stage: 3, cash: 15000, debt: 2000, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], hours: 120 },
 };
 
 /** Plays scenario `name` from the hangar; false when there is none (or no debug tools). */
