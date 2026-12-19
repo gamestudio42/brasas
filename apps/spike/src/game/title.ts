@@ -34,9 +34,13 @@ export interface TitleDeps {
   settings(): void;
   /** A new game's difficulty, picked before it starts (owner, 16/12: "no novo jogo, o jogador escolher a dificuldade"). */
   pickDifficulty(difficulty: Difficulty): void;
+  /** The free mode (campanha-longa, 6): the models the latest save has uncovered, or null before the first season is over. */
+  free?(): { id: string; name: string }[] | null;
+  /** Flies `model` at `stage`, with no money, debt or clock: nothing goes back to the campaign. */
+  startFree?(model: string, stage: number): void;
 }
 
-type Button = { id: 'continuar' | 'novo' | 'comecar' | 'ajustes' | Difficulty | 'voltar'; label: string; x: number; y: number; w: number; h: number };
+type Button = { id: 'continuar' | 'novo' | 'comecar' | 'ajustes' | Difficulty | 'voltar' | 'livre' | `modelo:${string}` | `estagio:${number}`; label: string; x: number; y: number; w: number; h: number };
 
 export class TitleScreen {
   private readonly root = document.createElement('div');
@@ -161,7 +165,11 @@ export class TitleScreen {
         ]
       : [{ id: 'comecar', label: L('CLIQUE PARA COMEÇAR', 'CLICK TO START'), x: 220, y, w: 200, h: 24 }];
     // Under them, the settings: the volumes and the MENU's other rows, before playing.
-    this.buttons.push({ id: 'ajustes', label: L('CONFIGURAÇÕES', 'SETTINGS'), x: 245, y: 310, w: 150, h: 24 });
+    // Beside them, once the first season is over, the free mode (campanha-longa, 6).
+    if (this.deps.free?.()) {
+      this.buttons.push({ id: 'ajustes', label: L('CONFIGURAÇÕES', 'SETTINGS'), x: 150, y: 310, w: 150, h: 24 });
+      this.buttons.push({ id: 'livre', label: L('MODO LIVRE', 'FREE MODE'), x: 340, y: 310, w: 150, h: 24 });
+    } else this.buttons.push({ id: 'ajustes', label: L('CONFIGURAÇÕES', 'SETTINGS'), x: 245, y: 310, w: 150, h: 24 });
     this.root.style.display = 'grid';
     this.layout();
     this.draw();
@@ -183,10 +191,52 @@ export class TitleScreen {
       this.show();
       return;
     }
+    // The free mode: the plane, then how worn it is.
+    if (id === 'livre') {
+      this.pickFree();
+      return;
+    }
+    if (id.startsWith('modelo:')) {
+      this.freeModel = id.slice(7);
+      this.pickStage();
+      return;
+    }
+    if (id.startsWith('estagio:')) {
+      this.open = false;
+      this.root.style.display = 'none';
+      this.deps.startFree?.(this.freeModel, Number(id.slice(8)));
+      return;
+    }
     if (id === 'pia' || id === 'piloto') this.deps.pickDifficulty(id);
     this.open = false;
     this.root.style.display = 'none';
     this.deps.start(id === 'continuar');
+  }
+
+  private freeModel = 'seriema';
+  /** What the free mode's row asks: the plane, or how worn (drawn over the buttons). */
+  private freeAsk: string | null = null;
+
+  private pickFree(): void {
+    this.picking = true;
+    this.hover = null;
+    const models = this.deps.free?.() ?? [];
+    const w = 140;
+    const gap = 12;
+    const x0 = Math.round((640 - (models.length * w + (models.length - 1) * gap)) / 2);
+    this.freeAsk = L('MODO LIVRE: QUAL AVIÃO?', 'FREE MODE: WHICH PLANE?');
+    this.buttons = models.map((one, n) => ({ id: `modelo:${one.id}` as const, label: one.name.replace('CARCARÁ ', ''), x: x0 + n * (w + gap), y: 270, w, h: 24 }));
+    this.buttons.push({ id: 'voltar', label: L('VOLTAR', 'BACK'), x: 245, y: 313, w: 150, h: 24 });
+    this.draw();
+  }
+
+  private pickStage(): void {
+    this.hover = null;
+    this.freeAsk = L('E O ESTADO DELE?', 'AND HOW WORN?');
+    const names = [L('REGAÇADO', 'WRECKED'), L('USADO', 'USED'), L('OPERACIONAL', 'SERVICEABLE'), L('NOVO', 'NEW')];
+    this.buttons = names.map((label, n) => ({ id: `estagio:${n}` as const, label, x: 32 + n * 148, y: 270, w: 132, h: 24 }));
+    this.buttons.push({ id: 'voltar', label: L('VOLTAR', 'BACK'), x: 245, y: 313, w: 150, h: 24 });
+    this.draw();
   }
 
   /** True while the new game's difficulty is being picked. */
@@ -194,6 +244,7 @@ export class TitleScreen {
 
   private pickDifficulty(): void {
     this.picking = true;
+    this.freeAsk = null;
     this.hover = null;
     const y = 270;
     this.buttons = [
@@ -271,7 +322,7 @@ export class TitleScreen {
       wideButton(c, button.x, button.y + Math.floor((button.h - WIDE_H) / 2), button.w, button.label, button.id === this.hover ? 'hover' : 'normal');
     }
     if (this.picking) {
-      drawText(c, L('ESCOLHA A DIFICULDADE', 'PICK THE DIFFICULTY'), W / 2, 252, CREAM, 'center');
+      drawText(c, this.freeAsk ?? L('ESCOLHA A DIFICULDADE', 'PICK THE DIFFICULTY'), W / 2, 252, CREAM, 'center');
       // What each one is, under its button.
       const band = (d: Difficulty): string => `${BANDS[d][0]}-${BANDS[d][1]} M`;
       drawText(c, L(`ARCOS NO AR · VERDE ${band('pia')}`, `ARCHES IN THE AIR · GREEN ${band('pia')}`), 225, 300, OCHRE, 'center');

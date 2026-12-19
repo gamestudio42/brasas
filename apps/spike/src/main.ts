@@ -868,6 +868,8 @@ function contractCut(): { ix0: number; iz0: number; w: number; h: number } {
 }
 
 function saveGame(slot: number): boolean {
+  // Nothing of the free mode goes back to the campaign.
+  if (freeMode) return false;
   const box = contractCut();
   const p = aircraft.position;
   const state: SaveState = {
@@ -987,7 +989,8 @@ const dayShift = (): number => Math.max(dayEndShift(campaign.boost), tuningOf(ca
 function updateDay(dt: number): void {
   // The clock waits in the hangar, the clipboard and the photo-novels; it runs in the village.
   if ((inHangar && hangar.scene === 'hangar') || clipboardHolds() || photoNovel.open || title.open) return;
-  day.minutes += dt * CLOCK_RATE;
+  // The free mode (campanha-longa, 6): no clock pressing.
+  if (!freeMode) day.minutes += dt * CLOCK_RATE;
   const shift = dayShift();
   const shifted = day.minutes - shift;
   if (!warned.late && shifted >= DAY_LATE && shifted < DAY_END) {
@@ -1433,8 +1436,8 @@ function nextDay(): void {
   spray.restore((visit) => pasteCoverage(kept, GRID_SIZE, visit), { inside: spray.insideCells, outside: spray.outsideCells, sensitive: spray.sensitiveCells });
   sprayEffects.clear();
   startDay();
-  // Each morning the game saves itself: closing the window loses at most a day.
-  writeAuto(storage, dayState());
+  // Each morning the game saves itself: closing the window loses at most a day (not in the free mode).
+  if (!freeMode) writeAuto(storage, dayState());
 }
 
 const hangar = new Hangar({
@@ -2040,6 +2043,7 @@ const title = new TitleScreen({
     return L(`SALVO ${when.day} ${when.time}`, `SAVED ${when.day} ${when.time}`);
   },
   start: (continued) => {
+    freeMode = false;
     // A test scenario (?cenario=..., dev or ?debug=1): either button plays it, the saves left as they are.
     if (startScenario(params.get('cenario'))) return;
     const state = latestSave(storage);
@@ -2060,6 +2064,8 @@ const title = new TitleScreen({
     if (!story('novo-jogo', () => enterHangar(), true)) enterHangar();
   },
   settings: () => openTitleSettings(),
+  free: () => freeModels(),
+  startFree: (model, stage) => startFree(readModel(model), stage),
   pickDifficulty: (difficulty) => {
     if (settings.difficulty !== difficulty) toggleDifficulty();
   },
@@ -2089,9 +2095,37 @@ const SCENARIOS: Record<string, { day: number; stage: number; cash: number; debt
 };
 
 /** Plays scenario `name` from the hangar; false when there is none (or no debug tools). */
+/** The free mode (campanha-longa, 6): on, the clock stands, the saves are off, the money is plenty. */
+let freeMode = false;
+
+/** The free mode's planes: the Seriema, and those the latest save has uncovered; null before the first season is over. */
+function freeModels(): { id: ModelId; name: string }[] | null {
+  const state = latestSave(storage);
+  if (!state) return null;
+  const saved = readCampaign(state.campaign);
+  const season = seasonOf((state.day as { number?: number } | undefined)?.number ?? 1).season;
+  if (!saved.seen.includes(10) && season < 2) return null;
+  const ids = MODEL_IDS.filter((id) => id === 'seriema' || saved.fleet.planes.some((one) => one.model === id) || !parkedOf(season, saved.fleet).some((one) => one.model === id && one.covered));
+  return ids.map((id) => ({ id, name: modelOf(id).name }));
+}
+
+/** Flies `model` at `stage` in a July of the off-season (the fire and the parcel on the board), every screen seen. */
+function startFree(model: ModelId, stage: number): void {
+  playScenario({ day: 39, stage, cash: 999999, debt: 0, seen: Array.from({ length: 14 }, (_, n) => n + 1), hours: 200 }, L('MODO LIVRE', 'FREE MODE'));
+  freeMode = true;
+  campaign.model = model;
+  campaign.fleet = { planes: [{ model, mine: true, stage, damage: [], fitted: [] }], flying: 0 };
+}
+
 function startScenario(name: string | null): boolean {
   const scenario = name && DEV_TOOLS ? SCENARIOS[name] : undefined;
   if (!scenario) return false;
+  playScenario(scenario, `CENÁRIO DE TESTE: ${name!.toUpperCase()}`);
+  return true;
+}
+
+function playScenario(scenario: (typeof SCENARIOS)[string], label: string): void {
+  freeMode = false;
   beginCampaign();
   campaign.passed = true;
   campaign.licence = true;
@@ -2107,10 +2141,9 @@ function startScenario(name: string | null): boolean {
   while (first < BOARD_CONTRACTS - 1 && !openOrder(first)) first += 1;
   setContract(first);
   startDay();
-  cockpit.toast(`CENÁRIO DE TESTE: ${name!.toUpperCase()}`, 4);
+  cockpit.toast(label, 4);
   // The morning's screens first, as a real morning would (11 and 12 in the off-season, 13 on the phone): QA 0.3.0.
   if (!story('dia', () => enterHangar())) enterHangar();
-  return true;
 }
 /**
  * The title's CONFIGURAÇÕES (owner, 13/12): the clipboard's MENU card alone, over the
