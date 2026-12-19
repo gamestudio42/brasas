@@ -30,6 +30,11 @@ test('the pasture only in the rains, the rice from planting to February, the Cha
   assert.equal(onBoard(4, 12), true);
 });
 
+test('Seu Arlindo has work from the September he phones, through the summer corn and the safrinha', () => {
+  for (const month of [9, 10, 11, 12, 1, 5, 6]) assert.equal(onBoard(5, month), true, `month ${month}`);
+  assert.equal(onBoard(5, 3), false);
+});
+
 test('an easy pace pays the debt and the overhauls within the season, an expert one well before', () => {
   const needs = ECONOMY.startDebt + ECONOMY.overhauls.reduce((sum, item) => sum + item.price, 0);
   const season = (hectaresADay: number): number => {

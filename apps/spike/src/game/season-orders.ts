@@ -66,7 +66,9 @@ const ORDERS: Record<number, Record<number, Service>> = {
   },
   4: { 11: SOY[11]!, 12: SOY[12]!, 1: SOY[1]!, 2: SOY[2]!, 3: SOY[3]! },
   // Seu Arlindo's summer corn, and the safrinha after it. He pays a little less (and the rest in kind).
+  // September too: the phone rings then (screen 13) and Rosália says the order is already on the board.
   5: {
+    9: { product: L('DESSECAÇÃO (PRÉ-PLANTIO)', 'DESICCATION (PRE-PLANTING)'), rate: 0.8 },
     10: { product: L('HERBICIDA (MILHO)', 'HERBICIDE (CORN)'), rate: 0.85 },
     11: { product: L('INSETICIDA (LAGARTA-DO-CARTUCHO)', 'INSECTICIDE (FALL ARMYWORM)'), rate: 0.85 },
     12: { product: L('INSETICIDA (LAGARTA-DO-CARTUCHO)', 'INSECTICIDE (FALL ARMYWORM)'), rate: 0.85 },

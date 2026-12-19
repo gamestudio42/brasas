@@ -1412,7 +1412,9 @@ const hangar = new Hangar({
   phone: () => {
     if (!farmOpen('boaesperanca', campaign.seen)) return [L('NINGUÉM LIGOU AINDA.', 'NOBODY HAS CALLED YET.'), L('A ROSÁLIA AVISA QUANDO TOCAR.', 'ROSÁLIA WILL SAY WHEN IT RINGS.')];
     const service = serviceFor(BOA_ESPERANCA, gameDate(day.number).month);
-    return [L('SEU ARLINDO, DA BOA ESPERANÇA:', 'SEU ARLINDO, FROM BOA ESPERANÇA:'), service ? L(`QUER ${service.product} NO MILHO.`, `WANTS ${service.product} ON THE CORN.`) : L('ESTE MÊS NÃO TEM SERVIÇO.', 'NO JOB THIS MONTH.'), L('O PEDIDO ESTÁ NO QUADRO DO HANGAR.', "THE ORDER IS ON THE HANGAR'S BOARD.")];
+    return [L('SEU ARLINDO, DA BOA ESPERANÇA:', 'SEU ARLINDO, FROM BOA ESPERANÇA:'), ...(service
+      ? [L(`QUER ${service.product}.`, `WANTS ${service.product}.`), L('O PEDIDO ESTÁ NO QUADRO DO HANGAR.', "THE ORDER IS ON THE HANGAR'S BOARD.")]
+      : [L('ESTE MÊS NÃO TEM SERVIÇO.', 'NO JOB THIS MONTH.'), L('ELE LIGA QUANDO PRECISAR.', "HE'LL CALL WHEN HE NEEDS YOU.")])];
   },
   plate: () => {
     const boost = BOOSTS[plateOf(day.number).boost];
