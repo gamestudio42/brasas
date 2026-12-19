@@ -208,7 +208,8 @@ export function parkedOf(season: number, fleet: FleetState = newFleet()): Parked
   });
   const has = (model: ModelId): boolean => fleet.planes.some((one, n) => n > 0 && one.model === model);
   if (!has('anu')) out.push({ id: 'anu', model: 'anu', name: MODELS.anu.name, covered: season < 2, price: season < 2 ? null : priceWithTrade(fleet, 'anu').price });
-  out.push({ id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null });
-  if (!has('tuiuiu')) out.push({ id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: true, price: null });
+  if (season < 3) out.push({ id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null });
+  // The Tuiuiú from act 3 (the third season), financed by the co-op.
+  if (!has('tuiuiu')) out.push({ id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: season < 3, price: season < 3 ? null : priceWithTrade(fleet, 'tuiuiu').price });
   return out.slice(0, 3);
 }

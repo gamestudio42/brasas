@@ -25,7 +25,7 @@
  */
 import type { Character, Expression } from './portraits';
 import { L } from './lang.ts';
-import { offSeasonStart, seasonOf } from './campaign.ts';
+import { gameDate, offSeasonStart, seasonOf } from './campaign.ts';
 
 /** What a screen is drawn as in code, until its art comes (photo-novel.ts). */
 export type StoryScene = 'tow' | 'hangar' | 'sunset' | 'plain' | 'night' | 'paper';
@@ -56,6 +56,7 @@ export const CHAPTERS: readonly Chapter[] = [
   { n: 6, title: L('O CAPITÃO NA COLA', 'THE CAPTAIN ON YOUR TAIL'), goal: L('SEGURAR OS CLIENTES E AGRADAR A DONA INGRID', 'KEEP THE CLIENTS AND PLEASE DONA INGRID') },
   { n: 7, title: L('ASAS NOVAS', 'NEW WINGS'), goal: L('COMPRAR O ANU 150 E VER A DONA DULCE VOAR', 'BUY THE ANU 150 AND SEE DONA DULCE FLY') },
   { n: 8, title: L('A SAFRA DO NOME', 'THE SEASON OF THE NAME'), goal: L('AJUDAR O VIDAL E FECHAR A SEGUNDA SAFRA', 'HELP VIDAL AND CLOSE THE SECOND SEASON') },
+  { n: 9, title: L('RUMO AO SUL', 'SOUTHWARD'), goal: L('COMPRAR O TUIUIÚ 400 E LEVAR A DULCE A PELOTAS', 'BUY THE TUIUIÚ 400 AND TAKE DULCE TO PELOTAS') },
 ];
 
 /** What the story needs to know of the game. */
@@ -74,7 +75,7 @@ export interface StoryFacts {
 }
 
 /** The screens that close each of act 2's chapters (5 to 7): seen, they open the next. */
-const ACT2_CLOSES = [14] as const;
+const ACT2_CLOSES = [14, 16, 18] as const;
 
 /** The act 2 milestones reached, from the screens seen. */
 export function act2Of(seen: readonly number[]): number {
@@ -84,6 +85,9 @@ export function act2Of(seen: readonly number[]): number {
 /** Whether a farm of act 2 is open (its orders on the board): Boa Esperança from Seu Arlindo's call, screen 13. */
 export function farmOpen(farm: string, seen: readonly number[]): boolean {
   if (farm === 'boaesperanca') return seen.includes(13);
+  // Dona Ingrid's from Vidal's poaching (screen 15); Capitão Vidal's own in his emergency (screen 19).
+  if (farm === 'schultz') return seen.includes(15);
+  if (farm === 'vidal') return seen.includes(19);
   return true;
 }
 
@@ -91,6 +95,8 @@ export function farmOpen(farm: string, seen: readonly number[]): boolean {
 export function chapterOf(facts: StoryFacts): Chapter {
   if (!facts.licence) return CHAPTERS[0]!;
   // The 2nd season opens act 2, whatever was left of the first (the debt passes on, with no interest).
+  // The 3rd season opens act 3 (chapter 9: the Tuiuiú and the South).
+  if (seasonOf(facts.day).season >= 3 && !seasonOf(facts.day).offSeason) return CHAPTERS[8]!;
   if (seasonOf(facts.day).season >= 2 && !seasonOf(facts.day).offSeason) return CHAPTERS[4 + Math.max(0, Math.min(3, facts.act2 ?? 0))]!;
   if (facts.stage < 1) return CHAPTERS[1]!;
   if (facts.stage < 2) return CHAPTERS[2]!;
@@ -124,6 +130,22 @@ export function screensFor(event: StoryEvent, facts: StoryFacts, seen: readonly 
   if (event === 'dia' && facts.licence && (second.season >= 2 && !second.offSeason)) want.push(13);
   // Back at the base with Seu Arlindo's corn done: he pays, partly in kind. Chapter 5 closes.
   if (event === 'hangar' && facts.licence && facts.milestones?.includes('arlindo-pagou')) want.push(14);
+  // Chapter 6: the morning after Seu Arlindo, Vidal takes a client and Dona Ingrid calls (15); her soy
+  // done to her standard (95%), she gives her word (16).
+  const inSeason = facts.licence && second.season >= 2 && !second.offSeason;
+  if (event === 'dia' && inSeason && seen.includes(14)) want.push(15);
+  if (event === 'hangar' && seen.includes(15) && facts.milestones?.includes('ingrid-boa')) want.push(16);
+  // Chapter 7: the Anu bought (17), and the next morning Dona Dulce flies again (18).
+  if (event === 'hangar' && seen.includes(16) && facts.milestones?.includes('anu-comprado')) want.push(17);
+  if (event === 'dia' && inSeason && seen.includes(17)) want.push(18);
+  // Chapter 8: from January, Vidal's emergency (19); his soy done, or the season over, the party (20).
+  const month = gameDate(facts.day).month;
+  if (event === 'dia' && inSeason && seen.includes(18) && month >= 1 && month <= 4) want.push(19);
+  if (event === 'hangar' && seen.includes(19) && facts.milestones?.includes('vidal-ajudado')) want.push(20);
+  if (event === 'dia' && facts.licence && seen.includes(18) && facts.day >= offSeasonStart(2)) want.push(20);
+  // Act 3: the 3rd season's first morning, southward (21); the Tuiuiú bought, Pelotas (22).
+  if (event === 'dia' && facts.licence && second.season >= 3 && !second.offSeason) want.push(21);
+  if (event === 'hangar' && seen.includes(21) && facts.milestones?.includes('tuiuiu-comprado')) want.push(22);
   if (event === 'voar' && facts.licence) want.push(6);
   if (event === 'ferro-velho' && facts.licence) want.push(7);
   if (event === 'dormir-casa' && facts.licence) want.push(8);
@@ -381,6 +403,66 @@ export function screenPanels(n: number, name: string, registration: string, bala
         s('plain', 'juvenal', 'envergonhado', L('E O QUE EU FAÇO COM UM PORCO, SEU ARLINDO?', 'AND WHAT DO I DO WITH A PIG, SEU ARLINDO?')),
         s('plain', 'arlindo', 'rindo', L('E TRÊS SACOS DE ARROZ! É DE CORAÇÃO, HEIN!', 'AND THREE SACKS OF RICE! FROM THE HEART!')),
         s('plain', undefined, undefined, L('O NOME DO BRASA COMEÇA A CORRER NA PRAÇA.', "BRASA'S NAME STARTS GOING ROUND TOWN.")),
+      ];
+    case 15:
+      return [
+        s('plain', 'rosalia', 'fofocando', L('BRASA, SOUBE? O CAPITÃO VIDAL PEGOU O KAMINSKI DE JEITO.', 'BRASA, HEARD? CAPITÃO VIDAL HAS GRABBED KAMINSKI.'), L('FEZ PREÇO MAIS BAIXO.', 'HE WENT CHEAPER.')),
+        s('plain', 'vidal', 'debochando', L('NEGÓCIO É NEGÓCIO, BRASA. QUEM VOA MELHOR, VOA MAIS.', 'BUSINESS IS BUSINESS, BRASA. WHO FLIES BETTER, FLIES MORE.')),
+        s('plain', 'juvenal', 'preocupado', L('E AGORA?', 'NOW WHAT?')),
+        s('plain', 'ingrid', 'falando', L('SENHOR BRASA? INGRID SCHULTZ, DA AGROPECUÁRIA.', 'MR BRASA? INGRID SCHULTZ, OF THE AGROPECUÁRIA.'), L('O VIDAL DEIXOU FALHA NA MINHA SOJA. QUERO VER O SEU.', 'VIDAL LEFT GAPS IN MY SOY. I WANT TO SEE YOURS.')),
+        s('plain', 'rosalia', 'rindo', L('A SCHULTZ, ENTRE O KAMINSKI E O CAPÃO. JÁ ESTÁ NO QUADRO.', 'THE SCHULTZ, BETWEEN THE KAMINSKIS AND THE WOODS. ON THE BOARD.'), L('ELA PAGA 30% A MAIS SE FICAR PERFEITO.', 'SHE PAYS 30% MORE IF IT IS PERFECT.')),
+      ];
+    case 16:
+      return [
+        s('plain', 'ingrid', 'desaprovando', L('EU ANDEI O TALHÃO INTEIRO, SENHOR BRASA.', 'I WALKED THE WHOLE FIELD, MR BRASA.')),
+        s('plain', 'ingrid', 'satisfeita', L('NENHUMA FALHA. NENHUMA DERIVA NO VIZINHO.', 'NOT ONE GAP. NO DRIFT ON THE NEIGHBOUR.'), L('A SAFRA INTEIRA É SUA.', 'THE WHOLE SEASON IS YOURS.')),
+        s('plain', 'juvenal', 'orgulhoso', L('A SENHORA NÃO VAI SE ARREPENDER.', "YOU WON'T REGRET IT, MA'AM.")),
+        s('plain', undefined, undefined, L('NA PRAÇA, JÁ CHAMAM O BRASA DE "O DO SERVIÇO LIMPO".', 'IN TOWN THEY CALL BRASA "THE CLEAN-JOB MAN" NOW.')),
+      ];
+    case 17:
+      return [
+        s('plain', 'bile', undefined, L('TÁ AÍ, BRASA. O ANU 150, ZERINHO.', 'THERE SHE IS, BRASA. THE ANU 150, BRAND NEW.')),
+        s('plain', 'juvenal', 'orgulhoso', L('O PRIMEIRO AVIÃO QUE É MEU.', 'THE FIRST PLANE THAT IS MINE.'), L('COM CINQUENTA E UM ANOS.', 'AT FIFTY-ONE.')),
+        s('plain', 'ozias', 'satisfeito', L('PEQUENO, MAS VALENTE. DECOLA EM QUALQUER PASTO.', 'SMALL BUT BRAVE. TAKES OFF FROM ANY PASTURE.')),
+        s('plain', 'dulce', 'saudosa', L('E O SERIEMA FICA NA PISTA, À VISTA.', 'AND THE SERIEMA STAYS ON THE STRIP, IN SIGHT.'), L('PARA LEMBRAR DE ONDE VOCÊ COMEÇOU.', 'TO REMIND YOU WHERE YOU STARTED.')),
+      ];
+    case 18:
+      return [
+        s('plain', 'dulce', 'seria', L('BRASA. ME EMPRESTA O SERIEMA HOJE.', 'BRASA. LEND ME THE SERIEMA TODAY.')),
+        s('plain', 'juvenal', 'surpreso', L('A SENHORA VAI VOAR?', "YOU'RE GOING TO FLY?")),
+        s('plain', 'dulce', 'sorrindo', L('FAZ OITO ANOS QUE EU NÃO SUBO.', "IT'S BEEN EIGHT YEARS SINCE I WENT UP."), L('ESTÁ NA HORA.', "IT'S TIME.")),
+        s('plain', 'rosalia', 'microfone', L('ATENÇÃO, SANTA BRASA: A DONA DULCE ESTÁ NO AR!', 'ATTENTION, SANTA BRASA: DONA DULCE IS IN THE AIR!')),
+        s('plain', 'dulce', 'rindo', L('AINDA SEI FAZER A CURVA DE BALÃO, VIU?', 'I STILL KNOW HOW TO DO THE TEARDROP TURN, SEE?')),
+      ];
+    case 19:
+      return [
+        s('plain', 'rosalia', 'preocupada', L('BRASA, O AVIÃO DO VIDAL ESTÁ NO CHÃO, COM O MOTOR ABERTO.', "BRASA, VIDAL'S PLANE IS DOWN, ITS ENGINE OPEN.")),
+        s('plain', 'vidal', 'contrariado', L('O PERCEVEJO NÃO ESPERA, BRASA. A MINHA SOJA PERDE TUDO.', "THE STINK BUG WON'T WAIT, BRASA. MY SOY LOSES IT ALL.")),
+        s('plain', 'vidal', 'falando', L('...VOCÊ FAZ PARA MIM?', '...WILL YOU DO IT FOR ME?')),
+        s('plain', 'juvenal', 'sorriso_malandro', L('FAÇO, CAPITÃO. QUEM VOA MELHOR, VOA MAIS.', 'I WILL, CAPTAIN. WHO FLIES BETTER, FLIES MORE.')),
+        s('plain', 'rosalia', 'rindo', L('A FAZENDA DO VIDAL, DO OUTRO LADO DO RIO. JÁ ESTÁ NO QUADRO.', "VIDAL'S FARM, ACROSS THE RIVER. ON THE BOARD.")),
+      ];
+    case 20:
+      return [
+        s('plain', undefined, undefined, L('FIM DA SAFRA, NA PENSÃO DA ROSÁLIA.', 'END OF THE SEASON, AT ROSÁLIA\'S BOARDING HOUSE.')),
+        s('plain', 'vidal', 'neutro', L('UM BRINDE AO BRASA. ESSE EU DEVO.', 'A TOAST TO BRASA. THIS ONE I OWE.')),
+        s('plain', 'arlindo', 'rindo', L('E O PORCO ESTÁ ÓTIMO, VIU?', 'AND THE PIG IS DOING GREAT, SEE?')),
+        s('plain', 'dulce', 'sorrindo', L('A AERO BRASA TEM NOME NA PRAÇA DE NOVO.', 'AERO BRASA HAS A NAME IN TOWN AGAIN.')),
+        s('plain', 'juvenal', 'orgulhoso', L('E A GENTE SÓ COMEÇOU.', 'AND WE HAVE ONLY JUST STARTED.')),
+      ];
+    case 21:
+      return [
+        s('plain', 'dulce', 'saudosa', L('CHEGOU CARTA DE PELOTAS. A MINHA MÃE.', 'A LETTER CAME FROM PELOTAS. MY MOTHER.')),
+        s('plain', 'dulce', 'falando', L('A PISTA DO ARROZ ONDE EU APRENDI AINDA ESTÁ LÁ.', 'THE RICE STRIP WHERE I LEARNED IS STILL THERE.'), L('E O ARROZ PRECISA DE QUEM VOE.', 'AND THE RICE NEEDS SOMEONE TO FLY IT.')),
+        s('plain', 'juvenal', 'surpreso', L('ATÉ O RIO GRANDE? COM O ANU NÃO DÁ.', 'ALL THE WAY TO RIO GRANDE? NOT WITH THE ANU.')),
+        s('plain', 'haroldo', 'aprovando', L('A COOPERATIVA FINANCIA O TUIUIÚ 400, BRASA.', 'THE CO-OP WILL FINANCE THE TUIUIÚ 400, BRASA.'), L('20% DE ENTRADA, O RESTO NA CADERNETA.', '20% DOWN, THE REST IN THE ACCOUNT BOOK.')),
+      ];
+    case 22:
+      return [
+        s('plain', undefined, undefined, L('PELOTAS, RIO GRANDE DO SUL. AS VÁRZEAS DE ARROZ.', 'PELOTAS, RIO GRANDE DO SUL. THE RICE PADDIES.')),
+        s('plain', 'dulce', 'rindo', L('FOI AQUI, BRASA. EM 1947 COMEÇOU TUDO AQUI.', 'IT WAS HERE, BRASA. IN 1947 IT ALL STARTED HERE.')),
+        s('plain', 'juvenal', 'orgulhoso', L('E AGORA A AERO BRASA VOLTA PARA CASA.', 'AND NOW AERO BRASA COMES HOME.')),
+        s('plain', undefined, undefined, L('CONTINUA... AS VÁRZEAS DO SUL VÊM NUMA PRÓXIMA VERSÃO.', 'TO BE CONTINUED... THE SOUTHERN PADDIES COME IN A LATER VERSION.')),
       ];
     case 12:
       return [

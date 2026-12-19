@@ -98,6 +98,12 @@ export const FARM_YARD: readonly BuildingPlace[] = [
   // Boa Esperança (1.86, −0.64): Seu Arlindo's small house, with its pigs and hens.
   { name: 'farmhouse', x: -1862, z: -636, rotation: 1.4 },
   { name: 'rancho', x: -1890, z: -608, rotation: 0.3 },
+  // Agropecuária Schultz (0.97, 0.28): Dona Ingrid's tidy sede.
+  { name: 'casa-sede', x: -970, z: 280, rotation: 0.1 },
+  { name: 'barn', x: -1000, z: 300, rotation: 0.2 },
+  // Capitão Vidal's (−1.75, −1.03), west of the river.
+  { name: 'farmhouse', x: 1750, z: -1030, rotation: -1.2 },
+  { name: 'barn', x: 1720, z: -1060, rotation: 0.4 },
 ];
 
 /** What a working yard has around the buildings. */

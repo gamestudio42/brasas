@@ -1501,9 +1501,14 @@ const hangar = new Hangar({
   buyPlane: (model) => {
     const id = readModel(model);
     const { price } = priceWithTrade(campaign.fleet, id);
-    if (ledger.cash < price) return L(`FALTA DINHEIRO: ${reais(price)}.`, `NOT ENOUGH MONEY: ${reais(price)}.`);
-    spend(ledger, day.number, modelOf(id).name, price);
+    // The Tuiuiú is financed by the co-op (screen 21): 20% down, the rest on the account book.
+    const down = id === 'tuiuiu' ? Math.round(price * 0.2) : price;
+    if (ledger.cash < down) return L(`FALTA DINHEIRO: ${reais(down)}.`, `NOT ENOUGH MONEY: ${reais(down)}.`);
+    spend(ledger, day.number, modelOf(id).name, down);
+    if (down < price) ledger.debt += price - down;
     const index = buyFleetPlane(campaign.fleet, id);
+    const bought = `${id}-comprado`;
+    if (!campaign.milestones.includes(bought)) campaign.milestones.push(bought);
     flyPlane(index);
     return L('É SEU. JÁ ESTÁ NO HANGAR, PRONTO PARA VOAR.', "IT'S YOURS. IT'S IN THE HANGAR, READY TO FLY.");
   },
@@ -1860,6 +1865,8 @@ const TARGET = { x: 0, z: 0 };
 let contractDone = false;
 /** Seu Arlindo's corn (act 2): on the board once he has phoned (game/story.ts, screen 13). */
 const BOA_ESPERANCA = CONTRACTS.findIndex((contract) => contract.fields.includes('boaesperanca/milho'));
+const SCHULTZ = CONTRACTS.findIndex((contract) => contract.fields.includes('schultz/soja'));
+const VIDAL = CONTRACTS.findIndex((contract) => contract.fields.includes('vidal/soja'));
 /** The share of contract `index`'s pay that comes in money: Seu Arlindo pays 60%, the rest in kind (screen 14). */
 function cashShare(index: number): number {
   return index === BOA_ESPERANCA ? 0.6 : 1;
@@ -1867,6 +1874,9 @@ function cashShare(index: number): number {
 /** Whether order `index` is on the board today: its farm asks for it this month, and the farm is open. */
 function openOrder(index: number): boolean {
   if (index === BOA_ESPERANCA && !farmOpen('boaesperanca', campaign.seen)) return false;
+  // Dona Ingrid's from screen 15, gone for the season after a poor job; Vidal's from his emergency (screen 19).
+  if (index === SCHULTZ && (!farmOpen('schultz', campaign.seen) || campaign.milestones.includes(`ingrid-saiu-${seasonOf(day.number).season}`))) return false;
+  if (index === VIDAL && (!farmOpen('vidal', campaign.seen) || campaign.milestones.includes('vidal-ajudado'))) return false;
   return onBoard(index, gameDate(day.number).month);
 }
 /** The contract flown done: back at the base, the next work order takes its place (game/campaign.ts). */
@@ -2961,7 +2971,17 @@ function updateWorld(dt: number): void {
     const counted = contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate);
     // Last night's plate of the day (game/meals.ts): a sharp eye, smooth talk.
     // Flying Aero Brasa's plane once he has his own (game/fleet.ts): Dona Dulce keeps 20%.
-    const pay = { quality: counted.quality, payment: Math.round(paymentWith(counted.payment, campaign.boost) * (1 - rentOf(campaign.fleet))) };
+    // Dona Ingrid (campanha-longa, 3): 30% more done to 95%; under 80%, she calls no more this season.
+    const ingrid = contractIndex === SCHULTZ && !testing ? (counted.quality >= 0.95 ? 1.3 : 1) : 1;
+    const pay = { quality: counted.quality, payment: Math.round(paymentWith(counted.payment, campaign.boost) * ingrid * (1 - rentOf(campaign.fleet))) };
+    if (contractIndex === SCHULTZ && !testing) {
+      if (counted.quality >= 0.95 && !campaign.milestones.includes('ingrid-boa')) campaign.milestones.push('ingrid-boa');
+      if (counted.quality < 0.8) {
+        campaign.milestones.push(`ingrid-saiu-${seasonOf(day.number).season}`);
+        cockpit.say([L('DONA INGRID: FALHA DEMAIS.', 'DONA INGRID: TOO MANY GAPS.'), L('NESTA SAFRA, NÃO CHAMO MAIS.', "I WON'T CALL AGAIN THIS SEASON.")], 10, 'rosalia', 'preocupada');
+      }
+    }
+    if (contractIndex === VIDAL && !testing && !campaign.milestones.includes('vidal-ajudado')) campaign.milestones.push('vidal-ajudado');
     // The test plot pays nothing and is no order of the round: the tutorial says what comes next.
     const testPlot = contractIndex === TEST_CONTRACT;
     // What the toast says came in: Seu Arlindo's part only, the rest in kind (QA 0.3.0).

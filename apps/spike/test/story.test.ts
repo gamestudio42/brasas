@@ -6,7 +6,7 @@ import { SHEETS } from '../src/game/portraits.ts';
 const facts = (over: Partial<StoryFacts> = {}): StoryFacts => ({ day: 1, stage: 3, debt: 18000, licence: false, ...over });
 
 test('four chapters, moved by the licence and the stage', () => {
-  assert.equal(CHAPTERS.length, 8);
+  assert.equal(CHAPTERS.length, 9);
   assert.equal(chapterOf(facts()).n, 1);
   assert.equal(chapterOf(facts({ licence: true, stage: 0 })).n, 2);
   assert.equal(chapterOf(facts({ licence: true, stage: 1 })).n, 3);
@@ -37,7 +37,7 @@ test('the end: as new and nothing owed', () => {
 });
 
 test('every screen has its lines, its speakers in the cast, short enough for a balloon', () => {
-  for (let n = 1; n <= 14; n += 1) {
+  for (let n = 1; n <= 22; n += 1) {
     const panels = screenPanels(n, 'JUVENAL', 'AB-0427', { earned: 41250, spent: 23800, debt: 2300, hours: '61,5', best: 'CHAPADÃO F1 A F3' });
     assert.ok(panels.length > 0, `screen ${n}`);
     for (const panel of panels) {
@@ -46,7 +46,7 @@ test('every screen has its lines, its speakers in the cast, short enough for a b
       for (const line of panel.lines) assert.ok(line.length <= 64, `${n}: ${line}`);
     }
   }
-  assert.deepEqual(screenPanels(15, 'X', 'Y'), []);
+  assert.deepEqual(screenPanels(23, 'X', 'Y'), []);
 });
 
 test('the clues of Dona Dulce\'s secret come with the chapters and the season', () => {

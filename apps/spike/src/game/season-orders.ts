@@ -76,6 +76,10 @@ const ORDERS: Record<number, Record<number, Service>> = {
     5: SAFRINHA[5]!,
     6: SAFRINHA[6]!,
   },
+  // Dona Ingrid's soy (game/story.ts, screen 15): the whole season; she pays 30% more done well (main.ts).
+  6: { ...SOY },
+  // Capitão Vidal's soy, in his emergency (screen 19): the stink bug in February and March.
+  7: { 1: SOY[1]!, 2: SOY[2]!, 3: SOY[3]! },
 };
 
 /** The service contract `index` asks for in `month` (1..12), or null when the farm has nothing then. */
