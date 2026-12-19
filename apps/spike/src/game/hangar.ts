@@ -225,7 +225,8 @@ export interface HangarDeps {
   /** The hopper, in seconds of open boom. */
   tankSeconds(): number;
   /** The day, its number and the clock. */
-  day(): { number: number; clock: string };
+  /** `end`: when the day's flying ends today (16:20, later with FÔLEGO or the landing light). */
+  day(): { number: number; clock: string; end: string };
   /** The hopper and the fuel, 0..1, and filling them. */
   tanks(): { calda: number; fuel: number };
   fill(): void;
@@ -1129,7 +1130,7 @@ export class Hangar {
       art: 'calendario',
       texts: [
         { ...title, lines: [L(`${MONTHS[month]} DE ${year}`, `${MONTHS[month]} ${year}`)], align: 'center', card: true, colour: RED },
-        { ...side, card: true, lines: [L(`DIA ${day.number} · ${day.clock}`, `DAY ${day.number} · ${day.clock}`), L('O EXPEDIENTE ACABA ÀS 16:20.', 'WORK ENDS AT 16:20.'), '', L(`CAPÍTULO ${chapter.n}:`, `CHAPTER ${chapter.n}:`), chapter.title, '', chapter.goal] },
+        { ...side, card: true, lines: [L(`DIA ${day.number} · ${day.clock}`, `DAY ${day.number} · ${day.clock}`), L(`O EXPEDIENTE ACABA ÀS ${day.end}.`, `WORK ENDS AT ${day.end}.`), '', L(`CAPÍTULO ${chapter.n}:`, `CHAPTER ${chapter.n}:`), chapter.title, '', chapter.goal] },
       ],
       buttons: [],
       marks,

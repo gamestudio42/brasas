@@ -967,15 +967,25 @@ const cabinLimits = (): boolean => cameraMode === 'cockpit' && cabinMode !== 'of
 let hangarArmed = false;
 let stoppedAtBase = 0;
 const HANGAR_REACH = 40;
+/**
+ * Minutes the day's flying runs past 16:20: FÔLEGO (game/meals.ts) 40, the landing light (game/parts.ts) to
+ * 18:00. The larger one, not both: the light is the day's end in the dark, the plate does not push past it (QA 0.3.0).
+ */
+const dayShift = (): number => Math.max(dayEndShift(campaign.boost), tuning.later);
+
 function updateDay(dt: number): void {
   // The clock waits in the hangar, the clipboard and the photo-novels; it runs in the village.
   if ((inHangar && hangar.scene === 'hangar') || clipboardHolds() || photoNovel.open || title.open) return;
   day.minutes += dt * CLOCK_RATE;
-  // FÔLEGO (game/meals.ts): the end of the day's calls come 40 min later; the landing light (game/parts.ts), at 18:00.
-  const shifted = day.minutes - dayEndShift(campaign.boost) - tuning.later;
+  const shift = dayShift();
+  const shifted = day.minutes - shift;
   if (!warned.late && shifted >= DAY_LATE && shifted < DAY_END) {
     warned.late = true;
-    cockpit.say([L('JÁ SÃO 15:30. POUSA', "IT'S 15:30 ALREADY. LAND"), L('ANTES DAS 16:20, VIU?', 'BEFORE 16:20, HEAR?')], 16, 'dulce', 'serio');
+    // The warning tells the real hour when the day runs late (QA 0.3.0); on a plain day, the line as recorded.
+    const lines: [string, string] = shift
+      ? [L(`JÁ SÃO ${clockText()}. POUSA`, `IT'S ${clockText()} ALREADY. LAND`), L(`ANTES DAS ${clockText(DAY_END + shift)}, VIU?`, `BEFORE ${clockText(DAY_END + shift)}, HEAR?`)]
+      : [L('JÁ SÃO 15:30. POUSA', "IT'S 15:30 ALREADY. LAND"), L('ANTES DAS 16:20, VIU?', 'BEFORE 16:20, HEAR?')];
+    cockpit.say(lines, 16, 'dulce', 'serio');
   }
   const stand = TRUCKS[0]!.stand;
   const p = aircraft.position;
@@ -1155,7 +1165,7 @@ function enterHangar(): void {
   advanceContract();
   if (handOverLicence(() => enterHangar())) return;
   if (story('hangar', () => enterHangar())) return;
-  if (day.minutes - dayEndShift(campaign.boost) - tuning.later >= DAY_END || workDone) {
+  if (day.minutes - dayShift() >= DAY_END || workDone) {
     const books = closeBooks();
     photoNovel.play(
       [
@@ -1336,7 +1346,7 @@ const hangar = new Hangar({
   stage: () => conservation,
   damage: () => aircraft.damage.map((damage) => DAMAGE_NAMES[damage]),
   tankSeconds: () => Math.round(defectsOf(conservation).tankSeconds * tuning.capacity),
-  day: () => ({ number: day.number, clock: clockText() }),
+  day: () => ({ number: day.number, clock: clockText(), end: clockText(DAY_END + dayShift()) }),
   tanks: () => ({ calda: sprayTank, fuel }),
   fill: () => {
     if (fuel < 1) spend(ledger, day.number, L('COMBUSTÍVEL', 'FUEL'), (1 - fuel) * ECONOMY.fuelTank);
@@ -1474,7 +1484,7 @@ const hangar = new Hangar({
   },
   toggleMusic: () => toggleRadinho(),
   radioLine: () =>
-    day.minutes >= DAY_LATE
+    day.minutes - dayShift() >= DAY_LATE
       ? { who: 'dulce', expression: 'alegre', lines: [L(`JÁ TÁ TARDE, ${PLAYER.first}. A PARCELA`, `IT'S LATE, ${PLAYER.first}. THE INSTALLMENT`), L('ESPERA. AMANHÃ A GENTE CONTINUA.', 'CAN WAIT. WE GO ON TOMORROW.')] }
       : day.number > 1
         ? { who: 'rosalia', lines: [...seasonWeather(day.number, gameDate).at(-1)!.bulletin] }
