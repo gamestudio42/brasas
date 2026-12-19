@@ -44,7 +44,8 @@ const lin = (hex: string): string => {
  * have the `map_fragment` chunk, after which the texel's colour is in
  * `diffuseColor`.
  */
-export function wearMaterial(material: THREE.Material): void {
+/** `scheme`: paint the Seriema's scheme over it (the Anu and the Tuiuiú come painted, and only wear). */
+export function wearMaterial(material: THREE.Material, scheme = true): void {
   if (PATCHED.has(material)) return;
   PATCHED.add(material);
   const previous = material.onBeforeCompile;
@@ -52,6 +53,7 @@ export function wearMaterial(material: THREE.Material): void {
     previous.call(material, shader, renderer);
     shader.uniforms.uWear = wear;
     shader.uniforms.uWearRoot = rootInverse;
+    shader.uniforms.uScheme = { value: scheme ? 1 : 0 };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform mat4 uWearRoot;\nvarying vec3 vWearPos;\nvarying vec3 vWearN;')
       .replace(
@@ -63,6 +65,7 @@ export function wearMaterial(material: THREE.Material): void {
         '#include <common>',
         `#include <common>
 uniform float uWear;
+uniform float uScheme;
 varying vec3 vWearPos;
 varying vec3 vWearN;
 float wearHash(vec3 p) {
@@ -94,7 +97,7 @@ float wearNoise(vec3 x) {
   vec3 p = vWearPos;
   vec3 n = normalize(vWearN);
   float ax = abs(p.x);
-  if (!glass && !black && !metal) {
+  if (uScheme > 0.5 && !glass && !black && !metal) {
     // The scheme. Olive green over all...
     vec3 olive = ${lin('#5f6b35')};
     vec3 cream = ${lin('#e6cf9a')};
@@ -159,11 +162,11 @@ float wearNoise(vec3 x) {
 }
 
 /** Every material under the object, taught the wear. */
-export function wearObject(object: THREE.Object3D): void {
+export function wearObject(object: THREE.Object3D, scheme = true): void {
   object.traverse((child) => {
     const material = (child as THREE.Mesh).material;
     if (!material) return;
-    for (const m of Array.isArray(material) ? material : [material]) wearMaterial(m);
+    for (const m of Array.isArray(material) ? material : [material]) wearMaterial(m, scheme);
   });
 }
 

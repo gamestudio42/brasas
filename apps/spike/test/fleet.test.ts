@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MODELS, MODEL_IDS, readModel, stallHornKmh } from '../src/game/fleet.ts';
+import { SPRAYER_INSTRUCTOR } from '../src/game/instructor.ts';
+import { burdened } from '../src/game/ground.ts';
+import { newCampaign, readCampaign } from '../src/game/campaign.ts';
+
+test('the Seriema flies as it always did', () => {
+  const seriema = MODELS.seriema;
+  assert.equal(seriema.envelope, SPRAYER_INSTRUCTOR);
+  assert.deepEqual([seriema.tank, seriema.swath, seriema.fuel], [1, 1, 1]);
+  assert.equal(seriema.file, 'aircraft-ag.glb');
+  assert.equal(Math.round(stallHornKmh(seriema)), 132);
+});
+
+test('the Anu is small and quick, the Tuiuiú big and slow in the turn', () => {
+  const { anu, seriema, tuiuiu } = MODELS;
+  assert.ok(anu.envelope.maxRollRate > seriema.envelope.maxRollRate && seriema.envelope.maxRollRate > tuiuiu.envelope.maxRollRate);
+  assert.ok(anu.envelope.minSpeed < seriema.envelope.minSpeed && seriema.envelope.minSpeed < tuiuiu.envelope.minSpeed);
+  assert.ok(anu.envelope.thrust < seriema.envelope.thrust && seriema.envelope.thrust < tuiuiu.envelope.thrust);
+  assert.ok(anu.tank < 1 && tuiuiu.tank > 1.5);
+  assert.ok(anu.swath < 1 && tuiuiu.swath > 1);
+  assert.ok(anu.fuel < 1 && tuiuiu.fuel > 1);
+  for (const id of MODEL_IDS) {
+    assert.ok(MODELS[id].wheels.tailDown > 0.1 && MODELS[id].wheels.tailDown < 0.35, id);
+    // Loaded, each still keeps its order: a full hopper never makes it outclimb a lighter one.
+    const full = burdened(MODELS[id].envelope, { load: 1, heaviness: 0, damage: [] });
+    assert.ok(full.thrust < MODELS[id].envelope.thrust);
+  }
+});
+
+test('the model he flies goes in the save; an old save flies the Seriema', () => {
+  const campaign = newCampaign();
+  assert.equal(campaign.model, 'seriema');
+  campaign.model = 'anu';
+  assert.equal(readCampaign(JSON.parse(JSON.stringify(campaign))).model, 'anu');
+  assert.equal(readCampaign({ mission: 'livre' }).model, 'seriema');
+  assert.equal(readModel('jato'), 'seriema');
+});

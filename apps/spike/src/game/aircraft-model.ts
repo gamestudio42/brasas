@@ -18,13 +18,35 @@ import { BASE_URL } from '../env';
  *
  * Both the model and the placeholder take the airframe's wear (aircraft-wear.ts).
  */
-export function aircraftModel(base = `${BASE_URL}models/`): THREE.Group {
+export function aircraftModel(base = `${BASE_URL}models/`, look: AircraftLook = SERIEMA_LOOK): THREE.Group {
   const group = new THREE.Group();
   const placeholder = placeholderAircraft();
   wearObject(placeholder);
   group.add(placeholder);
-  new GLTFLoader()
-    .loadAsync(`${base}aircraft-ag.glb`)
+  void loadAircraft(group, look, base);
+  return group;
+}
+
+/** What the scene needs of a model (game/fleet.ts, ModelSpec): its file, its paint, its wheels. */
+export interface AircraftLook {
+  file: string;
+  scheme: boolean;
+  wheels: { y: number; z: number; tailDown: number };
+}
+
+/** The Seriema 260's: aircraft-ag.glb, painted by the wear shader. */
+export const SERIEMA_LOOK: AircraftLook = { file: 'aircraft-ag.glb', scheme: true, wheels: { y: -1.446, z: 0.97, tailDown: Math.atan2(1.016, 5.74) } };
+
+const WHEELS = new WeakMap<THREE.Object3D, AircraftLook['wheels']>();
+
+/**
+ * Loads a model's GLB into `group`, in place of what is there (the placeholder,
+ * or another model): the fleet's aircraft of the day (game/fleet.ts). The old
+ * one stays until the new one has loaded; if it fails, it stays.
+ */
+export function loadAircraft(group: THREE.Group, look: AircraftLook, base = `${BASE_URL}models/`): Promise<void> {
+  return new GLTFLoader()
+    .loadAsync(`${base}${look.file}`)
     .then((gltf) => {
       const model = gltf.scene;
       const part = (name: string): THREE.Object3D | undefined => model.getObjectByName(name);
@@ -52,14 +74,14 @@ export function aircraftModel(base = `${BASE_URL}models/`): THREE.Group {
         rudder: rudder ? surface(rudder, hingeAxis(rudder, 'y')) : undefined,
       };
       PARTS.set(group, parts);
-      wearObject(model);
-      group.remove(placeholder);
+      WHEELS.set(group, look.wheels);
+      wearObject(model, look.scheme);
+      group.clear();
       group.add(model);
     })
     .catch((error: unknown) => {
-      console.warn('aircraft-ag.glb did not load; flying the box placeholder', error);
+      console.warn(`${look.file} did not load; flying what was there`, error);
     });
-  return group;
 }
 
 interface Surface {
@@ -154,6 +176,7 @@ export const TAIL_DOWN = Math.atan2(1.016, 5.74);
 export const MAIN_WHEELS = new THREE.Vector3(0, -1.446, 0.97);
 const tailState = new WeakMap<THREE.Object3D, number>();
 const pivot = new THREE.Vector3();
+const wheelsAt = new THREE.Vector3();
 export function sitOnTail(model: THREE.Object3D, reading: { onGround: boolean; speed: number }, dt: number): void {
   const t = Math.min(1, Math.max(0, (reading.speed - 15) / 15));
   const want = reading.onGround ? 1 - t * t * (3 - 2 * t) : 0;
@@ -161,9 +184,11 @@ export function sitOnTail(model: THREE.Object3D, reading: { onGround: boolean; s
   const now = before + (want - before) * (1 - Math.exp(-dt * 6));
   tailState.set(model, now);
   if (now < 0.001) return;
-  model.position.add(pivot.copy(MAIN_WHEELS).applyQuaternion(model.quaternion));
-  model.rotateX(-TAIL_DOWN * now);
-  model.position.sub(pivot.copy(MAIN_WHEELS).applyQuaternion(model.quaternion));
+  const wheels = WHEELS.get(model);
+  const main = wheels ? wheelsAt.set(0, wheels.y, wheels.z) : MAIN_WHEELS;
+  model.position.add(pivot.copy(main).applyQuaternion(model.quaternion));
+  model.rotateX(-(wheels?.tailDown ?? TAIL_DOWN) * now);
+  model.position.sub(pivot.copy(main).applyQuaternion(model.quaternion));
 }
 
 /**

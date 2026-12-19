@@ -429,7 +429,7 @@ export class Cockpit {
   /** The next swath for the assistance's path (game/assist-path.ts): its ends, the way the one after lies, the spacing. */
   get swathGuide(): { ends: readonly [{ x: number; z: number }, { x: number; z: number }]; normal: { x: number; z: number }; spacing: number } | null {
     const next = this.nextSwath;
-    return next ? { ends: next.ends, normal: next.line.n, spacing: SWATH } : null;
+    return next ? { ends: next.ends, normal: next.line.n, spacing: this.swathWidth } : null;
   }
   private sketchView = { e0: 0, n1: 0, s: 1, ox: 0, oy: 0 };
   private radioTime = 0;
@@ -581,6 +581,8 @@ export class Cockpit {
   /** The aircraft's state of conservation: the panel's plate and its parts' faults follow it. */
   /** The radar altimeter bought by order (game/parts.ts): the panel's reads clean, whatever the stage. */
   newAltimeter = false;
+  /** The swath the guides space the passes by, m: the model's boom and the nozzles (game/fleet.ts, parts.ts). */
+  swathWidth = SWATH;
 
   setConservation(stage: Conservation): void {
     this.conservation = stage;
@@ -1007,7 +1009,7 @@ export class Cockpit {
         z0 = Math.min(z0, p.z);
         z1 = Math.max(z1, p.z);
       }
-      const bands = Math.ceil(depth / SWATH);
+      const bands = Math.ceil(depth / this.swathWidth);
       const total = new Uint32Array(bands);
       const done = new Uint32Array(bands);
       const ix0 = Math.max(0, Math.floor((x0 + GRID_HALF) / GRID_CELL));
@@ -1020,7 +1022,7 @@ export class Cockpit {
           const index = iz * GRID_SIZE + ix;
           if (this.talhoes[index] !== field.id) continue;
           const wx = -GRID_HALF + (ix + 0.5) * GRID_CELL;
-          const band = Math.floor(((wx - a.x) * nx + (wz - a.z) * nz) / SWATH);
+          const band = Math.floor(((wx - a.x) * nx + (wz - a.z) * nz) / this.swathWidth);
           if (band < 0 || band >= bands) continue;
           total[band]! += 1;
           if (this.doses[index]! >= treated) done[band]! += 1;
@@ -1028,8 +1030,8 @@ export class Cockpit {
       }
       for (let band = 0; band < bands; band += 1) {
         if (total[band]! < 12 || done[band]! / total[band]! > 0.6) continue;
-        const d0 = band * SWATH;
-        const d1 = d0 + SWATH;
+        const d0 = band * this.swathWidth;
+        const d1 = d0 + this.swathWidth;
         const at = (along: number, d: number): [number, number] => this.toSketch(a.x + ux * along + nx * d, a.z + uz * along + nz * d);
         const start = at(along0, (d0 + d1) / 2);
         const end = at(along1, (d0 + d1) / 2);

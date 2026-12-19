@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Aircraft, CameraRig } from './game/aircraft';
 import type { AircraftReading, CameraMode } from './game/aircraft';
-import { aircraftModel, animateAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
+import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
+import { MODEL_IDS, modelOf, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
@@ -527,7 +528,9 @@ let cabin3dShown = false;
 /** The radio lines already beeped for. */
 let heardLines = 0;
 /** Below this, in the air, the stall horn blares: a little under the dial's red arc (140). */
-const STALL_HORN_KMH = 132;
+/** The model flying (game/fleet.ts), and the one the scene has loaded. */
+let shownModel: ModelId = 'seriema';
+const boom = { width: 1, drift: 1 };
 look.overlay = { scene: cabin3d.scene, visible: () => cabin3dShown };
 function setConservation(value: number): Conservation {
   conservation = toConservation(value);
@@ -1357,7 +1360,7 @@ function nextDay(): void {
 const hangar = new Hangar({
   stage: () => conservation,
   damage: () => aircraft.damage.map((damage) => DAMAGE_NAMES[damage]),
-  tankSeconds: () => Math.round(defectsOf(conservation).tankSeconds * tuning.capacity),
+  tankSeconds: () => Math.round(defectsOf(conservation).tankSeconds * tuning.capacity * modelOf(campaign.model).tank),
   day: () => ({ number: day.number, clock: clockText(), end: clockText(DAY_END + dayShift()) }),
   tanks: () => ({ calda: sprayTank, fuel }),
   fill: () => {
@@ -2694,7 +2697,17 @@ function updateWorld(dt: number): void {
   // The parts on the aircraft (game/parts.ts): the hopper, the engine, the nozzles, the panel's altimeter, the light.
   tuning = tuningOf(campaign.parts, day.number);
   aircraft.tuning = tuning;
-  sprayEffects.nozzles = tuning;
+  // The model of the day (game/fleet.ts): its envelope, its boom; its 3D when it changes.
+  const spec = modelOf(campaign.model);
+  aircraft.envelope = spec.envelope;
+  if (shownModel !== spec.id) {
+    shownModel = spec.id;
+    void loadAircraft(plane, spec);
+  }
+  boom.width = tuning.width * spec.swath;
+  boom.drift = tuning.drift;
+  sprayEffects.nozzles = boom;
+  cockpit.swathWidth = 2 * SWATH_HALF * boom.width;
   cockpit.newAltimeter = tuning.radioalt;
   landingLamp.visible = beam.visible = tuning.later > 0 || !defectsOf(conservation).landingLightOut;
   aircraft.update(dt);
@@ -2729,7 +2742,7 @@ function updateWorld(dt: number): void {
   // the aircraft's speed, the air brakes it and the wind takes it. One drift
   // model (game/drift.ts) says where; the smoke, the mist and the score use it.
   // The fuel goes down in flight; on a strip, on the wheels, both tanks are filled.
-  if (!aircraft.reading.onGround) fuel = Math.max(0, fuel - (dt * tuning.fuel) / 1500);
+  if (!aircraft.reading.onGround) fuel = Math.max(0, fuel - (dt * tuning.fuel * modelOf(campaign.model).fuel) / 1500);
   // The tank dry (owner, 19/12): the engine stops and the power goes to nothing; the aircraft glides down.
   if (fuel <= 0 && aircraft.engineOn && !testing) {
     aircraft.engineOn = false;
@@ -2758,8 +2771,8 @@ function updateWorld(dt: number): void {
     } else cockpit.toast(L('MUITO BAIXO: SUBA UM POUCO', 'TOO LOW: CLIMB A LITTLE'), 2.5);
   }
   if (wasSpraying) {
-    if (swath.kept < 1) spray.lose(aircraft.reading.speed * dt * SWATH_HALF * 2 * (1 - swath.kept));
-    sprayTank = Math.max(0, sprayTank - dt / (defectsOf(conservation).tankSeconds * tuning.capacity));
+    if (swath.kept < 1) spray.lose(aircraft.reading.speed * dt * SWATH_HALF * 2 * boom.width * (1 - swath.kept));
+    sprayTank = Math.max(0, sprayTank - dt / (defectsOf(conservation).tankSeconds * tuning.capacity * modelOf(campaign.model).tank));
     if (sprayTank === 0) cockpit.toast(L('CALDA ACABOU: VOLTE PARA ENCHER', 'MIX IS OUT: GO BACK TO REFILL'), 4);
   }
   const reaches = swath.kept > 0.01;
@@ -2881,7 +2894,7 @@ function updateWorld(dt: number): void {
       rough: 1 - conservation / 3,
       staticLevel: defectsOf(conservation).radioStatic,
       radioOn: cockpit.radioOn,
-      stalling: !reading.onGround && reading.speed * 3.6 < STALL_HORN_KMH && reading.height > 3,
+      stalling: !reading.onGround && reading.speed * 3.6 < stallHornKmh(modelOf(campaign.model)) && reading.height > 3,
       quiet: inHangar || photoNovel.open || title.open,
       engineOn: aircraft.engineOn,
       height: reading.height,
@@ -3677,6 +3690,12 @@ if (DEV_TOOLS) Object.assign(window, {
     recordedVoices: () => audio?.recordedVoices ?? [],
     /** The money (game/economy.ts): a copy of the ledger; with `set`, its cash, debt, tab, a payment owed or the damage first. */
     /** The parts (game/parts.ts): with `give`, a new one on the aircraft; `open`, screen 10 seen (the shop and the yard); then the state and today's tuning. */
+    /** The model flying (game/fleet.ts): with `id`, that one (its envelope, its boom, its 3D). */
+    modelo: (id?: ModelId) => {
+      if (id && MODEL_IDS.includes(id)) campaign.model = id;
+      const spec = modelOf(campaign.model);
+      return { id: spec.id, name: spec.name, envelope: spec.envelope, tank: spec.tank, swath: spec.swath, fuel: spec.fuel };
+    },
     parts: (set?: { give?: PartId; open?: boolean }) => {
       if (set?.open) markSeen(campaign, [10]);
       if (set?.give) buyNew(campaign.parts, set.give, day.number);

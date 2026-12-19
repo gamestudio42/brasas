@@ -169,6 +169,43 @@ escolher o avião e o nível de conservação ("regaçado"), do estágio 0 ao 3,
 relógio apertado. Dá para escolher um talhão ou uma missão paralela já vista para treinar. Só valem os aviões
 já tirados da lona no save; nada do modo livre volta para a campanha.
 
+## Plano da 0.4 e da 0.5 (dono, 19/12: "quero a 4, a 5 e as físicas de cada modelo")
+
+**A física de cada avião** vem primeiro, porque o Anu precisa dela. Hoje existe um envelope só
+(`SPRAYER_INSTRUCTOR`, em instructor.ts) e uma tabela de desgaste só (conservation.ts). Cada modelo passa a
+ter o seu envelope, o seu tanque, a sua barra e o seu consumo, e cada avião (não cada modelo) guarda o seu
+estágio, as suas avarias e as suas peças. As peças passam de um para outro na prateleira, menos o tanque.
+
+Números de partida, relativos ao Seriema 260 (= 1). São para acertar voando:
+
+| Medida | Anu 150 | Seriema 260 | Tuiuiú 400 |
+| --- | --- | --- | --- |
+| Tração (sobe e acelera) | 0,8 | 1 (4,5) | 1,35 |
+| Curva (rolagem máxima) | 1,25 (2,1 rad/s) | 1 (1,7) | 0,7 (1,2) |
+| Resposta ao comando | 1,2 | 1 | 0,8 |
+| Velocidade mínima (pista) | 36 m/s: pista curta | 42 | 50: pista longa |
+| Velocidade máxima | 72 m/s | 82 | 92 |
+| Tanque (segundos de barra) | 0,65 | 1 | 1,8 |
+| Peso do tanque cheio | pesa mais em proporção | 1 | pesa menos em proporção |
+| Barra (meia faixa) | 7,5 m | 9,5 | 12 |
+| Combustível | 0,7 | 1 | 1,6 |
+| Altura do trem | 1,2 m | 1,4 | 1,7 |
+
+O desgaste por estágio (fumaça, vibração, peso, vidro do altímetro, farol) segue a mesma ideia nos três; o
+Anu e o Tuiuiú chegam no estágio 3 e vão gastando com o voo e com as avarias, como o Seriema.
+
+**0.4, a frota** (nesta ordem, cada passo testável sozinho):
+1. Física e desgaste de cada modelo, com o Seriema exatamente como hoje (os testes atuais seguem valendo).
+2. A pista ao lado do hangar com os aviões cobertos de lona; o Bilé avisa quando o Anu fica à venda (safra 2).
+3. O Anu 150 por encomenda (~R$ 15 mil), a troca e o avião do dia: de manhã o Juvenal escolhe qual voa; o da
+   Aero Brasa paga 20% do contrato para a Dulce.
+4. As missões paralelas, começando por remédio (pouso em pista curta, com tempo) e queimada (água na frente do fogo).
+5. O modo livre no título, depois da 1ª safra: avião já descoberto, estágio 0 a 3, sem dinheiro nem relógio.
+
+**0.5, o ato 3:** as fazendas novas uma por vez (Schultz da Dona Ingrid, a colônia do Seu Takeda, a Santa Clara
+dos Moura com pista própria), o Vidal como rival, o nome na praça (estrelas), o Tuiuiú 400 em parcelas com a
+cooperativa e a história do ato 3 com Pelotas.
+
 ## A ordem de fazer (quando o dono mandar)
 
 **18/12:** o dono mandou começar. A **0.3.0-alpha** leva os itens 1 a 4; o resto (5 a 8) fica para a 0.4.

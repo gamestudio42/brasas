@@ -111,6 +111,8 @@ export class Aircraft {
   damage: Damage[] = [];
   /** The parts on the aircraft (game/parts.ts): the hopper's size, the pull and the climb. */
   tuning = { capacity: 1, power: 1, climb: 1 };
+  /** The model's envelope (game/fleet.ts): the Seriema's is the instructor's own. */
+  envelope: InstructorConfig = SPRAYER_INSTRUCTOR;
   /** Where the wind blows to, m/s: it carries the aircraft with the air. */
   wind: { x: number; z: number } = { x: 0, z: 0 };
   /** What the ground is at a point: a strip, open flat ground, or something that breaks the aircraft. */
@@ -229,7 +231,7 @@ export class Aircraft {
    */
   placeAt(x: number, y: number, z: number, heading: number, onGround: boolean, speed: number): void {
     this.engineOn = true;
-    const ground = terrainHeightAt(x, z) + SPRAYER_INSTRUCTOR.gearHeight;
+    const ground = terrainHeightAt(x, z) + this.envelope.gearHeight;
     this.autoLift = false;
     this.bounces = 0;
     if (onGround) {
@@ -266,7 +268,7 @@ export class Aircraft {
       this.autopilot = false;
       this.releaseElastic();
     }
-    this.config = burdened(SPRAYER_INSTRUCTOR, { load: this.load, heaviness: this.heaviness, damage: this.damage, tuning: this.tuning });
+    this.config = burdened(this.envelope, { load: this.load, heaviness: this.heaviness, damage: this.damage, tuning: this.tuning });
     this.shakeTime += dt;
     if (this.rolling) {
       this.updateRoll(dt);
@@ -387,7 +389,7 @@ export class Aircraft {
   /** The flight state put on the roll: level on its wheels. */
   private fromRoll(): void {
     const roll = this.rolling!;
-    const ground = terrainHeightAt(roll.x, roll.z) + SPRAYER_INSTRUCTOR.gearHeight;
+    const ground = terrainHeightAt(roll.x, roll.z) + this.envelope.gearHeight;
     const state = createState(roll.x, ground, roll.z, roll.heading, roll.speed);
     state.onGround = true;
     state.throttle = roll.offField || !this.engineOn ? 0 : Math.max(0.12, this.autoLift ? 1 : this.lever);
@@ -440,7 +442,7 @@ export class Aircraft {
     this.reading.rollRate = state.rollRate;
     this.reading.pitchRate = state.pitchRate;
     this.reading.yawRate = state.yawRate;
-    this.reading.height = state.position.y - terrainHeightAt(state.position.x, state.position.z) - SPRAYER_INSTRUCTOR.gearHeight;
+    this.reading.height = state.position.y - terrainHeightAt(state.position.x, state.position.z) - this.envelope.gearHeight;
     this.reading.stopped = this.rolling?.stopped ?? false;
     this.reading.offField = this.rolling?.offField ?? false;
     if (this.rolling) {
