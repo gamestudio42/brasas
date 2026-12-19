@@ -7,6 +7,30 @@ sessão escreveu no topo do bloco em que estava.
 
 **Atualizado em 2026-12-12, depois do teste completo.**
 
+- **Correções da 0.3.0 depois do QA** (18/12, o dono: "corrija e teste novamente"; branch `correcoes-0.3.0`, local).
+  Altos: as notícias da manhã (o efeito do PF, a peça que chegou de ônibus, a usada que acabou ou falhou) eram toasts
+  da cabine, desenhados por baixo do hangar e da fotonovela, e um apagava o outro; agora entram numa lista e abrem
+  como bilhete BOM DIA quando o hangar aparece, depois das telas do dia. `BAKE_VERSION` foi a mvp-14 (o mapa ganhou
+  a Boa Esperança). A Boa Esperança ganhou serviço em setembro (dessecação pré-plantio, 0,8 do hectare), porque a tela
+  13 e a Rosália dizem que o pedido já está no quadro; o telefone sem serviço diz que ele liga quando precisar.
+  Médios: a prateleira e o caderno trabalham sobre a peça nova (antes uma usada no avião travava a compra da nova) e
+  dizem USADA NO AVIÃO · NOVA R$ X; comprar pede dois cliques (o primeiro diz o preço, não pede quando falta
+  dinheiro); a encomenda diz o dia em que chega. `dayShift()` é o maior entre o FÔLEGO (40 min) e o farol (até
+  18:00), não a soma; o aviso da Dulce, o calendário, o rádio de fim de tarde e o pouso sozinho dizem a hora de
+  verdade (o dia normal mantém as falas gravadas). `cashShare()` põe os 60% do Seu Arlindo no quadro, no contrato,
+  na O.S. e no toast. As falas do Ozias sem aspas (a letra não tem). Baixos: TANQUE GRANDE "30% MAIS CALDA";
+  HÉLICE NOVA virou HÉLICE BALANCEADA (o id `helice-nova` fica, por causa dos saves); a sucata não diz mais USADA
+  (gênero); o prato simples em inglês é PLAIN PLATE; a peça "dura uma safra" conta do dia da compra, não de cada
+  montagem; o terceiro `requestPointerLock` também tem `.catch`; versão 0.3.0-alpha e a entrada nos dois CHANGELOGs
+  (sem etiqueta). Ferramentas: `?cenario=` toca a `story('dia')` antes do hangar (as telas 11, 12 e 13 tocam); o
+  `sprayRun` desvia dos fios e dos eucaliptos (`Town.wireTop`, `Windbreaks.topNear`, o piloto de passada olha o chão
+  de 30 em 30 m até 120 m) e o piloto da pista faz a volta a passo de gente depois de encher, para o lado do eixo
+  (parado, a bequilha não vira desde 13/12). T1 antes: 0% e 25 batidas; agora 0 batidas e a volta para reabastecer
+  funciona (o piloto ainda faz curvas largas: 45% em 30 min). Reteste no navegador com prints em
+  `qa-0.3.0/reteste/`; 241 testes, typecheck e build verdes. Ficam por design: combustível no zero, a noite com fome
+  evitada fechando o dia no hangar, o céu claro às 18:00. Não conferido em jogo: o toast de fim do contrato da Boa
+  Esperança (o piloto de teste não fecha contrato pago; conferido no código).
+
 - **Rosália regravada, 22 falas** (16/12, o dono gerou no Google AI Studio, uma a uma, com o tom de cada fala do
   `docs/arte/geracao/prompts/LOTE-18-12-FALAS.md`): as falas 6 a 28 da lista (menos a 9, `80694d43`, que ficou com a voz
   clonada: acabaram os créditos dele). Conferidas antes no container: faster-whisper small leu o texto certo em todas,
