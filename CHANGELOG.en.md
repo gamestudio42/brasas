@@ -9,6 +9,29 @@ Write without double quotes or semicolons: the game's lettering has no such sign
 
 ---
 
+## Alpha 0.3.0 (December 18, 2026)
+
+The season ends in April, the off-season comes, and the phone rings for a second season.
+
+**The campaign**
+- The first season runs to April. Then comes the off-season, and the second act starts with the bar's phone ringing.
+- Seu Arlindo, from Boa Esperança, calls you for his corn. He pays part in money and the rest in kind.
+
+**Dinner**
+- At the bar, the usual plain plate or the plate of the day, which gives you something the next day.
+- Going to bed without dinner makes you wake up later.
+
+**Parts**
+- Bilé's shelves, at the scrapyard: a big hopper, nozzles, a souped-up engine, a propeller and a landing light.
+- The scrap out back, with cheap used parts and a hidden defect. Seu Ozias looks first, for a little money.
+- The orders notebook from São Paulo: a VHF radio and a radar altimeter, coming on the bus.
+
+**The planes**
+- The Seriema now looks like her drawings, and the Anu and the Tuiuiú took shape in 3D.
+
+**Starting out**
+- Pick the difficulty before you start, and skip the opening if you like.
+
 ## Alpha 0.2.0 (December 15, 2026)
 
 BRasas in English too, arches in the air for beginners and this letter.

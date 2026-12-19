@@ -15,6 +15,29 @@ Escreva sem aspas duplas nem ponto e vírgula: a letra do jogo não tem esses si
 
 ---
 
+## Alfa 0.3.0 (18 de dezembro de 2026)
+
+A safra acaba em abril, vem a entressafra, e o telefone toca para uma segunda safra.
+
+**A campanha**
+- A primeira safra vai até abril. Depois vem a entressafra, e o segundo ato começa com o telefone do bar tocando.
+- O Seu Arlindo, da Boa Esperança, chama para o milho dele. Paga uma parte em dinheiro e o resto em espécie.
+
+**O jantar**
+- No bar, o prato feito de sempre ou o PF do dia, que rende alguma coisa no dia seguinte.
+- Dormir sem jantar faz acordar mais tarde.
+
+**As peças**
+- A prateleira do Bilé, no ferro-velho: tanque grande, bicos, motor envenenado, hélice e farol de pouso.
+- A sucata lá nos fundos, com peças usadas baratas e um defeito escondido. O Seu Ozias olha antes, por um trocado.
+- O caderno de encomendas de São Paulo: rádio VHF e radioaltímetro, que chegam de ônibus.
+
+**Os aviões**
+- O Seriema ficou como os desenhos dele, e o Anu e o Tuiuiú ganharam forma em 3D.
+
+**Começo de jogo**
+- Escolha a dificuldade antes de começar, e pule a abertura se quiser.
+
 ## Alfa 0.2.0 (15 de dezembro de 2026)
 
 O BRasas também em inglês, arcos no ar para quem está começando e esta cartinha.

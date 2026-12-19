@@ -29,4 +29,4 @@ export const DEV_TOOLS: boolean =
  * The game's version, as the title screen shows it (owner, 13/12). It must match the
  * root package.json's "version": test/version.test.ts holds them together.
  */
-export const VERSION = '0.2.0-alpha';
+export const VERSION = '0.3.0-alpha';
