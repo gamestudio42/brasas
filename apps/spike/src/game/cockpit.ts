@@ -163,8 +163,6 @@ export interface RadioLine {
 /** The radio's portrait, in the panel's pixels, over the speaker's grille left of the display. */
 const RADIO_FACE = { x: 453, y: 23, size: 25 } as const;
 const PANEL_BLOCK = 634;
-/** The edge tile repeated past the block's ends. */
-const TILE_W = 32;
 /**
  * The panel's layout, in the block's pixels: where the art
  * (public/hud/painel-fundo-0..3.png, made by scripts/hud-painel.py) has its
@@ -1396,8 +1394,10 @@ export class Cockpit {
     const bx = this.blockX;
     const art = this.art;
     if (art.fundo && art.borda) {
-      for (let x = bx - TILE_W; x > -TILE_W; x -= TILE_W) c.drawImage(art.borda, x, 0);
-      for (let x = bx + PANEL_BLOCK; x < width; x += TILE_W) c.drawImage(art.borda, x, 0);
+      // The edge tile repeated past the block's ends, as wide as its art (128 px: scripts/hud-painel-v2.py).
+      const tile = art.borda.width;
+      for (let x = bx - tile; x > -tile; x -= tile) c.drawImage(art.borda, x, 0);
+      for (let x = bx + PANEL_BLOCK; x < width; x += tile) c.drawImage(art.borda, x, 0);
       c.drawImage(art.fundo, bx, 0);
       return;
     }
