@@ -27,8 +27,13 @@ sessão escreveu no topo do bloco em que estava.
   de 30 em 30 m até 120 m) e o piloto da pista faz a volta a passo de gente depois de encher, para o lado do eixo
   (parado, a bequilha não vira desde 13/12). T1 antes: 0% e 25 batidas; agora 0 batidas e a volta para reabastecer
   funciona (o piloto ainda faz curvas largas: 45% em 30 min). Reteste no navegador com prints em
-  `qa-0.3.0/reteste/`; 241 testes, typecheck e build verdes. Ficam por design: combustível no zero, a noite com fome
-  evitada fechando o dia no hangar, o céu claro às 18:00. Não conferido em jogo: o toast de fim do contrato da Boa
+  `qa-0.3.0/reteste/`; 241 testes, typecheck e build verdes. Os três itens de design, decididos pelo dono em 19/12 ("o
+  combustivel zero o aviao tem que desligar o motor"): o tanque seco apaga o motor (a Rosália avisa), a potência vai
+  a zero e não dá partida sem combustível; puxando ainda arredonda, pagando com velocidade, e devagar o nariz desce
+  para o planeio (testado: de 80 m ele plana e pousa no pasto). Fechar o dia no hangar sem jantar marca a noite com
+  fome, como a cama de casa, e a tela diz. O céu: o minuto do jogo vira um minuto solar numa reta (6:00 a 2° de altura,
+  atrás dos morros a leste; 16:00 a 10°), o sol desce até 2° e quatro chaves novas de luz levam o fim de tarde do
+  dourado ao roxo e à noite às 18:00. 243 testes. Não conferido em jogo: o toast de fim do contrato da Boa
   Esperança (o piloto de teste não fecha contrato pago; conferido no código).
 
 - **Rosália regravada, 22 falas** (16/12, o dono gerou no Google AI Studio, uma a uma, com o tom de cada fala do
