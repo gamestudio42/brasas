@@ -174,7 +174,8 @@ export function fit(state: PartsState, index: number, day: number): void {
   const slot = partOf(part.id).slot;
   for (const other of state.owned) if (other.fitted && partOf(other.id).slot === slot) other.fitted = false;
   part.fitted = true;
-  part.since = day;
+  // A part that lasts a season counts it from the day it was bought: off and on again, the season goes on (QA 0.3.0).
+  if (part.defect !== 'dura') part.since = day;
 }
 
 /** Takes the part at `index` off, to the hangar's shelf. */

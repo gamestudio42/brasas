@@ -70,6 +70,15 @@ test('the defects: it burns more, it fails one day in four, it lasts one season'
   assert.equal(state.owned.length, 0);
 });
 
+test('a part that lasts a season keeps counting when it comes off and goes on again', () => {
+  const state = newParts();
+  state.owned = [{ id: 'farol', used: true, defect: 'dura', known: true, fitted: true, since: 1 }];
+  unfit(state, 0);
+  fit(state, 0, 20);
+  assert.equal(state.owned[0]!.since, 1);
+  assert.deepEqual(morning(state, SEASON_LIFE + 1).broke, ['farol']);
+});
+
 test('an order comes on the bus in its days, on the aircraft if nothing of its kind is', () => {
   const state = newParts();
   const placed = order(state, 'radio-vhf', 20);
