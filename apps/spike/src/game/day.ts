@@ -46,6 +46,7 @@ export function dayEnd(input: DayEndInput): DayEnd {
   return { kind: 'forced', cost: FORCED_LANDING_COST };
 }
 
-export function forcedLandingLine(cost: number): string {
-  return L(`ÀS 16:30 O SERIEMA POUSOU SOZINHO: AVIÃO ARRANHADO, R$ ${cost} DE REPARO.`, `AT 16:30 THE SERIEMA LANDED ITSELF: PLANE SCRATCHED, R$ ${cost} IN REPAIRS.`);
+/** `at`: the hour it came down (16:30, later with FÔLEGO or the landing light). */
+export function forcedLandingLine(cost: number, at = '16:30'): string {
+  return L(`ÀS ${at} O SERIEMA POUSOU SOZINHO: AVIÃO ARRANHADO, R$ ${cost} DE REPARO.`, `AT ${at} THE SERIEMA LANDED ITSELF: PLANE SCRATCHED, R$ ${cost} IN REPAIRS.`);
 }

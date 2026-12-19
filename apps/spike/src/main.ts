@@ -35,7 +35,7 @@ import { clipboardHoldsTime, mapKey } from './game/clipboard-time';
 import { RadioBubble } from './game/radio-bubble';
 import { darkSkippable, stillDark } from './game/dark-screen';
 import { HeightRuler } from './game/height-ruler';
-import { DAY_END, DAY_LATE, DAY_START, dayEnd, forcedLandingLine, workDoneAfterContract } from './game/day';
+import { DAY_AUTOLAND, DAY_END, DAY_LATE, DAY_START, dayEnd, forcedLandingLine, workDoneAfterContract } from './game/day';
 import { BOOSTS, dayEndShift, morningStart, overlapCounted, paymentWith, plateOf, shakeWith } from './game/meals';
 import { CHECK_PRICE, NO_TUNING, buyNew, buyUsed, failingToday, fit, morning, onOrder, order, partOf, scrapOffers, scrapOpen, shopOpen, tuningOf, unfit, type PartId, type Tuning } from './game/parts';
 import { Hangar, type HangarPlace } from './game/hangar';
@@ -972,7 +972,7 @@ const HANGAR_REACH = 40;
  * Minutes the day's flying runs past 16:20: FÔLEGO (game/meals.ts) 40, the landing light (game/parts.ts) to
  * 18:00. The larger one, not both: the light is the day's end in the dark, the plate does not push past it (QA 0.3.0).
  */
-const dayShift = (): number => Math.max(dayEndShift(campaign.boost), tuning.later);
+const dayShift = (): number => Math.max(dayEndShift(campaign.boost), tuningOf(campaign.parts, day.number).later);
 
 function updateDay(dt: number): void {
   // The clock waits in the hangar, the clipboard and the photo-novels; it runs in the village.
@@ -1143,9 +1143,12 @@ let forcedToday: string | null = null;
 let workDone = false;
 function forcedLanding(cost: number): void {
   if (!aircraft.damage.includes('arranhado')) aircraft.damage.push('arranhado');
-  spend(ledger, day.number, L('POUSOU SOZINHO 16:30', 'LANDED ITSELF 16:30'), cost);
-  forcedToday = forcedLandingLine(cost);
-  darkScreen(L('Às 16:30 o Seriema pousou sozinho...', 'At 16:30 the Seriema landed itself...'), 'pousou-sozinho');
+  // The hour it came down: 16:30, or later on a day that runs late (QA 0.3.0).
+  const shift = dayShift();
+  const at = clockText(DAY_AUTOLAND + shift);
+  spend(ledger, day.number, L(`POUSOU SOZINHO ${at}`, `LANDED ITSELF ${at}`), cost);
+  forcedToday = forcedLandingLine(cost, at);
+  darkScreen(shift ? L(`Às ${at} o Seriema pousou sozinho...`, `At ${at} the Seriema landed itself...`) : L('Às 16:30 o Seriema pousou sozinho...', 'At 16:30 the Seriema landed itself...'), 'pousou-sozinho');
   parkAtBase();
   enterHangar();
 }
