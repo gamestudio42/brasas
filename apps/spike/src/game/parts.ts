@@ -34,11 +34,11 @@ export interface Part {
 }
 
 export const PARTS: readonly Part[] = [
-  { id: 'tanque-grande', slot: 'tanque', name: L('TANQUE GRANDE', 'BIG HOPPER'), gain: L('+30% DE CALDA', '+30% MIX'), loss: L('MAIS PESADO CHEIO', 'HEAVIER WHEN FULL'), price: 4000 },
+  { id: 'tanque-grande', slot: 'tanque', name: L('TANQUE GRANDE', 'BIG HOPPER'), gain: L('30% MAIS CALDA', '30% MORE MIX'), loss: L('MAIS PESADO CHEIO', 'HEAVIER WHEN FULL'), price: 4000 },
   { id: 'bicos-leque', slot: 'bicos', name: L('BICOS JATO LEQUE', 'FAN-JET NOZZLES'), gain: L('FAIXA 15% MAIS LARGA', 'SWATH 15% WIDER'), loss: L('DERIVA MAIS', 'MORE DRIFT'), price: 2500 },
   { id: 'bicos-gota', slot: 'bicos', name: L('BICOS GOTA GROSSA', 'COARSE-DROP NOZZLES'), gain: L('QUASE SEM DERIVA', 'ALMOST NO DRIFT'), loss: L('FAIXA MAIS ESTREITA', 'NARROWER SWATH'), price: 2500 },
   { id: 'motor-envenenado', slot: 'motor', name: L('MOTOR ENVENENADO', 'SOUPED-UP ENGINE'), gain: L('SOBE E ACELERA MELHOR', 'CLIMBS AND PULLS BETTER'), loss: L('25% MAIS COMBUSTÍVEL', '25% MORE FUEL'), price: 6000 },
-  { id: 'helice-nova', slot: 'helice', name: L('HÉLICE NOVA', 'NEW PROPELLER'), gain: L('DECOLA CURTO, MAIS QUIETA', 'SHORT TAKEOFF, QUIETER'), loss: L('NADA', 'NOTHING'), price: 3000 },
+  { id: 'helice-nova', slot: 'helice', name: L('HÉLICE BALANCEADA', 'BALANCED PROPELLER'), gain: L('DECOLA CURTO, MAIS QUIETA', 'SHORT TAKEOFF, QUIETER'), loss: L('NADA', 'NOTHING'), price: 3000 },
   { id: 'farol', slot: 'farol', name: L('FAROL DE POUSO', 'LANDING LIGHT'), gain: L('VOA ATÉ AS 18:00', 'FLY UNTIL 18:00'), loss: L('NADA', 'NOTHING'), price: 1800 },
   { id: 'radioaltimetro', slot: 'radioalt', name: L('RADIOALTÍMETRO', 'RADAR ALTIMETER'), gain: L('A ALTURA EXATA NA RÉGUA', 'THE EXACT HEIGHT ON THE RULE'), loss: L('NADA', 'NOTHING'), price: 5000, lead: 3 },
   { id: 'radio-vhf', slot: 'radio', name: L('RÁDIO VHF', 'VHF RADIO'), gain: L('A COOPERATIVA PAGA NA HORA', 'THE CO-OP PAYS AT ONCE'), loss: L('NADA', 'NOTHING'), price: 3500, lead: 2 },

@@ -518,7 +518,7 @@ export class Hangar {
           : { title: L(`AMANHÃ, ${cast.date}`, `TOMORROW, ${cast.date}`), lines: cast.tomorrow };
     }
     else if (place === 'dono') {
-      this.note = { title: L('O DONO DO BAR', 'THE BAR OWNER'), lines: [L('UM CAFEZINHO É POR CONTA DA CASA.', "COFFEE'S ON THE HOUSE."), L('O PRATO FEITO VAI NO CADERNO.', 'THE PLATE OF THE DAY GOES IN THE BOOK.')], action: { label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: () => { const tab = this.deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } } };
+      this.note = { title: L('O DONO DO BAR', 'THE BAR OWNER'), lines: [L('UM CAFEZINHO É POR CONTA DA CASA.', "COFFEE'S ON THE HOUSE."), L('O PRATO FEITO VAI NO CADERNO.', 'THE PLAIN PLATE GOES IN THE BOOK.')], action: { label: L('PRATO FEITO, NO FIADO', 'PLAIN PLATE, ON THE TAB'), run: () => { const tab = this.deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } } };
     } else if (place === 'gato') this.note = { title: L('O GATO', 'THE CAT'), lines: ['ZZZ...'] };
     else if (place === 'vila' || place === 'hangar' || place === 'sair' || place === 'pecas' || place === 'bar' || place === 'cooperativa' || place === 'casa') {
       const to: Record<string, SceneName> = { vila: 'vila', sair: 'vila', hangar: 'hangar', pecas: 'pecas', bar: 'bar', cooperativa: 'coop', casa: 'casa' };
@@ -858,7 +858,7 @@ export class Hangar {
     const { cells, beam } = AREAS.catalogo;
     const cash = deps.money().cash;
     const texts: SheetText[] = [
-      { ...beam, lines: [said ?? (view.shop ? L(`PRATELEIRA DO BILÉ · NO BOLSO ${reais(cash)}`, `BILÉ'S SHELVES · IN POCKET ${reais(cash)}`) : L('O BILÉ: AS PEÇAS NOVAS CHEGAM NA ENTRESSAFRA.', 'BILÉ: THE NEW PARTS COME IN THE OFF-SEASON.'))], card: true, align: 'center', colour: said ? RED : INK },
+      { ...beam, lines: [said ?? (view.shop ? L(`PRATELEIRA DO BILÉ · NO BOLSO ${reais(cash)}`, `BILÉ'S SHELVES · IN POCKET ${reais(cash)}`) : L('O BILÉ: AS PEÇAS NOVAS SÓ NA PRÓXIMA SAFRA.', 'BILÉ: NEW PARTS ONLY NEXT SEASON.'))], card: true, align: 'center', colour: said ? RED : INK },
     ];
     const buttons: SheetButton[] = [];
     CATALOG.forEach((part, n) => {
@@ -890,7 +890,7 @@ export class Hangar {
       texts.push({ x: row.x + 50, y: row.y + 8, w: row.w - 56, step: 11, lines: [part.name, `+ ${part.gain}`, status], colour: index >= 0 && view.state.owned[index]!.fitted ? RED : INK });
       if (view.shop && !coming) buttons.push({ ...row, label: part.name, plain: true, run: () => this.pressPart(part.id, (s) => this.ordersSheet(s)) });
     });
-    texts.push({ ...foot, step: 11, lines: said ? [said] : view.shop ? [L(`NO BOLSO ${reais(deps.money().cash)}`, `IN POCKET ${reais(deps.money().cash)}`), L('O AVIÃO NOVO TAMBÉM VEM POR AQUI. UM DIA.', 'THE NEW PLANE COMES THIS WAY TOO. SOME DAY.')] : [L('O BILÉ SÓ ENCOMENDA DEPOIS DA SAFRA.', 'BILÉ ONLY ORDERS AFTER THE HARVEST.')], colour: said ? RED : INK });
+    texts.push({ ...foot, step: 11, lines: said ? [said] : view.shop ? [L(`NO BOLSO ${reais(deps.money().cash)}`, `IN POCKET ${reais(deps.money().cash)}`), L('O AVIÃO NOVO TAMBÉM VEM POR AQUI. UM DIA.', 'THE NEW PLANE COMES THIS WAY TOO. SOME DAY.')] : [L('O BILÉ SÓ ENCOMENDA NA PRÓXIMA SAFRA.', 'BILÉ ONLY ORDERS NEXT SEASON.')], colour: said ? RED : INK });
     const marks = (c: Ctx): void => RARE.forEach((part, n) => this.drawPart(c, part.id, rows[n]!.x + 4, rows[n]!.y + 6));
     return { art: 'encomendas', texts, buttons, marks };
   }
@@ -905,7 +905,7 @@ export class Hangar {
     const lines = !view.scrap
       ? [L('O OZIAS: PEÇA DO BILÉ, NÃO.', 'OZIAS: NOT BILÉ\'S JUNK.'), L('ELE NÃO QUER SUCATA NO SERIEMA.', "HE WANTS NO SCRAP ON THE SERIEMA.")]
       : offer
-        ? [L(`${partOf(offer.id).name}, USADA: ${reais(offer.price)}`, `${partOf(offer.id).name}, USED: ${reais(offer.price)}`), `+ ${partOf(offer.id).gain}`, checked ? L(`O OZIAS ABRIU: ${DEFECT_NAMES[offer.defect]}.`, `OZIAS OPENED IT: ${DEFECT_NAMES[offer.defect]}.`) : L(`TEM UM DEFEITO. O OZIAS OLHA POR ${reais(CHECK_PRICE)}.`, `IT HAS A DEFECT. OZIAS LOOKS FOR ${reais(CHECK_PRICE)}.`)]
+        ? [`${partOf(offer.id).name} · ${reais(offer.price)}`, `+ ${partOf(offer.id).gain}`, checked ? L(`O OZIAS ABRIU: ${DEFECT_NAMES[offer.defect]}.`, `OZIAS OPENED IT: ${DEFECT_NAMES[offer.defect]}.`) : L(`TEM UM DEFEITO. O OZIAS OLHA POR ${reais(CHECK_PRICE)}.`, `IT HAS A DEFECT. OZIAS LOOKS FOR ${reais(CHECK_PRICE)}.`)]
         : view.offers.length
           ? [L('O OZIAS: TRAZ QUE EU OLHO.', 'OZIAS: BRING IT, I\'LL LOOK.'), L('USADAS A 40%. CADA UMA COM UM DEFEITO ESCONDIDO.', 'USED, AT 40%. EACH WITH A HIDDEN DEFECT.'), L('CLIQUE NUMA PEÇA DA MESA.', 'CLICK A PART ON THE TABLE.')]
           : [L('A MESA ESTÁ VAZIA.', 'THE TABLE IS EMPTY.'), L('O BILÉ JUNTA MAIS NA SEMANA QUE VEM.', 'BILÉ GATHERS MORE NEXT WEEK.')];
@@ -1033,7 +1033,7 @@ export class Hangar {
         lines: [
           L(`DEVE: ${reais(money.tab)}`, `OWED: ${reais(money.tab)}`),
           L(`NO BOLSO: ${reais(money.cash)}`, `IN POCKET: ${reais(money.cash)}`),
-          L(`PRATO FEITO: ${reais(ECONOMY.dinner)}`, `PLATE OF THE DAY: ${reais(ECONOMY.dinner)}`),
+          L(`PRATO FEITO: ${reais(ECONOMY.dinner)}`, `PLAIN PLATE: ${reais(ECONOMY.dinner)}`),
           '',
           ...plates.map((entry) => fit(L(`DIA ${entry.day}: ${entry.text}`, `DAY ${entry.day}: ${entry.text}`), pad.w)),
           ...(said ? ['', said] : []),
@@ -1047,8 +1047,8 @@ export class Hangar {
     const buttons: SheetButton[] = [];
     if (money.tab > 0 && money.cash > 0) {
       buttons.push({ ...tape, label: L(`PAGAR ${reais(Math.min(money.tab, money.cash))}`, `PAY ${reais(Math.min(money.tab, money.cash))}`), run: () => { const got = deps.payTab(); this.showSheet(this.tabSheet(L(`PAGOU ${reais(got)}.`, `PAID ${reais(got)}.`)), 'page'); } });
-      buttons.push({ ...second, label: L('PRATO FEITO, NO FIADO', 'PLATE OF THE DAY, ON THE TAB'), run: eat });
-    } else buttons.push({ ...tape, label: L('PRATO FEITO', 'PLATE OF THE DAY'), run: eat });
+      buttons.push({ ...second, label: L('PRATO FEITO, NO FIADO', 'PLAIN PLATE, ON THE TAB'), run: eat });
+    } else buttons.push({ ...tape, label: L('PRATO FEITO', 'PLAIN PLATE'), run: eat });
     return { art: 'fiado', texts, buttons };
   }
 

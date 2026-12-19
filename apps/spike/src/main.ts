@@ -1414,7 +1414,7 @@ const hangar = new Hangar({
   eat: (kind = 'simples') => {
     // The plain plate fills him up; the plate of the day (game/meals.ts) leaves tomorrow's boost.
     if (kind === 'do-dia') onTab(ledger, day.number, L(`PF DO DIA: ${plateOf(day.number).name}`, `PLATE OF THE DAY: ${plateOf(day.number).name}`), ECONOMY.dinnerSpecial);
-    else onTab(ledger, day.number, L('PRATO FEITO', 'PLATE OF THE DAY'), ECONOMY.dinner);
+    else onTab(ledger, day.number, L('PRATO FEITO', 'PLAIN PLATE'), ECONOMY.dinner);
     if (campaign.ate !== 'do-dia') campaign.ate = kind;
     return ledger.tab;
   },
