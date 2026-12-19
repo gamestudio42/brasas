@@ -312,6 +312,9 @@ export interface HangarDeps {
   buyScrap?(key: string): string;
   /** The strip beside the hangar (game/fleet.ts, parkedOf): the planes on its spots, nearest first. */
   parked?(): { id: string; name: string; covered: boolean; price: number | null; plane?: number; stage?: number; model: string }[];
+  /** The side missions on the bar's board (game/missions.ts): today's offers and the one in hand, and taking one. */
+  missions?(): { offers: { kind: string; title: string; lines: string[]; pay: number }[]; active: string | null };
+  acceptMission?(kind: string): string;
   /** The model of the plane of the day (game/fleet.ts): its sprite in the hangar. */
   model?(): string;
   /** Flies the fleet's plane `index` today (it comes into the hangar): the answer. */
@@ -531,6 +534,21 @@ export class Hangar {
       this.hide();
       deps.fly();
     } else if (place.startsWith('carta-')) deps.readLetter(Number(place.slice(6)));
+    else if (place === 'recados' && deps.missions && (deps.missions().offers.length || deps.missions().active)) {
+      // The bar's board: today's side missions first (game/missions.ts), the contracts behind them.
+      const { offers, active } = deps.missions();
+      const take = (kind: string): void => {
+        this.note = { title: L('RECADO ACEITO', 'JOB TAKEN'), lines: [deps.acceptMission?.(kind) ?? ''] };
+      };
+      this.note = {
+        title: L('RECADOS DO DIA', "TODAY'S NOTES"),
+        lines: active ? [L('NA MÃO:', 'IN HAND:'), active] : offers.flatMap((one) => [`${one.title} · ${reais(one.pay)}`, ...one.lines]),
+        actions: [
+          ...(active ? [] : offers.map((one) => ({ label: L(`ACEITAR: ${one.title}`, `TAKE: ${one.title}`), run: () => take(one.kind) }))),
+          { label: L('VER OS CONTRATOS', 'SEE THE CONTRACTS'), run: () => this.showSheet(this.boardSheet()) },
+        ],
+      };
+    }
     else if (place === 'quadro' || place === 'recados') this.showSheet(this.boardSheet());
     else if (place === 'assinar') this.showSheet(this.contractSheet());
     else if (place === 'caderneta') this.showSheet(this.ledgerSheet());

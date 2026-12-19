@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Aircraft, CameraRig } from './game/aircraft';
 import type { AircraftReading, CameraMode } from './game/aircraft';
 import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
+import { FireView } from './game/fire-view';
+import { REMEDIO_MINUTES, burningCount, missionsOn, newFire, stepFire, wet, type Fire, type MissionKind } from './game/missions';
 import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
@@ -61,7 +63,7 @@ import { buildRoads } from './world/roads';
 import { Traffic, type VehicleKind } from './world/traffic';
 import { Tutorial } from './game/tutorial';
 import { gpuInfo } from './game/gpu-info';
-import { TOWN_CENTRE, SEDES, STRIPS, CONTRACTS, CONTRACT_FIELDS, TEST_CONTRACT, BOARD_CONTRACTS, FIELD_CANE, FIELD_CORN, FIELD_SOY, FIELD_SOY_CONTOUR, FIELD_MATA, FIELD_RICE, FIELD_SCRUB, FIELD_TAIPA, FIELD_TOWN, FIELD_VEREDA, RIVER_POINTS, PARKING, fieldKey, onStrip, polylineDistance } from './world/map-mvp';
+import { TOWN_CENTRE, SEDES, STRIPS, CONTRACTS, CONTRACT_FIELDS, TEST_CONTRACT, BOARD_CONTRACTS, FIELD_CANE, FIELD_CORN, FIELD_SOY, FIELD_SOY_CONTOUR, FIELD_MATA, FIELD_RICE, FIELD_SCRUB, FIELD_TAIPA, FIELD_TOWN, FIELD_VEREDA, RIVER_POINTS, PARKING, fieldKey, km, onStrip, polylineDistance, segmentDistance } from './world/map-mvp';
 import { SprayField } from './world/spray';
 import { FIELD_SEASON, FIELD_WIND, TerrainStreamer } from './world/terrain';
 import { SEASON_SLOTS, cropTints } from './world/crop-season';
@@ -1348,7 +1350,59 @@ function partsMorning(): void {
     ...failingToday(campaign.parts, day.number).map((name) => L(`PEÇA USADA FALHOU HOJE: ${name}`, `USED PART FAILED TODAY: ${name}`)),
     // The second season's first morning: the Anu's tarp comes off (game/fleet.ts, parkedOf).
     ...(day.number === seasonStart(2) ? [L('O BILÉ: O ANU 150 ESTÁ À VENDA, NA PISTA', 'BILÉ: THE ANU 150 IS FOR SALE, ON THE STRIP')] : []),
+    // The side missions on the bar's board today (game/missions.ts).
+    ...missionsOn(day.number).map((offer) => L(`RECADO NO BAR: ${offer.title}`, `NOTE AT THE BAR: ${offer.title}`)),
   );
+}
+
+/** The side mission taken today (game/missions.ts): the parcel's deadline, the fire. Not kept in the save: a day's job. */
+let mission: { kind: MissionKind; pay: number; deadline: number; fire: Fire | null } | null = null;
+const fireView = new FireView(terrainHeightAt);
+scene.add(fireView.group);
+/** The fire's grid: the pasture south of the capão east of the river, 320 × 300 m, running north to the trees. */
+const FIRE_AT = km(1.33, 0.0);
+
+function acceptMission(kind: MissionKind): string {
+  const offer = missionsOn(day.number).find((one) => one.kind === kind);
+  if (!offer) return '';
+  if (mission) return L('JÁ TEM UM RECADO NA MÃO HOJE.', 'YOU HAVE A JOB IN HAND TODAY.');
+  if (campaign.milestones.includes(`missao-${kind}-${day.number}`)) return L('ESSE JÁ FOI FEITO HOJE.', 'THAT ONE IS DONE TODAY.');
+  mission = { kind, pay: offer.pay, deadline: day.minutes + REMEDIO_MINUTES, fire: kind === 'queimada' ? newFire(FIRE_AT.x, FIRE_AT.z, 16, 15) : null };
+  return kind === 'remedio'
+    ? L(`PACOTE A BORDO. POUSE NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}.`, `PARCEL ON BOARD. LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}.`)
+    : L('O FOGO JÁ CORRE. ENCHA DE ÁGUA E VOE PARA LESTE DO RIO.', 'THE FIRE IS RUNNING. FILL UP WITH WATER AND FLY EAST OF THE RIVER.');
+}
+
+const clockOf = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
+
+/** A mission done or lost: the pay owed by whoever asked (the co-op pays it in), the line said. */
+function endMission(done: boolean, line: string): void {
+  if (!mission) return;
+  if (done) {
+    owe(ledger, line, mission.pay);
+    campaign.milestones.push(`missao-${mission.kind}-${day.number}`);
+    cockpit.toast(L(`${line}: ${reais(mission.pay)}`, `${line}: ${reais(mission.pay)}`), 6);
+  } else cockpit.toast(line, 6);
+  mission = null;
+}
+
+/** Each frame in the air or on the ground: the parcel's landing, the fire and the water on it. */
+function updateMission(dt: number): void {
+  const fire = mission?.fire ?? null;
+  fireView.update(fire, dt);
+  if (!mission) return;
+  if (mission.kind === 'remedio') {
+    const chapadao = STRIPS[1]!;
+    const { distance } = segmentDistance(aircraft.position.x, aircraft.position.z, chapadao.from, chapadao.to);
+    if (aircraft.reading.onGround && aircraft.reading.speed < 2 && distance < chapadao.half) endMission(true, L('REMÉDIO ENTREGUE', 'MEDICINE DELIVERED'));
+    else if (day.minutes > mission.deadline) endMission(false, L('O REMÉDIO CHEGOU TARDE: FOI DE CAMINHONETE', 'THE MEDICINE WAS LATE: IT WENT BY TRUCK'));
+    return;
+  }
+  if (!fire) return;
+  stepFire(fire, dt);
+  if (boomOpen() && sprayTank > 0 && !aircraft.reading.onGround) wet(fire, sprayEffects.landing.x, sprayEffects.landing.z, Math.max(4, sprayEffects.swath.half));
+  if (fire.out) endMission(true, L('QUEIMADA APAGADA', 'FIRE PUT OUT'));
+  else if (fire.lost) endMission(false, L('O FOGO CHEGOU NO CAPÃO', 'THE FIRE REACHED THE WOODS'));
 }
 
 function nextDay(): void {
@@ -1360,6 +1414,7 @@ function nextDay(): void {
   day.minutes = morningStart(DAY_START, boost);
   cockpit.hush();
   morningNews.length = 0;
+  mission = null;
   if (boost) morningNews.push(`${BOOSTS[boost].name}: ${BOOSTS[boost].effect}`);
   // The parts (game/parts.ts): what the bus brought, what lasted its season, what fails today.
   partsMorning();
@@ -1436,6 +1491,8 @@ const hangar = new Hangar({
   parts: () => ({ state: campaign.parts, day: day.number, shop: shopOpen(campaign.seen, seasonOf(day.number).season), scrap: scrapOpen(campaign.seen), offers: scrapOffers(campaign.parts, day.number), checked: [...scrapChecked] }),
   buyPart: (id) => buyPart(id),
   parked: () => parkedOf(seasonOf(day.number).season, campaign.fleet),
+  missions: () => ({ offers: missionsOn(day.number).filter((one) => !campaign.milestones.includes(`missao-${one.kind}-${day.number}`)), active: mission ? (mission.kind === 'remedio' ? L(`O PACOTE: POUSAR NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}`, `THE PARCEL: LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}`) : L(`A QUEIMADA: ${burningCount(mission.fire!)} FOCOS ACESOS`, `THE FIRE: ${burningCount(mission.fire!)} PATCHES BURNING`)) : null }),
+  acceptMission: (kind) => acceptMission(kind as MissionKind),
   model: () => campaign.model,
   flyPlane: (index) => flyPlane(index),
   buyPlane: (model) => {
@@ -2025,6 +2082,8 @@ const SCENARIOS: Record<string, { day: number; stage: number; cash: number; debt
   final: { day: 27, stage: 3, cash: 6000, debt: 0, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9], hours: 95 },
   // The 0.3.0: the first off-season (screens 11 and 12 on the morning), the parts' shop and scrapyard open.
   entressafra: { day: 36, stage: 3, cash: 15000, debt: 0, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], hours: 110 },
+  // July in the off-season (game/missions.ts): the grass fire and the parcel on the bar's board.
+  queimada: { day: 39, stage: 3, cash: 15000, debt: 0, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], hours: 115 },
   // The second season's first day: the phone rings (screen 13), Boa Esperança opens.
   safra2: { day: 42, stage: 3, cash: 15000, debt: 2000, seen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], hours: 120 },
 };
@@ -2795,6 +2854,7 @@ function updateWorld(dt: number): void {
     cockpit.say([L('O MOTOR APAGOU! ACABOU O', 'ENGINE QUIT! OUT OF FUEL.'), L('COMBUSTÍVEL. PLANA, POUSA!', 'GLIDE IT DOWN AND LAND!')], 12, 'rosalia', 'serio');
   }
   updateFill(dt);
+  updateMission(dt);
   updateDay(dt);
   hangar.update(dt);
   title.update(dt);
