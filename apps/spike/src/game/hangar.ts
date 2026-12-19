@@ -339,6 +339,8 @@ export class Hangar {
   /** A card over the scene (the bench's list, the radio's line), closed by a click. */
   /** A card in the middle; with actions, a click on a button does its own. */
   private note: { title: string; lines: string[]; action?: NoteAction; actions?: NoteAction[] } | null = null;
+  /** The part a first click asked to buy (pressPart): the second click buys it. */
+  private pending: PartId | null = null;
   private noteButtons: { x: number; y: number; w: number; h: number; run: () => void }[] = [];
   private filling = -1;
   /** A place's screen over the scene (game/place-sheets.ts), and the art loaded for it. */
@@ -800,13 +802,21 @@ export class Hangar {
     else card(c, x + 4, y + 4, 32, 32);
   }
 
-  /** The index of the part `id` owned: the one on the aircraft first, then a new one, then any. */
+  /**
+   * The index of the part `id` the shelves and the notebook work on: a new one (on the aircraft first), else a
+   * used one on the shelf. A used one on the aircraft is not it: the click buys the new one then (QA 0.3.0).
+   */
   private ownedOf(state: PartsState, id: PartId): number {
     const owned = state.owned;
-    const on = owned.findIndex((one) => one.id === id && one.fitted);
+    const on = owned.findIndex((one) => one.id === id && !one.used && one.fitted);
     if (on >= 0) return on;
     const fresh = owned.findIndex((one) => one.id === id && !one.used);
-    return fresh >= 0 ? fresh : owned.findIndex((one) => one.id === id);
+    return fresh >= 0 ? fresh : owned.findIndex((one) => one.id === id && !one.fitted);
+  }
+
+  /** The status of a part not in hand (ownedOf -1): a used one on the aircraft, and the new one's price. */
+  private priceLine(state: PartsState, id: PartId, price: string): string {
+    return state.owned.some((one) => one.id === id && one.fitted) ? L(`USADA NO AVIÃO · NOVA ${price}`, `USED ON THE PLANE · NEW ${price}`) : price;
   }
 
   /** An owned part's line: on the aircraft (take it off) or on the shelf (put it on). */
@@ -826,12 +836,21 @@ export class Hangar {
       const on = !view.state.owned[index]!.fitted;
       deps.fitPart?.(index, on);
       said = on ? L(`O OZIAS MONTOU: ${partOf(id).name}.`, `OZIAS FITTED IT: ${partOf(id).name}.`) : L(`${partOf(id).name}: NA PRATELEIRA DO HANGAR.`, `${partOf(id).name}: ON THE HANGAR'S SHELF.`);
-    } else said = deps.buyPart?.(id) ?? '';
+    } else if (this.pending !== id && deps.money().cash >= partOf(id).price) {
+      // A purchase asks twice: one stray click spent half the pocket (QA 0.3.0).
+      this.pending = id;
+      said = L(`${reais(partOf(id).price)}? CLIQUE DE NOVO PARA COMPRAR.`, `${reais(partOf(id).price)}? CLICK AGAIN TO BUY.`);
+    } else {
+      this.pending = null;
+      said = deps.buyPart?.(id) ?? '';
+    }
+    if (index >= 0) this.pending = null;
     this.showSheet(again(said), 'page');
   }
 
   /** Bilé's shelves (the catalogue): the six new parts, what each gains and loses, and what is on the aircraft. */
   private catalogSheet(said?: string): Sheet {
+    if (said === undefined) this.pending = null;
     const deps = this.deps;
     const view = deps.parts!();
     const { cells, beam } = AREAS.catalogo;
@@ -843,7 +862,7 @@ export class Hangar {
     CATALOG.forEach((part, n) => {
       const cell = cells[n]!;
       const index = this.ownedOf(view.state, part.id);
-      const status = index >= 0 ? this.ownedLine(view.state, index) : reais(part.price);
+      const status = index >= 0 ? this.ownedLine(view.state, index) : this.priceLine(view.state, part.id, reais(part.price));
       texts.push({ x: cell.x + 50, y: cell.y + 10, w: cell.w - 58, step: 11, card: true, lines: [part.name, `+ ${part.gain}`, `- ${part.loss}`, status], colour: index >= 0 && view.state.owned[index]!.fitted ? RED : INK });
       if (view.shop) buttons.push({ ...cell, label: part.name, plain: true, run: () => this.pressPart(part.id, (s) => this.catalogSheet(s)) });
     });
@@ -853,6 +872,7 @@ export class Hangar {
 
   /** The orders' notebook: the rare parts from São Paulo, on the bus, paid at once. */
   private ordersSheet(said?: string): Sheet {
+    if (said === undefined) this.pending = null;
     const deps = this.deps;
     const view = deps.parts!();
     const { head, rows, foot } = AREAS.encomendas;
@@ -864,7 +884,7 @@ export class Hangar {
       const row = rows[n]!;
       const index = this.ownedOf(view.state, part.id);
       const coming = view.state.orders.find((one) => one.id === part.id);
-      const status = index >= 0 ? this.ownedLine(view.state, index) : coming ? L(`A CAMINHO: CHEGA DIA ${shortDate(coming.arrives)}`, `ON ITS WAY: COMES ON ${shortDate(coming.arrives)}`) : L(`${reais(part.price)} · CHEGA EM ${part.lead} DIAS`, `${reais(part.price)} · COMES IN ${part.lead} DAYS`);
+      const status = index >= 0 ? this.ownedLine(view.state, index) : coming ? L(`A CAMINHO: CHEGA DIA ${shortDate(coming.arrives)}`, `ON ITS WAY: COMES ON ${shortDate(coming.arrives)}`) : this.priceLine(view.state, part.id, L(`${reais(part.price)} · CHEGA DIA ${shortDate(deps.day().number + (part.lead ?? 0))}`, `${reais(part.price)} · COMES ON ${shortDate(deps.day().number + (part.lead ?? 0))}`));
       texts.push({ x: row.x + 50, y: row.y + 8, w: row.w - 56, step: 11, lines: [part.name, `+ ${part.gain}`, status], colour: index >= 0 && view.state.owned[index]!.fitted ? RED : INK });
       if (view.shop && !coming) buttons.push({ ...row, label: part.name, plain: true, run: () => this.pressPart(part.id, (s) => this.ordersSheet(s)) });
     });
