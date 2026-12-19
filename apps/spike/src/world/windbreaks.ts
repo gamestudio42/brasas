@@ -30,6 +30,8 @@ export interface Windbreaks {
   readonly group: THREE.Group;
   /** Whether a point is inside a row's crowns. */
   hit(x: number, y: number, z: number): boolean;
+  /** The top of the crowns within `reach` m of (x, z), or -Infinity: the test pilot's clearance. */
+  topNear(x: number, z: number, reach: number): number;
 }
 
 /** The trees of a row: where, and how tall. */
@@ -90,5 +92,20 @@ export function buildWindbreaks(): Windbreaks {
     }
     return false;
   };
-  return { group, hit };
+  const topNear = (x: number, z: number, reach: number): number => {
+    let top = -Infinity;
+    for (const row of WINDBREAKS) {
+      for (let index = 0; index < row.points.length - 1; index += 1) {
+        const a = row.points[index]!;
+        const b = row.points[index + 1]!;
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+        if (Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) > reach) continue;
+        top = Math.max(top, terrainHeightAt(x, z) + row.height * 1.1);
+      }
+    }
+    return top;
+  };
+  return { group, hit, topNear };
 }

@@ -42,6 +42,8 @@ export class StripPilot {
   private readonly touch: Point2;
   private readonly fix: Point2;
   private entry: Point2 | null = null;
+  /** The U-turn's way after the fill, picked once (toward the centreline): +1 or -1. */
+  private uturn = 0;
 
   constructor(
     private readonly strip: { from: Point2; to: Point2 },
@@ -117,7 +119,17 @@ export class StripPilot {
     const takeoff = wrap(landHeading + Math.PI);
     if (this.phase === 'turn') {
       if (Math.abs(wrap(takeoff - input.heading)) < 0.06) this.phase = 'takeoff';
-      return out(takeoff, 0, 0);
+      // Rolling at a walking pace: stopped, the tailwheel does not turn it (ground.ts, owner 13/12). The U-turn
+      // goes toward the centreline, so its circle stays on the strip.
+      const off = (input.x - this.strip.to.x) * d.z - (input.z - this.strip.to.z) * d.x;
+      const quarter = (s: number): number => {
+        const h = input.heading + (s * Math.PI) / 2;
+        return -(Math.sin(h) * d.z - Math.cos(h) * d.x) * off;
+      };
+      if (!this.uturn) this.uturn = quarter(1) > quarter(-1) ? 1 : -1;
+      const left = wrap(takeoff - input.heading);
+      const aim = Math.abs(left) < 0.6 ? takeoff : input.heading + this.uturn * 0.6;
+      return out(aim, 0, input.speed < 4 ? 0.12 : 0);
     }
     if (this.phase === 'takeoff') {
       if (!input.onGround) this.phase = 'climb';

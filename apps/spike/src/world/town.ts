@@ -33,6 +33,8 @@ export interface Town {
   readonly boxes: BuildingBox[];
   /** Whether a point is on a power-line wire (inside its clearance). */
   wireHit(x: number, y: number, z: number): boolean;
+  /** The highest wire within `reach` metres of (x, z) across, or -Infinity: the test pilot's clearance. */
+  wireTop(x: number, z: number, reach: number): number;
 }
 
 /** A small deterministic hash, 0..1. */
@@ -291,7 +293,20 @@ export function buildTown(): Town {
     return false;
   };
 
-  return { group, boxes, wireHit };
+  const wireTop = (x: number, z: number, reach: number): number => {
+    let top = -Infinity;
+    for (const { a, b } of wires) {
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const length = dx * dx + dz * dz;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / length));
+      if (Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) > reach) continue;
+      top = Math.max(top, Math.max(a.y, b.y));
+    }
+    return top;
+  };
+
+  return { group, boxes, wireHit, wireTop };
 }
 
 /**

@@ -1989,7 +1989,8 @@ function startScenario(name: string | null): boolean {
   setContract(first);
   startDay();
   cockpit.toast(`CENÁRIO DE TESTE: ${name!.toUpperCase()}`, 4);
-  enterHangar();
+  // The morning's screens first, as a real morning would (11 and 12 in the off-season, 13 on the phone): QA 0.3.0.
+  if (!story('dia', () => enterHangar())) enterHangar();
   return true;
 }
 /**
@@ -3762,6 +3763,8 @@ if (DEV_TOOLS) Object.assign(window, {
             if (Math.abs(mx - box.x) > box.halfX + 12 || Math.abs(mz - box.z) > box.halfZ + 12) continue;
             top = Math.max(top, terrainHeightAt(box.x, box.z) + box.top + 2);
           }
+          // And the power lines' wires and the eucalyptus rows at the plots' ends: it flew into them (QA 0.3.0, D2).
+          top = Math.max(top, town.wireTop(mx, mz, 20) + 4, windbreaks.topNear(mx, mz, 20) + 2);
           tops.set(key, top);
         }
         return Math.max(terrainHeightAt(x, z), top);

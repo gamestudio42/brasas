@@ -237,8 +237,12 @@ export class PassPilot {
     }
     target ??= this.point(me.along + dir * this.lookAhead, offset);
     const yaw = crabbed(Math.atan2(target.x - input.x, target.z - input.z), input.wind, input.speed);
-    const ahead = this.point(me.along + dir * 120, offset);
-    const ground = Math.max(input.groundAt(input.x, input.z), input.groundAt(ahead.x, ahead.z));
+    // The ground along the line, here to 120 m on: a wire or a row of trees between is not stepped over (QA 0.3.0).
+    let ground = input.groundAt(input.x, input.z);
+    for (const step of [30, 60, 90, 120]) {
+      const ahead = this.point(me.along + dir * step, offset);
+      ground = Math.max(ground, input.groundAt(ahead.x, ahead.z));
+    }
     let climb = Math.atan2(ground + height - input.y, 110);
     // The ground ahead where it is going (a turn, a ferry: not along the line), as a player looks
     // ahead: a hill rising in the way is climbed early, at the slope it asks for.
