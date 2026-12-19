@@ -197,6 +197,10 @@ varying float vSteep;`,
             // Irrigated rice: the paddy water shows between the rows.
             float rows = texture2D(uCrop, vec2(vWorldPos.x / 0.6, vWorldPos.z / 2.0)).g;
             colour = mix(vec3(0.22, 0.36, 0.31) * vColor.r, colour * 1.05, smoothstep(0.5, 0.8, rows));
+          } else if (kind > 16.5 && kind < 17.5) {
+            // Seu Takeda's horta: beds of greens 1.2 m wide, dark earth paths between them, east to west.
+            float bed = smoothstep(0.62, 0.72, fract(vWorldPos.z / 1.6));
+            colour = mix(colour * texture2D(uGrain, vWorldPos.xz / 5.0).rgb * 1.1, vec3(0.30, 0.20, 0.13) * vColor.r, bed);
           } else if (kind > 2.5) {
             colour *= texture2D(uGrain, vWorldPos.xz / 13.0).rgb;
           }

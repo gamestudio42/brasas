@@ -54,7 +54,7 @@ test('act 3\'s farms: Takeda\'s small plots by the horta, Santa Clara far up wit
   assert.equal(SENSITIVE_PATCHES.length, 2);
   const strip = STRIPS.find((s) => s.name === 'Santa Clara')!;
   const length = Math.hypot(strip.to.x - strip.from.x, strip.to.z - strip.from.z);
-  assert.ok(length < 400, 'a short landing');
+  assert.ok(length > 380 && length < 460, 'short, but the Seriema fits');
   const hangar = km(-0.5, -1.42);
   const far = CONTRACT_FIELDS.filter((f) => fieldKey(f).startsWith('santaclara/'));
   for (const field of far) for (const p of field.points) assert.ok(Math.hypot(p.x - hangar.x, p.z - hangar.z) > 2800, 'the farthest from the hangar');

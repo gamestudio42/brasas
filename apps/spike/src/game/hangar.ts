@@ -549,7 +549,10 @@ export class Hangar {
         ],
       };
     }
-    else if (place === 'quadro' || place === 'recados') this.showSheet(this.boardSheet());
+    else if (place === 'quadro' || place === 'recados') {
+      this.boardPage = 0;
+      this.showSheet(this.boardSheet());
+    }
     else if (place === 'assinar') this.showSheet(this.contractSheet());
     else if (place === 'caderneta') this.showSheet(this.ledgerSheet());
     else if (place === 'pagamento') this.showSheet(this.receiptSheet());
@@ -717,6 +720,9 @@ export class Hangar {
     return true;
   }
 
+  /** The board's sheet of three shown (boardSheet); back to the first each time the board is opened. */
+  private boardPage = 0;
+
   private closeSheet(): void {
     this.sheet = null;
     this.canvas.style.cursor = 'default';
@@ -726,7 +732,10 @@ export class Hangar {
   private boardSheet(): Sheet {
     const items = this.deps.board();
     const first = Math.max(0, items.findIndex((item) => item.current));
-    const shown = [...items.slice(first), ...items.slice(0, first)].slice(0, 3);
+    // Three papers fit: more orders turn over three at a time on the note (QA 0.5, M1: Seu Takeda's was hidden).
+    const pages = Math.max(1, Math.ceil(items.length / 3));
+    const page = this.boardPage % pages;
+    const shown = [...items.slice(first), ...items.slice(0, first)].slice(page * 3, page * 3 + 3);
     const { papers, note } = AREAS['quadro-contratos'];
     const texts: SheetText[] = [];
     const buttons: SheetButton[] = [];
@@ -741,7 +750,10 @@ export class Hangar {
       });
       buttons.push({ ...box, label: item.farm, plain: true, run: () => { this.closeSheet(); this.deps.contracts(item.number - 1); } });
     });
-    texts.push({ ...note, lines: [L(`${items.length} ORDENS NA COOP.`, `${items.length} CO-OP ORDERS.`), L('UM PAPEL ABRE', 'A PAPER OPENS'), L('NA PRANCHETA.', 'ON THE CLIPBOARD.')], step: 11 });
+    if (pages > 1) {
+      texts.push({ ...note, lines: [L(`${items.length} ORDENS NA COOP.`, `${items.length} CO-OP ORDERS.`), L(`FOLHA ${page + 1} DE ${pages}.`, `SHEET ${page + 1} OF ${pages}.`), L('AQUI: AS OUTRAS.', 'HERE: THE OTHERS.')], step: 11 });
+      buttons.push({ ...note, label: L('AS OUTRAS', 'THE OTHERS'), plain: true, run: () => { this.boardPage = page + 1; this.showSheet(this.boardSheet()); } });
+    } else texts.push({ ...note, lines: [L(`${items.length} ORDENS NA COOP.`, `${items.length} CO-OP ORDERS.`), L('UM PAPEL ABRE', 'A PAPER OPENS'), L('NA PRANCHETA.', 'ON THE CLIPBOARD.')], step: 11 });
     return { art: 'quadro-contratos', texts, buttons };
   }
 

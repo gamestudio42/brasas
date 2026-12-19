@@ -19,6 +19,7 @@ import {
   FIELD_TAIPA,
   FIELD_TOWN,
   FIELD_VEREDA,
+  FIELD_HORTA,
   FIELDS,
   type FieldPolygon,
   type Point,
@@ -52,6 +53,7 @@ export {
   FIELD_PRACA,
   FIELD_CARREADOR,
   FIELD_VEREDA,
+  FIELD_HORTA,
   FIELDS,
   type FieldPolygon,
   type Point,
@@ -75,6 +77,7 @@ export const FIELD_COLOURS: Readonly<Record<number, number>> = {
   [FIELD_PRACA]: PALETTE.praca,
   [FIELD_CARREADOR]: PALETTE.carreador,
   [FIELD_VEREDA]: PALETTE.vereda,
+  [FIELD_HORTA]: PALETTE.vereda,
 };
 
 /**
@@ -93,6 +96,8 @@ export const COVER_BY_KIND: Readonly<Record<number, Partial<Record<PlantKind, nu
   // The thickets of cerrado denso: bushes in clumps, capim between.
   [FIELD_SCRUB]: { scrub: 1, capim: 0.25 },
   [FIELD_VEREDA]: { capim: 0.5 },
+  // The greens in their beds: low, thick, no bush to fly into.
+  [FIELD_HORTA]: { capim: 0.7 },
 };
 
 /** How many trees, against the land's own density. */

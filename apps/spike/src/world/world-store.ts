@@ -16,7 +16,7 @@ import type { BakeRequest, BakeResponse } from './bake.worker';
  * Change BAKE_VERSION whenever the generator changes (height, spots, fields):
  * an old cache would otherwise show the old world.
  */
-export const BAKE_VERSION = 'mvp-14';
+export const BAKE_VERSION = 'mvp-15';
 
 export interface BakedWorld {
   readonly grid: WorldGrid;

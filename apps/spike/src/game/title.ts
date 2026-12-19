@@ -325,8 +325,10 @@ export class TitleScreen {
       drawText(c, this.freeAsk ?? L('ESCOLHA A DIFICULDADE', 'PICK THE DIFFICULTY'), W / 2, 252, CREAM, 'center');
       // What each one is, under its button.
       const band = (d: Difficulty): string => `${BANDS[d][0]}-${BANDS[d][1]} M`;
-      drawText(c, L(`ARCOS NO AR · VERDE ${band('pia')}`, `ARCHES IN THE AIR · GREEN ${band('pia')}`), 225, 300, OCHRE, 'center');
-      drawText(c, L(`SEM ARCOS · VERDE ${band('piloto')}`, `NO ARCHES · GREEN ${band('piloto')}`), 415, 300, OCHRE, 'center');
+      if (!this.freeAsk) {
+        drawText(c, L(`ARCOS NO AR · VERDE ${band('pia')}`, `ARCHES IN THE AIR · GREEN ${band('pia')}`), 225, 300, OCHRE, 'center');
+        drawText(c, L(`SEM ARCOS · VERDE ${band('piloto')}`, `NO ARCHES · GREEN ${band('piloto')}`), 415, 300, OCHRE, 'center');
+      }
     } else if (this.saved) drawText(c, this.saved, W / 2, 300, OCHRE, 'center');
     for (const flag of FLAGS) drawFlag(c, flag.id, flag.x, flag.y, flag.id === lang() ? 'on' : flag.id === this.hover ? 'hover' : 'off');
     // The version where the tagline was (owner, 13/12).

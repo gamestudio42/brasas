@@ -27,6 +27,7 @@ import {
   FIELD_TAIPA,
   FIELD_TOWN,
   FIELD_VEREDA,
+  FIELD_HORTA,
   POWER_LINES,
   RADIO_MAST,
   RIVER_POINTS,
@@ -73,6 +74,7 @@ const GROUND: Record<number, string> = {
   [FIELD_MATA]: '#7f9e6c',
   [FIELD_SCRUB]: '#c8c08e',
   [FIELD_VEREDA]: '#97b48a',
+  [FIELD_HORTA]: '#8aa86a',
   [FIELD_SOIL]: '#d6b88c',
   [FIELD_STRIP]: '#c27c55',
   [FIELD_ROAD]: '#b89670',
@@ -297,8 +299,14 @@ export class PaperMap {
       rect(c, sx - 1, sy - 1, 3, 3, INK);
       const name = sede.name.toUpperCase();
       // Near the sheet's right edge the name goes to the left of the house; Beira-Rio's above its rice.
-      const lx = sx + 4 + textWidth(name) > MAP.x + MAP.size - 2 ? sx - 4 - textWidth(name) : sx + 4;
-      const ly = sede.name === 'Beira-Rio' ? sy - 12 : sy - 3;
+      let lx = sx + 4 + textWidth(name) > MAP.x + MAP.size - 2 ? sx - 4 - textWidth(name) : sx + 4;
+      let ly = sede.name === 'Beira-Rio' ? sy - 12 : sy - 3;
+      // Where the names would sit on another's (QA 0.5, M2): beside, above or under their own fields.
+      const moved = SEDE_LABELS[sede.name];
+      if (moved) {
+        lx = moved.left ? sx - 4 - textWidth(name) : sx + (moved.dx ?? 4);
+        ly = sy + moved.dy;
+      }
       label(c, name, lx, ly, (hash2(sx, sy) - 0.5) * 0.12, '#4a3a2a');
     }
     hazard(c, COOPERATIVA, 'SILOS', 4, -11);
@@ -313,6 +321,9 @@ export class PaperMap {
       }
       const [lx, ly] = toMap(sx / field.points.length, sz / field.points.length);
       const name = (field.id ?? '').toUpperCase();
+      // A plot narrower than its name (Seu Takeda's) goes unnamed: the name would cover its neighbours.
+      const xs = field.points.map((p) => toMap(p.x, p.z)[0]);
+      if (Math.max(...xs) - Math.min(...xs) < textWidth(name) + 2) return;
       drawText(c, name, lx + 1, ly - 3, '#3a3020', 'center');
     });
     // The current contract, circled in red pen.
@@ -406,6 +417,15 @@ export class PaperMap {
     void disc;
   }
 }
+
+/** The sedes whose names move off their neighbours' (QA 0.5, M2): `left` of the house, or `dx`/`dy` from it, in map pixels. */
+const SEDE_LABELS: Readonly<Record<string, { left?: boolean; dx?: number; dy: number }>> = {
+  'Boa Esperança': { left: true, dy: -13 },
+  Takeda: { left: true, dy: -4 },
+  // Under its field A, clear of the Chapadão strip's name; Vidal's under his soy, clear of the town's.
+  'Santa Clara': { dx: -34, dy: 24 },
+  Vidal: { dx: -12, dy: 24 },
+};
 
 function toMap(x: number, z: number): [number, number] {
   // East (−x) to the right, north (+z) up.

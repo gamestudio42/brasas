@@ -5,7 +5,7 @@ import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail 
 import { FireView } from './game/fire-view';
 import { afterAbandoned, afterContract, afterMission, farmsCalling, halfDone, starRow, starsOf } from './game/reputation';
 import { REMEDIO_MINUTES, burningCount, missionsOn, newFire, stepFire, wet, type Fire, type MissionKind } from './game/missions';
-import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, stallHornKmh, type ModelId } from './game/fleet';
+import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, speedRange, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
@@ -489,7 +489,7 @@ const cockpit = new Cockpit(fieldMap.talhoes, spray.doses, {
   openClipboard: () => toggleClipboard(true, 'os'),
   toggleElastic: () => toggleElastic(),
   setTargetSpeed: (value: number) => {
-    targetSpeed = Math.max(SPEED_MIN, Math.min(SPEED_MAX, value));
+    targetSpeed = Math.max(speeds.min, Math.min(speeds.max, value));
   },
 });
 
@@ -1056,6 +1056,9 @@ function story(event: StoryEvent, then: () => void, skippable = false): boolean 
   const screens = screensFor(event, storyFacts(), campaign.seen);
   if (screens.length === 0) return false;
   markSeen(campaign, screens);
+  // The morning's and the hangar's screens, seen, stay seen after a crash: the morning put back is taken again with
+  // them (QA 0.5, M5: screen 13 rang again the next morning). The aircraft is parked then, never in the air.
+  if ((event === 'dia' || event === 'hangar') && aircraft.reading.onGround && !testing) startDay();
   const ended = screens.includes(10);
   photoNovel.play(
     screens.flatMap((n) => screenPanels(n, PLAYER.first, REGISTRATION, n === 11 ? seasonBalance() : undefined)),
@@ -1417,6 +1420,8 @@ function updateMission(dt: number): void {
     return;
   }
   if (!fire) return;
+  // The fire waits while he is in town or in the hangar: it runs from the door on (QA 0.5, A2).
+  if (inHangar) return;
   stepFire(fire, dt);
   if (boomOpen() && sprayTank > 0 && !aircraft.reading.onGround) wet(fire, sprayEffects.landing.x, sprayEffects.landing.z, Math.max(4, sprayEffects.swath.half));
   if (fire.out) endMission(true, L('QUEIMADA APAGADA', 'FIRE PUT OUT'));
@@ -1530,6 +1535,8 @@ const hangar = new Hangar({
     const bought = `${id}-comprado`;
     if (!campaign.milestones.includes(bought)) campaign.milestones.push(bought);
     flyPlane(index);
+    // The morning a crash puts back holds the plane bought (QA 0.5, M5: a crash gave the money back and took the plane).
+    startDay();
     return L('É SEU. JÁ ESTÁ NO HANGAR, PRONTO PARA VOAR.', "IT'S YOURS. IT'S IN THE HANGAR, READY TO FLY.");
   },
   fitPart: (index, on) => {
@@ -1646,7 +1653,7 @@ function parkAtBase(): void {
   aircraft.park(truck.stand.x, truck.stand.z, truck.heading);
   aircraft.level();
   aircraft.aim.yaw = truck.heading;
-  targetSpeed = SPEED_MIN;
+  targetSpeed = speeds.min;
 }
 
 function dayState(): SaveState {
@@ -2064,6 +2071,8 @@ function windLabel(): string {
 
 /** The speed the throttle holds, set with the wheel. 64 m/s ≈ 124 kt, a working speed. */
 let targetSpeed = 64;
+/** The throttle wheel's speeds, m/s: the model of the day's (game/fleet.ts, speedRange). */
+const speeds = { min: SPEED_MIN, max: SPEED_MAX };
 // The game starts parked by the truck on Aero Brasa: the day begins there.
 parkAtBase();
 startDay();
@@ -2352,12 +2361,12 @@ canvas.addEventListener('click', (event) => {
 
 canvas.addEventListener('wheel', (event) => {
   event.preventDefault();
-  targetSpeed = Math.max(SPEED_MIN, Math.min(SPEED_MAX, targetSpeed - Math.sign(event.deltaY) * 2));
+  targetSpeed = Math.max(speeds.min, Math.min(speeds.max, targetSpeed - Math.sign(event.deltaY) * 2));
 }, { passive: false });
 // The wheel works the throttle over the panel as well.
 window.addEventListener('wheel', (event) => {
   if (event.target === canvas) return;
-  targetSpeed = Math.max(SPEED_MIN, Math.min(SPEED_MAX, targetSpeed - Math.sign(event.deltaY) * 2));
+  targetSpeed = Math.max(speeds.min, Math.min(speeds.max, targetSpeed - Math.sign(event.deltaY) * 2));
 }, { passive: true });
 
 // Point and go: the mouse turns the aim (the view) and the instructor flies the
@@ -2441,8 +2450,8 @@ window.addEventListener('keydown', (event) => {
   if (key === 't' && !event.repeat) cockpit.nextTip();
   if (key === 'n' && !event.repeat) cockpit.toggleRadio();
   if (key === 'b' && !event.repeat) toggleRadinho();
-  if (key === '+' || key === '=') targetSpeed = Math.min(SPEED_MAX, targetSpeed + 2);
-  if (key === '-' || key === '_') targetSpeed = Math.max(SPEED_MIN, targetSpeed - 2);
+  if (key === '+' || key === '=') targetSpeed = Math.min(speeds.max, targetSpeed + 2);
+  if (key === '-' || key === '_') targetSpeed = Math.max(speeds.min, targetSpeed - 2);
   if (key === ' ') {
     event.preventDefault();
     spraying = true;
@@ -2864,7 +2873,7 @@ function updateWorld(dt: number): void {
   // The wheel sets the speed; the instructor works the throttle to hold it.
   aircraft.aim.speed = targetSpeed;
   // On the wheels the lever is the power: idle brakes, a few notches taxi (game/ground.ts).
-  aircraft.lever = (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN);
+  aircraft.lever = (targetSpeed - speeds.min) / (speeds.max - speeds.min);
   // A bigger hopper weighs a little more full: 26 s is the old load, 40 s a quarter more.
   aircraft.load = sprayTank * (1 + (0.25 * (defectsOf(conservation).tankSeconds - 26)) / 14);
   // The parts on the aircraft (game/parts.ts): the hopper, the engine, the nozzles, the panel's altimeter, the light.
@@ -2873,6 +2882,10 @@ function updateWorld(dt: number): void {
   // The model of the day (game/fleet.ts): its envelope, its boom; its 3D when it changes.
   const spec = modelOf(campaign.model);
   aircraft.envelope = spec.envelope;
+  // Its throttle wheel too: a Tuiuiú is never asked to fly at the Seriema's 48 (QA 0.5, A1).
+  Object.assign(speeds, speedRange(spec));
+  cockpit.speedRange = speeds;
+  targetSpeed = Math.max(speeds.min, Math.min(speeds.max, targetSpeed));
   if (shownModel !== spec.id) {
     shownModel = spec.id;
     void loadAircraft(plane, spec);
@@ -3089,7 +3102,7 @@ function updateWorld(dt: number): void {
     }
     const reading = aircraft.reading;
     audio.update(dt, {
-      throttle: (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN),
+      throttle: (targetSpeed - speeds.min) / (speeds.max - speeds.min),
       speed: reading.speed,
       spraying: boomOpen() && sprayTank > 0,
       coughing: smoke.coughing,
@@ -3118,7 +3131,7 @@ function updateWorld(dt: number): void {
     quaternion: aircraft.quaternion,
     stickRoll: cockpitState.stickRoll,
     stickPitch: cockpitState.stickPitch,
-    throttle: (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN),
+    throttle: (targetSpeed - speeds.min) / (speeds.max - speeds.min),
     canvasWidth: cockpit.panelCanvas.width,
     blockX: cockpit.panelBlockX,
     jolt: shaking,
@@ -3244,7 +3257,7 @@ function updateCockpit(dt: number): void {
   s.spraying = boomOpen() && sprayTank > 0;
   s.calda = sprayTank;
   s.fuel = fuel;
-  s.throttle = (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN);
+  s.throttle = (targetSpeed - speeds.min) / (speeds.max - speeds.min);
   s.targetSpeed = targetSpeed;
   // The stick shows what is being asked of the aircraft, by the instructor, the keys or the elastic.
   s.stickRoll = reading.rollRate / 1.7 + shaking.stickX;
@@ -3511,7 +3524,7 @@ if (DEV_TOOLS) Object.assign(window, {
       aircraft.steer(heading, climb);
     },
     setThrottle: (value: number) => {
-      targetSpeed = Math.max(SPEED_MIN, Math.min(SPEED_MAX, value));
+      targetSpeed = Math.max(speeds.min, Math.min(speeds.max, value));
     },
     /** The elastic: engage (true) or let go (false), as P does; returns whether it holds. */
     elastic: (value?: boolean) => {
@@ -3569,7 +3582,7 @@ if (DEV_TOOLS) Object.assign(window, {
       aircraft.aim.pitch = options.pitch ?? -0.04;
       aircraft.aim.yaw = heading;
       aircraft.damage = [];
-      targetSpeed = SPEED_MIN + (options.lever ?? 0) * (SPEED_MAX - SPEED_MIN);
+      targetSpeed = speeds.min + (options.lever ?? 0) * (speeds.max - speeds.min);
       const startDamage = aircraft.damage.length;
       const events: string[] = [];
       let sink = 0;
@@ -3581,7 +3594,7 @@ if (DEV_TOOLS) Object.assign(window, {
       for (let frame = 0; frame < limit; frame += 1) {
         // Read the events before the game answers them.
         const before = aircraft.events.length;
-        aircraft.lever = (targetSpeed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN);
+        aircraft.lever = (targetSpeed - speeds.min) / (speeds.max - speeds.min);
         // A pilot who crabs into the wind down the centreline, and kicks it straight on the wheels.
         if (options.crab) aircraft.aim.yaw = aircraft.reading.onGround ? heading : crabbed(heading + Math.atan2(aircraft.position.z - z, 300) * -1, WIND, aircraft.reading.speed);
         const was = aircraft.reading.vertical;
@@ -3635,7 +3648,7 @@ if (DEV_TOOLS) Object.assign(window, {
       aircraft.damage = [];
       sprayTank = options.load ?? 1;
       const start = aircraft.position.clone();
-      targetSpeed = SPEED_MAX;
+      targetSpeed = speeds.max;
       aircraft.aim.pitch = 0.1;
       const dt = 1 / 60;
       let run = -1;
@@ -4085,7 +4098,7 @@ if (DEV_TOOLS) Object.assign(window, {
           });
           aircraft.aim.yaw = back.yaw;
           aircraft.aim.pitch = back.pitch;
-          targetSpeed = SPEED_MIN + back.lever * (SPEED_MAX - SPEED_MIN);
+          targetSpeed = speeds.min + back.lever * (speeds.max - speeds.min);
           spraying = false;
           if (back.fill && !filling && sprayTank < 0.999) toggleFill();
           if (back.phase !== lastHomePhase) {

@@ -440,6 +440,8 @@ export class Cockpit {
   private blink = 0;
   private time = 0;
   private knob = 0.5;
+  /** The throttle rail's speeds, m/s: the model of the day's (game/fleet.ts, speedRange). */
+  speedRange = { min: SPEED_MIN, max: SPEED_MAX };
   /** The heights of the last second, [time, m]: a scratched altimeter reads half a second late. */
   private readonly heights: [number, number][] = [];
   /** A late horizon's bank and pitch, eased after the true ones. */
@@ -1337,7 +1339,7 @@ export class Cockpit {
 
   private throttleAt(y: number): void {
     const f = clamp((L.rail.bottom - y) / (L.rail.bottom - L.rail.top), 0, 1);
-    this.actions.setTargetSpeed(SPEED_MIN + f * (SPEED_MAX - SPEED_MIN));
+    this.actions.setTargetSpeed(this.speedRange.min + f * (this.speedRange.max - this.speedRange.min));
   }
 
   private regionAt(event: PointerEvent): Region | null {

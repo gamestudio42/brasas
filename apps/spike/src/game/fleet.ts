@@ -106,6 +106,12 @@ export const modelOf = (id: ModelId): ModelSpec => MODELS[id];
 export const readModel = (value: unknown): ModelId => (MODEL_IDS.includes(value as ModelId) ? (value as ModelId) : 'seriema');
 
 /** The stall horn sounds this far over the wing's minimum (the Seriema's: 132 km/h over 42 m/s). */
+/**
+ * The throttle wheel's speeds for a model, m/s: from 6 over its least speed (the Seriema's 42 gives the old
+ * 48) to its most. QA 0.5, A1: the Tuiuiú, least 50, fell out of the air at the old fixed 48.
+ */
+export const speedRange = (spec: ModelSpec): { min: number; max: number } => ({ min: spec.envelope.minSpeed + 6, max: spec.envelope.maxSpeed });
+
 export const stallHornKmh = (spec: ModelSpec): number => spec.envelope.minSpeed * 3.6 * (132 / (42 * 3.6));
 
 /**
