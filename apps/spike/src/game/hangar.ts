@@ -278,7 +278,8 @@ export interface HangarDeps {
   paper?(kind: 'open' | 'page' | 'stamp'): void;
   /** The work orders on the board, the one being flown first or not (map-mvp.ts, CONTRACTS). */
   /** The orders on the board; `rate`: the service's share of the hectare (game/season-orders.ts). */
-  board(): { number: number; farm: string; crop: string; product: string; rate?: number; hectares: number; current: boolean; done: boolean }[];
+  /** `cash`: the share paid in money (Seu Arlindo pays the rest in kind). */
+  board(): { number: number; farm: string; crop: string; product: string; rate?: number; cash?: number; hectares: number; current: boolean; done: boolean }[];
   /** The statement's lines, the newest last (economy.ts, Ledger.entries). */
   statement(): { day: number; text: string; value: number }[];
   /** Who signs: the player's name. */
@@ -665,7 +666,7 @@ export class Hangar {
         x: box.x,
         y: box.y + 16,
         w: box.w,
-        lines: [item.farm, `${item.crop} · ${item.product}`, `${item.hectares.toFixed(1).replace('.', ',')} HA`, L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))}`), '', item.current ? L('EM ANDAMENTO', 'IN PROGRESS') : item.done ? L('CONCLUÍDO', 'DONE') : L('NA FILA', 'QUEUED')],
+        lines: [item.farm, `${item.crop} · ${item.product}`, `${item.hectares.toFixed(1).replace('.', ',')} HA`, L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1) * (item.cash ?? 1)))}`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1) * (item.cash ?? 1)))}`), (item.cash ?? 1) < 1 ? L('E O RESTO EM ESPÉCIE', 'AND THE REST IN KIND') : '', item.current ? L('EM ANDAMENTO', 'IN PROGRESS') : item.done ? L('CONCLUÍDO', 'DONE') : L('NA FILA', 'QUEUED')],
       });
       buttons.push({ ...box, label: item.farm, plain: true, run: () => { this.closeSheet(); this.deps.contracts(item.number - 1); } });
     });
@@ -947,7 +948,9 @@ export class Hangar {
           `${item.crop} · ${item.product}`,
           L(`ÁREA: ${item.hectares.toFixed(1).replace('.', ',')} HA`, `AREA: ${item.hectares.toFixed(1)} HA`),
           L(`PAGA ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} O HECTARE,`, `PAYS ${reais(Math.round(ECONOMY.hectare * (item.rate ?? 1)))} A HECTARE,`),
-          L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} WITH 90% COVERED.`),
+          (item.cash ?? 1) < 1
+            ? L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1) * item.cash!))} E O RESTO EM ESPÉCIE.`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1) * item.cash!))}, THE REST IN KIND.`)
+            : L(`ATÉ ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} COM 90% COBERTOS.`, `UP TO ${reais(Math.round(item.hectares * ECONOMY.hectare * (item.rate ?? 1)))} WITH 90% COVERED.`),
           L(`BARRA A ${bandText()} M DA LAVOURA.`, `BOOM ${bandText()} M OVER THE CROP.`),
           L('NADA NA ÁREA SENSÍVEL.', 'NOTHING ON THE SENSITIVE AREA.'),
           L(`ATÉ AS 16:20 DE ${calendarDate(deps.day().number)}.`, `BY 16:20 ON ${calendarDate(deps.day().number)}.`),

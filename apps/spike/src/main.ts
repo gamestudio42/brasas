@@ -658,8 +658,9 @@ const clipboard = new Clipboard({
   stamp: () => cockpit.stampImage,
   ledger: () => ledger,
   pay: () => ({
-    full: paymentWith(contractPay(spray.contractHectares, 1, 0, 0, serviceNow().rate).payment, campaign.boost),
-    now: paymentWith(contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate).payment, campaign.boost),
+    // In money: Seu Arlindo's order says his 60% (QA 0.3.0).
+    full: Math.round(paymentWith(contractPay(spray.contractHectares, 1, 0, 0, serviceNow().rate).payment, campaign.boost) * cashShare(contractIndex)),
+    now: Math.round(paymentWith(contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate).payment, campaign.boost) * cashShare(contractIndex)),
   }),
   score: () => ({ coverage: spray.coverage, overlap: spray.overlap, drift: spray.driftOff, boomHeight: sprayEffects.height }),
   drawBoomHeight: (c, height, y, x, width) => cockpit.drawBoomHeight(c, height, y, x, width),
@@ -1441,7 +1442,7 @@ const hangar = new Hangar({
       const { crop } = cropOf(fields[0]?.kind ?? 0);
       const { product, rate } = serviceOf(index);
       const hectares = fields.reduce((sum, field) => sum + areaOf(field.points), 0) / 10000;
-      return [{ number: index + 1, farm: contract.name.toLocaleUpperCase('pt-BR'), crop, product, rate, hectares, current: index === contractIndex, done: campaign.done.includes(index) }];
+      return [{ number: index + 1, farm: contract.name.toLocaleUpperCase('pt-BR'), crop, product, rate, cash: cashShare(index), hectares, current: index === contractIndex, done: campaign.done.includes(index) }];
     }),
   statement: () => ledger.entries,
   signer: () => PLAYER.name,
@@ -1739,6 +1740,10 @@ const TARGET = { x: 0, z: 0 };
 let contractDone = false;
 /** Seu Arlindo's corn (act 2): on the board once he has phoned (game/story.ts, screen 13). */
 const BOA_ESPERANCA = CONTRACTS.findIndex((contract) => contract.fields.includes('boaesperanca/milho'));
+/** The share of contract `index`'s pay that comes in money: Seu Arlindo pays 60%, the rest in kind (screen 14). */
+function cashShare(index: number): number {
+  return index === BOA_ESPERANCA ? 0.6 : 1;
+}
 /** Whether order `index` is on the board today: its farm asks for it this month, and the farm is open. */
 function openOrder(index: number): boolean {
   if (index === BOA_ESPERANCA && !farmOpen('boaesperanca', campaign.seen)) return false;
@@ -2789,6 +2794,8 @@ function updateWorld(dt: number): void {
     const pay = { quality: counted.quality, payment: paymentWith(counted.payment, campaign.boost) };
     // The test plot pays nothing and is no order of the round: the tutorial says what comes next.
     const testPlot = contractIndex === TEST_CONTRACT;
+    // What the toast says came in: Seu Arlindo's part only, the rest in kind (QA 0.3.0).
+    let paidLine = L(`CONTRATO CONCLUÍDO: ${reais(pay.payment)} NA COOPERATIVA`, `CONTRACT DONE: ${reais(pay.payment)} AT THE CO-OP`);
     if (testPlot) {
       if (!testing) passTest(campaign);
     } else if (!testing) {
@@ -2796,7 +2803,8 @@ function updateWorld(dt: number): void {
       finishContract(campaign, contractIndex);
       if (contractIndex === BOA_ESPERANCA) {
         // Seu Arlindo pays part of it; the rest in kind, a pig and three sacks of rice (screen 14, back at the base).
-        const cash = Math.round(pay.payment * 0.6);
+        const cash = Math.round(pay.payment * cashShare(contractIndex));
+        paidLine = L(`CONTRATO CONCLUÍDO: ${reais(cash)} E O RESTO EM ESPÉCIE`, `CONTRACT DONE: ${reais(cash)} AND THE REST IN KIND`);
         owe(ledger, L(`CONTRATO ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PARTE)`, `CONTRACT ${CONTRACTS[contractIndex]!.name.toUpperCase()} (PART)`), cash);
         if (!campaign.milestones.includes('arlindo-pagou')) campaign.milestones.push('arlindo-pagou');
         // The VHF radio (game/parts.ts): the co-op hears him and pays at once.
@@ -2811,7 +2819,7 @@ function updateWorld(dt: number): void {
       }
     }
     if (!testing && passTest(campaign)) cockpit.say([L('PASSOU! PODE VOLTAR,', 'PASSED! COME ON BACK,'), L('QUE A CARTEIRA É SUA.', 'THE LICENSE IS YOURS.')], 10, 'dulce', 'alegre');
-    cockpit.toast(testPlot ? L('ÁREA DE TESTE COBERTA', 'TEST PLOT COVERED') : L(`CONTRATO CONCLUÍDO: ${reais(pay.payment)} NA COOPERATIVA`, `CONTRACT DONE: ${reais(pay.payment)} AT THE CO-OP`), 5);
+    cockpit.toast(testPlot ? L('ÁREA DE TESTE COBERTA', 'TEST PLOT COVERED') : paidLine, 5);
     if (!testing && !testPlot) {
       // The day's number turns only with the day's receipt (nextDay). From noon
       // there is no time for another contract: back to base, and the day ends there.
