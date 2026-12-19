@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { daylightAt, mistLife, sunAt } from '../src/world/daylight.ts';
+import { daylightAt, mistLife, solarMinute, sunAt } from '../src/world/daylight.ts';
 
 const deg = (r: number): number => (r * 180) / Math.PI;
 
@@ -31,11 +31,20 @@ test('the morning is wet and hazy, the noon dry and clear, the afternoon warmer 
   assert.ok(noon.sunIntensity > morning.sunIntensity && noon.sunIntensity > late.sunIntensity);
   // Before the first key and after the last, the ends hold.
   assert.deepEqual(daylightAt(0).haze, daylightAt(6 * 60).haze);
-  assert.deepEqual(daylightAt(23 * 60).haze, daylightAt(16 * 60 + 30).haze);
+  assert.deepEqual(daylightAt(23 * 60).haze, daylightAt(18 * 60).haze);
 });
 
 test('the mist lasts its whole life in a wet morning and about 30 s in a dry noon', () => {
   assert.ok(mistLife(daylightAt(6 * 60).humidity) > 0.95);
   const noon = mistLife(daylightAt(12 * 60 + 30).humidity);
   assert.ok(noon > 0.35 && noon < 0.45, `noon ${noon}`);
+});
+
+test('the game day: the sun just up at 6:00, low at 16:00, set by 16:45 and night at 18:00 (owner, 19/12)', () => {
+  const up = (minute: number): number => deg(Math.asin(sunAt(solarMinute(minute), 8, 90, -15, -90).y));
+  assert.ok(up(6 * 60) > 0 && up(6 * 60) < 5, `${up(6 * 60)}`);
+  assert.ok(up(16 * 60) > 5 && up(16 * 60) < 15, `${up(16 * 60)}`);
+  assert.ok(up(16 * 60 + 45) < 0);
+  assert.ok(up(18 * 60) < -15);
+  assert.ok(daylightAt(18 * 60).sunIntensity < 0.2 && daylightAt(12 * 60).sunIntensity > 2.5);
 });

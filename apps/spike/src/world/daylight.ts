@@ -43,8 +43,21 @@ const KEYS: readonly Key[] = [
   { minute: 11 * 60, sunColour: 0xffeccf, sunIntensity: 2.9, fill: 0.62, haze: 0xd8ddd8, hazeDensity: 0.00033, zenith: 0x4a84c2, glow: 0xffe6bc, humidity: 0.42 },
   { minute: 13 * 60, sunColour: 0xfff1dc, sunIntensity: 3.0, fill: 0.64, haze: 0xdfe0da, hazeDensity: 0.0003, zenith: 0x4b86c4, glow: 0xfff0d2, humidity: 0.32 },
   { minute: 15 * 60, sunColour: 0xffdcae, sunIntensity: 2.7, fill: 0.58, haze: 0xe0d8c6, hazeDensity: 0.00033, zenith: 0x4f83bd, glow: 0xffca8c, humidity: 0.45 },
-  { minute: 16 * 60 + 30, sunColour: 0xffc282, sunIntensity: 2.5, fill: 0.56, haze: 0xe8d3b6, hazeDensity: 0.00038, zenith: 0x5b7fb2, glow: 0xffa45c, humidity: 0.58 },
+  // The evening (owner, 19/12): at 16:00 the sun is already low, it sets about 16:40 and by 18:00 it is night.
+  { minute: 16 * 60, sunColour: 0xffb874, sunIntensity: 2.4, fill: 0.54, haze: 0xe8cfae, hazeDensity: 0.0004, zenith: 0x5a7cb0, glow: 0xff9c52, humidity: 0.6 },
+  { minute: 16 * 60 + 40, sunColour: 0xff8a4a, sunIntensity: 1.5, fill: 0.44, haze: 0xd9a07c, hazeDensity: 0.00042, zenith: 0x4a5f8f, glow: 0xff7038, humidity: 0.66 },
+  { minute: 17 * 60 + 15, sunColour: 0xc87a8a, sunIntensity: 0.55, fill: 0.3, haze: 0x6e5a6c, hazeDensity: 0.00044, zenith: 0x2a3560, glow: 0xa8506a, humidity: 0.74 },
+  { minute: 18 * 60, sunColour: 0x8fa6d8, sunIntensity: 0.14, fill: 0.16, haze: 0x1d2338, hazeDensity: 0.00046, zenith: 0x0b1126, glow: 0x1d2338, humidity: 0.82 },
 ];
+
+/**
+ * The game's day is shorter than the sun's (owner, 19/12): the sun comes up behind the hills east of the
+ * strip at 6:00 (about 2° up), is low and golden at 16:00 and sets about 16:40; by 18:00 it is night.
+ * The game's minute to the sun's (solar) minute, a straight line through those two.
+ */
+export function solarMinute(minute: number): number {
+  return 377 + (minute - 6 * 60) * 1.0872;
+}
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
@@ -61,15 +74,16 @@ function lerpColour(a: number, b: number, t: number): number {
  * so at noon it stands about 67° up, to the north. `maxElevation` (degrees)
  * holds it lower for the pixel look, whose relief reads only in a raking light.
  */
-export function sunAt(minute: number, declination = 8, maxElevation = 90, latitude = -15): { x: number; y: number; z: number } {
+export function sunAt(minute: number, declination = 8, maxElevation = 90, latitude = -15, lowestDegrees = 12): { x: number; y: number; z: number } {
   const rad = Math.PI / 180;
   const h = ((minute / 60 - 12) * 15) * rad;
   const phi = latitude * rad;
   const delta = declination * rad;
   const east = -Math.cos(delta) * Math.sin(h);
   const north = Math.cos(phi) * Math.sin(delta) - Math.sin(phi) * Math.cos(delta) * Math.cos(h);
-  // Never under 12°: lower, the flat land goes dark in the pixel look.
-  const lowest = Math.sin(12 * rad);
+  // Never under 12° by default: lower, the flat land goes dark in the pixel look. The day's light (daylightAt)
+  // goes down to 2° and darkens with the evening's colours instead.
+  const lowest = Math.sin(lowestDegrees * rad);
   const highest = Math.sin(maxElevation * rad);
   const up = Math.min(Math.max(Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.cos(h), lowest), highest);
   // Keep the bearing, put the height where it was held.
@@ -98,7 +112,7 @@ export function daylightAt(minute: number, options: { declination?: number; maxE
   }
   const s = t * t * (3 - 2 * t);
   return {
-    sun: sunAt(minute, options.declination, options.maxElevation),
+    sun: sunAt(solarMinute(minute), options.declination, options.maxElevation, -15, 2),
     sunColour: lerpColour(a.sunColour, b.sunColour, s),
     sunIntensity: lerp(a.sunIntensity, b.sunIntensity, s),
     fill: lerp(a.fill, b.fill, s),
