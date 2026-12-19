@@ -224,6 +224,8 @@ export function step(
   config: InstructorConfig = SPRAYER_INSTRUCTOR,
   override?: Override,
   disturbance?: { roll: number; pitch: number },
+  /** The engine stopped (the fuel ran out): no thrust at all. */
+  dead = false,
 ): StepResult {
   const target = flownAim(state, aim, config);
   const { forward, up, right } = state;
@@ -317,8 +319,8 @@ export function step(
   const drag = config.thrust * (state.speed / config.maxSpeed) ** 2 + config.turnDrag * (load * load - 1);
   const climb = forward.y;
   const thrustHold = (drag + GRAVITY * climb) / config.thrust;
-  state.throttle = clamp(thrustHold + (aim.speed - state.speed) * 0.12, 0, 1);
-  state.speed = Math.max(config.minSpeed - 8, state.speed + (state.throttle * config.thrust - drag - GRAVITY * climb) * dt);
+  state.throttle = dead ? 0 : clamp(thrustHold + (aim.speed - state.speed) * 0.12, 0, 1);
+  state.speed = Math.max(config.minSpeed - (dead ? 16 : 8), state.speed + (state.throttle * config.thrust - drag - GRAVITY * climb) * dt);
 
   // Move along the nose: the arcade simplification, no slip and no angle of attack.
   addScaled(state.position, forward, state.speed * dt);

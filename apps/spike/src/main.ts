@@ -591,6 +591,11 @@ function toggleEngine(): void {
     cockpit.toast(L('NO AR A CHAVE FICA LIGADA', 'IN THE AIR THE KEY STAYS ON'), 3);
     return;
   }
+  // A dry tank does not start: fill it on the strip first (owner, 19/12).
+  if (!aircraft.engineOn && fuel <= 0) {
+    cockpit.toast(L('SEM COMBUSTÍVEL: ABASTEÇA PRIMEIRO', 'NO FUEL: FILL UP FIRST'), 3);
+    return;
+  }
   aircraft.engineOn = !aircraft.engineOn;
   audio?.click();
   cockpit.toast(aircraft.engineOn ? L('MOTOR LIGADO', 'ENGINE ON') : L('MOTOR DESLIGADO', 'ENGINE OFF'), 2);
@@ -2722,6 +2727,11 @@ function updateWorld(dt: number): void {
   // model (game/drift.ts) says where; the smoke, the mist and the score use it.
   // The fuel goes down in flight; on a strip, on the wheels, both tanks are filled.
   if (!aircraft.reading.onGround) fuel = Math.max(0, fuel - (dt * tuning.fuel) / 1500);
+  // The tank dry (owner, 19/12): the engine stops and the power goes to nothing; the aircraft glides down.
+  if (fuel <= 0 && aircraft.engineOn && !testing) {
+    aircraft.engineOn = false;
+    cockpit.say([L('O MOTOR APAGOU! ACABOU O', 'ENGINE QUIT! OUT OF FUEL.'), L('COMBUSTÍVEL. PLANA, POUSA!', 'GLIDE IT DOWN AND LAND!')], 12, 'rosalia', 'serio');
+  }
   updateFill(dt);
   updateDay(dt);
   hangar.update(dt);
@@ -3581,7 +3591,11 @@ if (DEV_TOOLS) Object.assign(window, {
     /** How much of the shaking the camera takes, 1, 0.5 or 0: sets it, if given, and returns it. */
     sacudida: (value?: number) => (value === undefined ? cameraShake : setCameraShake(value)),
     /** The tanks, 0..1. */
-    tanks: () => ({ fuel, calda: sprayTank, boom: boomOpen() }),
+    /** The tanks; `setFuel` sets the fuel (0..1), to try the dry tank. */
+    tanks: (setFuel?: number) => {
+      if (setFuel !== undefined) fuel = Math.max(0, Math.min(1, setFuel));
+      return { fuel, calda: sprayTank, boom: boomOpen(), engine: aircraft.engineOn };
+    },
     /** The photo-novel now: the panel, the face, whether it types (null when closed). */
     novel: (panels?: Panel[]) => {
       if (panels) photoNovel.play(panels, () => undefined);

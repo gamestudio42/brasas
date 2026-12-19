@@ -61,6 +61,8 @@ const BOUNCES = 3;
 /** How far up and down the aim goes: just what the instructor will fly, so the reticle never runs off where the nose cannot follow. */
 const AIM_UP = SPRAYER_INSTRUCTOR.maxClimb;
 const AIM_DOWN = SPRAYER_INSTRUCTOR.maxDive;
+/** The nose with the engine stopped: about 6° down, a glide that keeps the speed (owner, 19/12). */
+const DEAD_GLIDE = -0.1;
 
 export class Aircraft {
   readonly position = new THREE.Vector3();
@@ -278,7 +280,13 @@ export class Aircraft {
     // instructor while held, and when they let go it flies back to the aim.
     const shaken = this.vibration > 0 ? disturbance(this.shakeTime, this.vibration) : undefined;
     const before = this.state.position.y;
-    const result = step(this.state, this.aim, dt, terrainHeightAt, this.config, holding ? hand : undefined, shaken);
+    // The engine stopped in the air (the fuel ran out, owner 19/12): no power. A pull still flares it, paid for in
+    // speed; slow, the nose goes down to the glide and no pull holds it up.
+    const dead = !this.engineOn;
+    const sinking = dead && this.state.speed < this.config.minSpeed;
+    const aim = sinking ? { ...this.aim, pitch: Math.min(this.aim.pitch, DEAD_GLIDE) } : this.aim;
+    const override = holding ? (sinking ? { ...hand, pitch: undefined } : hand) : undefined;
+    const result = step(this.state, aim, dt, terrainHeightAt, this.config, override, shaken, dead);
     const position = this.state.position;
     // The aircraft goes with the air: the wind carries it over the ground.
     position.x += this.wind.x * dt;

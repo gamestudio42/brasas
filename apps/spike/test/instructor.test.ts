@@ -261,3 +261,11 @@ test('wrapAngle brings any angle into [-π, π], and a broken one to 0 without h
   assert.equal(wrapAngle(-Infinity), 0);
   assert.equal(wrapAngle(Number.NaN), 0);
 });
+
+test('with the engine dead there is no throttle, and the glide comes down', () => {
+  const state = createState(0, 150, 0, 0, 64);
+  const aim: Aim = { yaw: 0, pitch: -0.1, speed: 64 };
+  for (let index = 0; index < 20 / DT; index += 1) step(state, aim, DT, flat, SPRAYER_INSTRUCTOR, undefined, undefined, true);
+  assert.equal(state.throttle, 0);
+  assert.ok(state.position.y < 120, `${state.position.y}`);
+});
