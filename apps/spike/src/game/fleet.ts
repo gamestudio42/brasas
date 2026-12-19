@@ -109,25 +109,106 @@ export const readModel = (value: unknown): ModelId => (MODEL_IDS.includes(value 
 export const stallHornKmh = (spec: ModelSpec): number => spec.envelope.minSpeed * 3.6 * (132 / (42 * 3.6));
 
 /**
- * The strip beside the hangar (campanha-longa, 5): the aircraft that are not
- * his yet stand there under a tarp until they go on sale. The Anu 150 is on
- * sale from the second season (Bilé says so on its first morning); the
- * Tuiuiú 400 and Dona Dulce's new Seriema wait for act 3. Nearest spot first.
+ * The fleet (campanha-longa, 5): Dona Dulce's old Seriema (Aero Brasa's) and
+ * what he buys. Buying is a trade: his own plane goes in at 60% of its price,
+ * but it stays on the strip, as Aero Brasa's. In the morning he picks the plane
+ * of the day; each keeps its own stage, damage and fitted parts. Flying one of
+ * Aero Brasa's once he has his own, Dona Dulce takes 20% of the contract.
  */
-export type ParkedId = 'anu' | 'seriema-novo' | 'tuiuiu';
+export interface Plane {
+  model: ModelId;
+  /** His own (else Aero Brasa's, Dona Dulce's). */
+  mine: boolean;
+  /** Its stage of conservation (game/conservation.ts), its damage (ground.ts), its parts on (indices in the parts' owned). */
+  stage: number;
+  damage: string[];
+  fitted: number[];
+}
+
+export interface FleetState {
+  planes: Plane[];
+  /** The plane of the day, by its index. */
+  flying: number;
+}
+
+export const TRADE_SHARE = 0.6;
+export const RENT_SHARE = 0.2;
+
+export function newFleet(stage = 0): FleetState {
+  return { planes: [{ model: 'seriema', mine: false, stage, damage: [], fitted: [] }], flying: 0 };
+}
+
+export function readFleet(value: unknown): FleetState {
+  if (!value || typeof value !== 'object') return newFleet();
+  const raw = value as Partial<FleetState>;
+  const planes = Array.isArray(raw.planes)
+    ? raw.planes
+        .filter((one): one is Plane => !!one && typeof one === 'object')
+        .map((one) => ({
+          model: readModel(one.model),
+          mine: one.mine === true,
+          stage: Number.isInteger(one.stage) ? Math.max(0, Math.min(3, one.stage)) : 0,
+          damage: Array.isArray(one.damage) ? one.damage.filter((d): d is string => typeof d === 'string') : [],
+          fitted: Array.isArray(one.fitted) ? one.fitted.filter((n): n is number => Number.isInteger(n) && n >= 0) : [],
+        }))
+    : [];
+  if (!planes.length) return newFleet();
+  const flying = Number.isInteger(raw.flying) && raw.flying! >= 0 && raw.flying! < planes.length ? raw.flying! : 0;
+  return { planes, flying };
+}
+
+/** What a model costs him now: its price less 60% of his own plane, which goes in the trade. */
+export function priceWithTrade(fleet: FleetState, model: ModelId): { price: number; traded: number | null } {
+  const traded = fleet.planes.findIndex((one) => one.mine);
+  const credit = traded >= 0 ? Math.round(MODELS[fleet.planes[traded]!.model].price * TRADE_SHARE) : 0;
+  return { price: Math.max(0, MODELS[model].price - credit), traded: traded >= 0 ? traded : null };
+}
+
+/** A model bought, new (stage 3): his; the one traded stays, as Aero Brasa's. Its index. */
+export function buyPlane(fleet: FleetState, model: ModelId): number {
+  const { traded } = priceWithTrade(fleet, model);
+  if (traded !== null) fleet.planes[traded]!.mine = false;
+  fleet.planes.push({ model, mine: true, stage: 3, damage: [], fitted: [] });
+  return fleet.planes.length - 1;
+}
+
+/** Dona Dulce's share of today's contracts: flying hers once he has his own. */
+export function rentOf(fleet: FleetState): number {
+  const flying = fleet.planes[fleet.flying]!;
+  return !flying.mine && fleet.planes.some((one) => one.mine) ? RENT_SHARE : 0;
+}
+
+/**
+ * The strip beside the hangar: the planes of the fleet not flying today
+ * (uncovered, with their index), then the ones not his yet. The Anu 150 is
+ * on sale from the second season (Bilé says so on its first morning); the
+ * Tuiuiú 400 and Dona Dulce's new Seriema wait under the tarp for act 3.
+ * Nearest spot first, three spots.
+ */
+export type ParkedId = 'anu' | 'seriema-novo' | 'tuiuiu' | 'seriema-velho';
 export interface Parked {
   id: ParkedId;
   model: ModelId;
   name: string;
   covered: boolean;
-  /** For sale (the price), or not. */
+  /** For sale (what it costs him, the trade counted), or not. */
   price: number | null;
+  /** In the fleet: its index (he can fly it today). */
+  plane?: number;
+  /** Its stage of conservation (the sprite of the old Seriema). */
+  stage?: number;
 }
 
-export function parkedOf(season: number): Parked[] {
-  return [
-    { id: 'anu', model: 'anu', name: MODELS.anu.name, covered: season < 2, price: season < 2 ? null : MODELS.anu.price },
-    { id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null },
-    { id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: true, price: null },
-  ];
+export function parkedOf(season: number, fleet: FleetState = newFleet()): Parked[] {
+  const out: Parked[] = [];
+  fleet.planes.forEach((one, n) => {
+    if (n === fleet.flying) return;
+    const old = n === 0;
+    out.push({ id: old ? 'seriema-velho' : (one.model as ParkedId), model: one.model, name: old ? L('O SERIEMA VELHO, DA AERO BRASA', "AERO BRASA'S OLD SERIEMA") : MODELS[one.model].name, covered: false, price: null, plane: n, stage: one.stage });
+  });
+  const has = (model: ModelId): boolean => fleet.planes.some((one, n) => n > 0 && one.model === model);
+  if (!has('anu')) out.push({ id: 'anu', model: 'anu', name: MODELS.anu.name, covered: season < 2, price: season < 2 ? null : priceWithTrade(fleet, 'anu').price });
+  out.push({ id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null });
+  if (!has('tuiuiu')) out.push({ id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: true, price: null });
+  return out.slice(0, 3);
 }

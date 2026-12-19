@@ -1,6 +1,6 @@
 import { boostAfter, readBoost, type Boost } from './meals.ts';
 import { newParts, readParts, type PartsState } from './parts.ts';
-import { readModel, type ModelId } from './fleet.ts';
+import { newFleet, readFleet, readModel, type FleetState, type ModelId } from './fleet.ts';
 
 /**
  * The campaign: who plays, the mission, and the pilot's licence.
@@ -113,11 +113,13 @@ export interface Campaign {
   parts: PartsState;
   /** The model he flies (game/fleet.ts): the Seriema until the fleet grows. */
   model: ModelId;
+  /** The planes (game/fleet.ts): Dona Dulce's old Seriema and what he buys, and the plane of the day. */
+  fleet: FleetState;
 }
 
 /** A new game: the hiring test. */
 export function newCampaign(): Campaign {
-  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts(), model: 'seriema' };
+  return { mission: 'teste', passed: false, licence: false, flightSeconds: 0, seen: [], letters: [], done: [], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts(), model: 'seriema', fleet: newFleet() };
 }
 
 /**
@@ -125,7 +127,7 @@ export function newCampaign(): Campaign {
  * field) is a game already past the test: licence in hand, free play.
  */
 export function readCampaign(value: unknown): Campaign {
-  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts(), model: 'seriema' };
+  if (!value || typeof value !== 'object') return { mission: 'livre', passed: true, licence: true, flightSeconds: 0, seen: [1, 2, 3, 4], letters: [], done: [0], offDays: [], ate: 'nada', hungry: false, boost: null, milestones: [], parts: newParts(), model: 'seriema', fleet: newFleet() };
   const raw = value as Partial<Campaign>;
   const mission: Mission = raw.mission === 'teste' ? 'teste' : 'livre';
   const licence = raw.licence === true || mission === 'livre';
@@ -146,6 +148,7 @@ export function readCampaign(value: unknown): Campaign {
     milestones: Array.isArray(raw.milestones) ? raw.milestones.filter((key): key is string => typeof key === 'string') : [],
     parts: readParts(raw.parts),
     model: readModel(raw.model),
+    fleet: readFleet(raw.fleet),
   };
 }
 

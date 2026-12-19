@@ -47,3 +47,27 @@ test('the strip: everything under a tarp in the first season; the Anu on sale fr
   assert.equal(second[0]!.price, 15000);
   assert.deepEqual(second.slice(1).map((one) => one.covered), [true, true]);
 });
+
+test('buying: the first plane at full price; the next one with his own in at 60%, and it stays as Aero Brasa\'s', async () => {
+  const { newFleet, priceWithTrade, buyPlane, rentOf, parkedOf, readFleet } = await import('../src/game/fleet.ts');
+  const fleet = newFleet(2);
+  assert.equal(rentOf(fleet), 0);
+  assert.deepEqual(priceWithTrade(fleet, 'anu'), { price: 15000, traded: null });
+  const anu = buyPlane(fleet, 'anu');
+  assert.equal(fleet.planes[anu]!.stage, 3);
+  assert.equal(fleet.planes[anu]!.mine, true);
+  // Still flying the old Seriema: now Dona Dulce takes her share.
+  assert.equal(rentOf(fleet), 0.2);
+  fleet.flying = anu;
+  assert.equal(rentOf(fleet), 0);
+  // On the strip: the old Seriema, uncovered, to fly; the Anu is no longer for sale.
+  const strip = parkedOf(2, fleet);
+  assert.equal(strip[0]!.id, 'seriema-velho');
+  assert.equal(strip[0]!.plane, 0);
+  assert.ok(!strip.some((one) => one.id === 'anu'));
+  assert.deepEqual(priceWithTrade(fleet, 'tuiuiu'), { price: 45000 - 9000, traded: anu });
+  buyPlane(fleet, 'tuiuiu');
+  assert.equal(fleet.planes[anu]!.mine, false);
+  assert.deepEqual(readFleet(JSON.parse(JSON.stringify(fleet))), fleet);
+  assert.deepEqual(readFleet(undefined).planes.length, 1);
+});

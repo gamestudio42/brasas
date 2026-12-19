@@ -306,12 +306,18 @@ export interface HangarDeps {
   /** A new part from the shelves, or a rare one ordered: the answer, in words. */
   buyPart?(id: PartId): string;
   /** An owned part on the aircraft (`on`) or to the shelf, by its index. */
-  fitPart?(index: number, on: boolean): void;
+  fitPart?(index: number, on: boolean): string | void;
   /** Seu Ozias opens the scrapyard's part `key` (R$ 100), or it is bought: the answer. */
   checkScrap?(key: string): string;
   buyScrap?(key: string): string;
   /** The strip beside the hangar (game/fleet.ts, parkedOf): the planes on its spots, nearest first. */
-  parked?(): { id: string; name: string; covered: boolean; price: number | null }[];
+  parked?(): { id: string; name: string; covered: boolean; price: number | null; plane?: number; stage?: number; model: string }[];
+  /** The model of the plane of the day (game/fleet.ts): its sprite in the hangar. */
+  model?(): string;
+  /** Flies the fleet's plane `index` today (it comes into the hangar): the answer. */
+  flyPlane?(index: number): string;
+  /** Buys a model off the strip, the trade counted: the answer. */
+  buyPlane?(model: string): string;
 }
 
 /** A date as the notebook writes it: "03/12". */
@@ -410,6 +416,10 @@ export class Hangar {
       for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}.png`, (image) => (this.art.planes[stage] = image));
       // The planes parked on the strip (scripts/hud-geradas.py pista), under the tarp and uncovered.
       for (const id of ['anu', 'seriema-novo', 'tuiuiu']) for (const tarp of ['', '-lona']) load(`hud/pista-${id}${tarp}.png`, (image) => (this.art.people[`pista-${id}${tarp}`] = image));
+      for (let stage = 0; stage < 4; stage += 1) {
+        load(`hud/pista-seriema-velho-${stage}.png`, (image) => (this.art.people[`pista-seriema-velho-${stage}`] = image));
+        for (const id of ['anu', 'tuiuiu']) load(`hud/hangar-${id}-${stage}.png`, (image) => (this.art.people[`hangar-${id}-${stage}`] = image));
+      }
     }
     canvas.addEventListener('pointermove', (event) => {
       const at = this.at(event);
@@ -559,9 +569,15 @@ export class Hangar {
     else if ((place === 'vaga-1' || place === 'vaga-2' || place === 'vaga-3') && deps.parked) {
       const one = deps.parked()[Number(place.slice(-1)) - 1];
       if (one) {
-        this.note = one.covered
-          ? { title: L('DEBAIXO DA LONA', 'UNDER THE TARP'), lines: [L('AINDA NÃO.', 'NOT YET.'), L('SÓ DÁ PARA VER O FEITIO DELE.', 'ONLY ITS SHAPE SHOWS.')] }
-          : { title: one.name, lines: one.price !== null ? [L(`À VENDA: ${reais(one.price)}.`, `FOR SALE: ${reais(one.price)}.`), L('O BILÉ ACERTA A COMPRA NO FERRO-VELHO.', 'BILÉ SETTLES THE SALE AT THE SCRAPYARD.')] : [L('PARADO NA PISTA.', 'PARKED ON THE STRIP.')] };
+        const said = (title: string, words: string): void => {
+          this.note = { title, lines: [words] };
+        };
+        if (one.covered) this.note = { title: L('DEBAIXO DA LONA', 'UNDER THE TARP'), lines: [L('AINDA NÃO.', 'NOT YET.'), L('SÓ DÁ PARA VER O FEITIO DELE.', 'ONLY ITS SHAPE SHOWS.')] };
+        else if (one.plane !== undefined && deps.flyPlane)
+          this.note = { title: one.name, lines: [L('PARADO NA PISTA, PRONTO.', 'PARKED ON THE STRIP, READY.')], action: { label: L('VOAR HOJE', 'FLY TODAY'), run: () => said(one.name, deps.flyPlane!(one.plane!)) } };
+        else if (one.price !== null && deps.buyPlane)
+          this.note = { title: one.name, lines: [L(`À VENDA: ${reais(one.price)}, À VISTA.`, `FOR SALE: ${reais(one.price)}, CASH.`), L('SE JÁ TIVER AVIÃO, ELE ENTRA POR 60% E FICA NA PISTA.', 'A PLANE OF YOURS GOES IN AT 60% AND STAYS ON THE STRIP.')], action: { label: L(`COMPRAR ${reais(one.price)}`, `BUY ${reais(one.price)}`), run: () => said(one.name, deps.buyPlane!(one.model)) } };
+        else this.note = { title: one.name, lines: [L('PARADO NA PISTA.', 'PARKED ON THE STRIP.')] };
       }
     }
     else if (place === 'catalogo' && deps.parts) this.showSheet(this.catalogSheet());
@@ -873,8 +889,8 @@ export class Hangar {
     let said: string;
     if (index >= 0) {
       const on = !view.state.owned[index]!.fitted;
-      deps.fitPart?.(index, on);
-      said = on ? L(`O OZIAS MONTOU: ${partOf(id).name}.`, `OZIAS FITTED IT: ${partOf(id).name}.`) : L(`${partOf(id).name}: NA PRATELEIRA DO HANGAR.`, `${partOf(id).name}: ON THE HANGAR'S SHELF.`);
+      const refused = deps.fitPart?.(index, on);
+      said = refused ? refused : on ? L(`O OZIAS MONTOU: ${partOf(id).name}.`, `OZIAS FITTED IT: ${partOf(id).name}.`) : L(`${partOf(id).name}: NA PRATELEIRA DO HANGAR.`, `${partOf(id).name}: ON THE HANGAR'S SHELF.`);
     } else if (this.pending !== id && deps.money().cash >= partOf(id).price) {
       // A purchase asks twice: one stray click spent half the pocket (QA 0.3.0).
       this.pending = id;
@@ -1255,7 +1271,8 @@ export class Hangar {
       return;
     }
     if (hangar) {
-      const plane = this.art.planes[this.deps.stage()];
+      const model = this.deps.model?.() ?? 'seriema';
+      const plane = model === 'seriema' ? this.art.planes[this.deps.stage()] : this.art.people[`hangar-${model}-${this.deps.stage()}`];
       if (plane) c.drawImage(plane, PLANE.x, PLANE.y);
       else if (this.codeArt) rect(c, PLANE.x + 40, PLANE.y + 80, PLANE.w - 80, 60, '#6a5034');
       for (const { n, read } of this.deps.letters()) drawLetter(c, LETTER_SPOTS[n]!, read);
@@ -1266,7 +1283,7 @@ export class Hangar {
       for (let n = STRIP_SPOTS.length - 1; n >= 0; n -= 1) {
         const one = parked[n];
         const spot = STRIP_SPOTS[n]!;
-        const image = one && this.art.people[`pista-${one.id}${one.covered ? '-lona' : ''}`];
+        const image = one && this.art.people[one.id === 'seriema-velho' ? `pista-seriema-velho-${one.stage ?? 0}` : `pista-${one.id}${one.covered ? '-lona' : ''}`];
         if (!image) continue;
         const w = Math.round(image.width * spot.scale);
         const h = Math.round(image.height * spot.scale);

@@ -76,6 +76,8 @@ export interface OwnedPart {
   fitted: boolean;
   /** The day it went on the aircraft (a part that lasts one season counts from it). */
   since: number;
+  /** The big hopper is built into one plane of the fleet (game/fleet.ts): its index, once fitted. */
+  plane?: number;
 }
 
 export interface PartOrder {
@@ -142,6 +144,7 @@ export function readParts(value: unknown): PartsState {
           known: one.known === true,
           fitted: one.fitted === true,
           since: Number.isFinite(one.since) ? one.since : 1,
+          ...(Number.isInteger(one.plane) ? { plane: one.plane } : {}),
         }))
     : [];
   // One of each kind on the aircraft, whatever the save says.

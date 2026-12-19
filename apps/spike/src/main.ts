@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Aircraft, CameraRig } from './game/aircraft';
 import type { AircraftReading, CameraMode } from './game/aircraft';
 import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
-import { MODEL_IDS, modelOf, parkedOf, stallHornKmh, type ModelId } from './game/fleet';
+import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
@@ -1296,6 +1296,29 @@ function playMorning(then: () => void): boolean {
   return true;
 }
 
+/**
+ * The plane of the day (game/fleet.ts): the one leaving keeps its stage, its
+ * damage and its parts on; the one coming in brings its own.
+ */
+function flyPlane(index: number): string {
+  const fleet = campaign.fleet;
+  const target = fleet.planes[index];
+  if (!target) return '';
+  if (index === fleet.flying) return L('ESTE JÁ É O AVIÃO DE HOJE.', "THIS IS TODAY'S PLANE ALREADY.");
+  if (!aircraft.reading.onGround || !inHangar) return L('SÓ DÁ PARA TROCAR NO HANGAR.', 'YOU CAN ONLY SWAP IN THE HANGAR.');
+  const leaving = fleet.planes[fleet.flying]!;
+  leaving.stage = conservation;
+  leaving.damage = [...aircraft.damage];
+  leaving.fitted = campaign.parts.owned.flatMap((one, n) => (one.fitted ? [n] : []));
+  for (const one of campaign.parts.owned) one.fitted = false;
+  for (const n of target.fitted) if (campaign.parts.owned[n]) campaign.parts.owned[n]!.fitted = true;
+  aircraft.damage = [...target.damage] as Damage[];
+  setConservation(target.stage);
+  fleet.flying = index;
+  campaign.model = target.model;
+  return target.mine ? L('O SEU AVIÃO ENTROU NO HANGAR.', 'YOUR PLANE IS IN THE HANGAR.') : L('O SERIEMA DA AERO BRASA: A DULCE FICA COM 20% DOS CONTRATOS DE HOJE.', "AERO BRASA'S SERIEMA: DULCE KEEPS 20% OF TODAY'S CONTRACTS.");
+}
+
 /** The scrapyard's parts Seu Ozias has opened this visit (game/parts.ts): bought after, the defect is known. */
 const scrapChecked = new Set<string>();
 
@@ -1309,7 +1332,7 @@ function buyPart(id: PartId): string {
     const placed = order(campaign.parts, id, day.number);
     return L(`PEDIDO FEITO. CHEGA DIA ${calendarDate(placed.arrives)}.`, `ORDERED. IT COMES ON ${calendarDate(placed.arrives)}.`);
   }
-  buyNew(campaign.parts, id, day.number);
+  buyNew(campaign.parts, id, day.number).plane = campaign.fleet.flying;
   return L(`O OZIAS MONTOU: ${part.name}.`, `OZIAS FITTED IT: ${part.name}.`);
 }
 
@@ -1412,8 +1435,28 @@ const hangar = new Hangar({
   collect: () => collect(ledger, day.number),
   parts: () => ({ state: campaign.parts, day: day.number, shop: shopOpen(campaign.seen, seasonOf(day.number).season), scrap: scrapOpen(campaign.seen), offers: scrapOffers(campaign.parts, day.number), checked: [...scrapChecked] }),
   buyPart: (id) => buyPart(id),
-  parked: () => parkedOf(seasonOf(day.number).season),
-  fitPart: (index, on) => (on ? fit(campaign.parts, index, day.number) : unfit(campaign.parts, index)),
+  parked: () => parkedOf(seasonOf(day.number).season, campaign.fleet),
+  model: () => campaign.model,
+  flyPlane: (index) => flyPlane(index),
+  buyPlane: (model) => {
+    const id = readModel(model);
+    const { price } = priceWithTrade(campaign.fleet, id);
+    if (ledger.cash < price) return L(`FALTA DINHEIRO: ${reais(price)}.`, `NOT ENOUGH MONEY: ${reais(price)}.`);
+    spend(ledger, day.number, modelOf(id).name, price);
+    const index = buyFleetPlane(campaign.fleet, id);
+    flyPlane(index);
+    return L('É SEU. JÁ ESTÁ NO HANGAR, PRONTO PARA VOAR.', "IT'S YOURS. IT'S IN THE HANGAR, READY TO FLY.");
+  },
+  fitPart: (index, on) => {
+    if (!on) return unfit(campaign.parts, index);
+    // The big hopper stays in the plane it was built into (campanha-longa, 5).
+    const part = campaign.parts.owned[index];
+    if (part?.id === 'tanque-grande') {
+      if (part.plane !== undefined && part.plane !== campaign.fleet.flying) return L('O TANQUE GRANDE FICOU NO OUTRO AVIÃO.', 'THE BIG HOPPER STAYS IN THE OTHER PLANE.');
+      part.plane = campaign.fleet.flying;
+    }
+    fit(campaign.parts, index, day.number);
+  },
   checkScrap: (key) => {
     if (ledger.cash < CHECK_PRICE) return L(`FALTA DINHEIRO: ${reais(CHECK_PRICE)}.`, `NOT ENOUGH MONEY: ${reais(CHECK_PRICE)}.`);
     spend(ledger, day.number, L('O OZIAS OLHOU UMA PEÇA', 'OZIAS CHECKED A PART'), CHECK_PRICE);
@@ -1425,7 +1468,7 @@ const hangar = new Hangar({
     if (!offer) return L('ESSA JÁ FOI.', 'THAT ONE IS GONE.');
     if (ledger.cash < offer.price) return L(`FALTA DINHEIRO: ${reais(offer.price)}.`, `NOT ENOUGH MONEY: ${reais(offer.price)}.`);
     spend(ledger, day.number, L(`${partOf(offer.id).name} USADA`, `USED ${partOf(offer.id).name}`), offer.price);
-    buyUsed(campaign.parts, offer, day.number, scrapChecked.has(key));
+    buyUsed(campaign.parts, offer, day.number, scrapChecked.has(key)).plane = campaign.fleet.flying;
     return L(`O OZIAS MONTOU: ${partOf(offer.id).name}.`, `OZIAS FITTED IT: ${partOf(offer.id).name}.`);
   },
   eat: (kind = 'simples') => {
@@ -2824,7 +2867,8 @@ function updateWorld(dt: number): void {
     contractDone = true;
     const counted = contractPay(spray.contractHectares, spray.coverage, overlapCounted(spray.overlap, campaign.boost), spray.sensitiveCells, serviceNow().rate);
     // Last night's plate of the day (game/meals.ts): a sharp eye, smooth talk.
-    const pay = { quality: counted.quality, payment: paymentWith(counted.payment, campaign.boost) };
+    // Flying Aero Brasa's plane once he has his own (game/fleet.ts): Dona Dulce keeps 20%.
+    const pay = { quality: counted.quality, payment: Math.round(paymentWith(counted.payment, campaign.boost) * (1 - rentOf(campaign.fleet))) };
     // The test plot pays nothing and is no order of the round: the tutorial says what comes next.
     const testPlot = contractIndex === TEST_CONTRACT;
     // What the toast says came in: Seu Arlindo's part only, the rest in kind (QA 0.3.0).

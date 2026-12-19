@@ -617,7 +617,26 @@ def strip() -> None:
         parked(tarps[n]).save(OUT / f'pista-{key}-lona.png', optimize=True)
         new = quarters(GEN / f'{sheet}.png')[3] if sheet else quarters(ART / 'aviao-4-fases-ref.png')[3]
         parked(new).save(OUT / f'pista-{key}.png', optimize=True)
-    print('strip: the scene and', len(PARKED) * 2, 'planes')
+    # Dona Dulce's old Seriema, parked once he flies his own: in its stage.
+    for stage, quad in enumerate(quarters(ART / 'aviao-4-fases-ref.png')):
+        parked(quad).save(OUT / f'pista-seriema-velho-{stage}.png', optimize=True)
+    # In the hangar, the plane of the day in its 4 stages: the Anu and the Tuiuiu at the Seriema's scale
+    # there (hangar-aviao-N.png, fitted into 320 x 180), so the small one stands small.
+    ref = quarters(ART / 'aviao-4-fases-ref.png')[3]
+    box = hangar.keyed(ref).getchannel('A').point(lambda a: 255 if a > 0 else 0).getbbox()
+    scale = min(hangar.PLANE[0] / (box[2] - box[0]), hangar.PLANE[1] / (box[3] - box[1]))
+    ink = min(paleta.palette(), key=sum)
+    for key in ('anu', 'tuiuiu'):
+        for stage, quad in enumerate(quarters(GEN / f'{PARKED[key][0]}.png')):
+            sprite = hangar.keyed(quad)
+            sprite = sprite.crop(sprite.getchannel('A').point(lambda a: 255 if a > 0 else 0).getbbox())
+            k = min(scale, hangar.PLANE[0] / sprite.width, hangar.PLANE[1] / sprite.height)
+            small = sprite.resize((max(1, round(sprite.width * k)), max(1, round(sprite.height * k))), Image.Resampling.BOX)
+            small.putalpha(small.getchannel('A').point(lambda a: 255 if a > 170 else 0))
+            canvas = Image.new('RGBA', hangar.PLANE, (0, 0, 0, 0))
+            canvas.paste(small, ((hangar.PLANE[0] - small.width) // 2, hangar.PLANE[1] - small.height), small)
+            hangar.cleaned(paleta.lock(canvas), quad.getpixel((2, 2)), ink).save(OUT / f'hangar-{key}-{stage}.png', optimize=True)
+    print('strip: the scene and', len(PARKED) * 2, 'planes; the Anu and the Tuiuiu in the hangar')
 
 
 def scenes() -> None:
