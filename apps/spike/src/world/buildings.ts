@@ -104,6 +104,11 @@ export const FARM_YARD: readonly BuildingPlace[] = [
   // Capitão Vidal's (−1.75, −1.03), west of the river.
   { name: 'farmhouse', x: 1750, z: -1030, rotation: -1.2 },
   { name: 'barn', x: 1720, z: -1060, rotation: 0.4 },
+  // Seu Takeda's (−0.16, −0.495): a small house in the middle of the horta.
+  { name: 'farmhouse', x: 160, z: -495, rotation: 0.2 },
+  // Santa Clara (−1.45, 1.805), the Mouras': the sede beside its own strip, and the hangar-barn.
+  { name: 'casa-sede', x: 1450, z: 1805, rotation: 1.57 },
+  { name: 'barn', x: 1490, z: 1830, rotation: 1.4 },
 ];
 
 /** What a working yard has around the buildings. */

@@ -10,7 +10,8 @@
  *
  * Indexes are CONTRACTS' (world/map-mvp.ts): 0 Kaminski T1, 1 Kaminski T2 e T3,
  * 2 São Bento pasto, 3 Beira-Rio arroz, 4 Chapadão F1 a F3, 5 Boa Esperança milho (act 2:
- * main.ts puts it on the board only once Seu Arlindo has phoned).
+ * main.ts puts it on the board only once Seu Arlindo has phoned), 6 Schultz, 7 Vidal,
+ * 8 Takeda, 9 Santa Clara.
  *
  * Pure: no Three, no DOM. The tests read it.
  */
@@ -80,6 +81,20 @@ const ORDERS: Record<number, Record<number, Service>> = {
   6: { ...SOY },
   // Capitão Vidal's soy, in his emergency (screen 19): the stink bug in February and March.
   7: { 1: SOY[1]!, 2: SOY[2]!, 3: SOY[3]! },
+  // Seu Takeda's tomato (act 3, 3 stars): the dry-season crop of the colônia, March to October, so he
+  // asks in the off-season too. Small plots by the horta: it pays well for the precision (main.ts).
+  8: {
+    3: { product: L('FUNGICIDA (REQUEIMA)', 'FUNGICIDE (LATE BLIGHT)'), rate: 1.3 },
+    4: { product: L('FUNGICIDA (REQUEIMA)', 'FUNGICIDE (LATE BLIGHT)'), rate: 1.3 },
+    5: { product: L('INSETICIDA (TRAÇA)', 'INSECTICIDE (TOMATO MOTH)'), rate: 1.3 },
+    6: { product: L('INSETICIDA (MOSCA-BRANCA)', 'INSECTICIDE (WHITEFLY)'), rate: 1.3 },
+    7: { product: L('INSETICIDA (TRAÇA)', 'INSECTICIDE (TOMATO MOTH)'), rate: 1.3 },
+    8: { product: L('FUNGICIDA (PINTA-PRETA)', 'FUNGICIDE (EARLY BLIGHT)'), rate: 1.3 },
+    9: { product: L('FUNGICIDA (PINTA-PRETA)', 'FUNGICIDE (EARLY BLIGHT)'), rate: 1.3 },
+    10: { product: L('INSETICIDA (TRAÇA)', 'INSECTICIDE (TOMATO MOTH)'), rate: 1.3 },
+  },
+  // The Mouras' soy (act 3, 4 stars), far up on the chapada: the high season, a quarter more for the trip.
+  9: Object.fromEntries([10, 11, 12, 1, 2, 3].map((month) => [month, { ...SOY[month]!, rate: SOY[month]!.rate * 1.25 }])),
 };
 
 /** The service contract `index` asks for in `month` (1..12), or null when the farm has nothing then. */

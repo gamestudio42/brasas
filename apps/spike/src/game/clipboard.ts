@@ -27,6 +27,7 @@ import { KEY_ACTIONS, bindable, keyName } from './keys';
 import { KNOB, MARK, SWITCH, SQUARE, TAPE, WIDE_H, onSheet, penMark, slider, squareButton, switchButton, tape, wideButton, wideFor, icon, type ButtonState, type IconName } from './ui-sheet';
 import { L } from './lang.ts';
 import { bandText, type Difficulty } from './drift';
+import { starRow } from './reputation.ts';
 
 export type ClipboardTab = 'os' | 'mapa' | 'contas' | 'piloto' | 'menu' | 'salvar';
 type MenuPage = 'video' | 'som' | 'controles' | 'teclas';
@@ -138,6 +139,8 @@ export interface ClipboardDeps {
   pilot(): { licence: boolean; name: string; registration: string; hours: string; aircraft: string; stage: number; day: number; date: string; born: number; issued: number };
   /** The hiring test skipped (PILOTO, before the licence): Dona Dulce hands it over at the base. */
   skipTest?(): void;
+  /** The name in town, for CONTAS: its points (game/reputation.ts). */
+  name?(): number;
   /** The money, for CONTAS. */
   ledger(): Ledger;
   /** What the contract pays done well, and at the coverage so far. */
@@ -751,6 +754,11 @@ export class Clipboard {
     for (const [label, value, colour] of totals) {
       drawText(c, label, x, y, INK);
       drawText(c, reais(value), right, y, colour, 'right');
+      y += 11;
+    }
+    if (this.deps.name) {
+      drawText(c, L('NOME NA PRAÇA', 'NAME IN TOWN'), x, y, INK);
+      drawText(c, starRow(this.deps.name()), right, y, '#a8741a', 'right');
       y += 11;
     }
     y += 4;

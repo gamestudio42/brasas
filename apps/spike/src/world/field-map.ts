@@ -30,6 +30,7 @@ import {
   RICE_QUADRAS,
   ROADS,
   SENSITIVE_REACH,
+  SENSITIVE_PATCHES,
   SENSITIVE_STRIP,
   TAIPA_EVERY,
   insidePoints,
@@ -151,16 +152,16 @@ export function buildFieldMap(): FieldMap {
     }
   }
 
-  // The protected strip between the rice and the river.
-  {
-    const xs = SENSITIVE_STRIP.map((p) => p.x);
-    const zs = SENSITIVE_STRIP.map((p) => p.z);
+  // The protected strip between the rice and the river, and Seu Takeda's horta.
+  for (const patch of [SENSITIVE_STRIP, ...SENSITIVE_PATCHES]) {
+    const xs = patch.map((p) => p.x);
+    const zs = patch.map((p) => p.z);
     const [ix0, ix1] = cellRange(Math.min(...xs), Math.max(...xs));
     const [iz0, iz1] = cellRange(Math.min(...zs), Math.max(...zs));
     for (let iz = iz0; iz <= iz1; iz += 1) {
       for (let ix = ix0; ix <= ix1; ix += 1) {
         const at = iz * size + ix;
-        if (talhoes[at] === 0 && insidePoints(SENSITIVE_STRIP, centre(ix), centre(iz))) talhoes[at] = SENSITIVE;
+        if (talhoes[at] === 0 && insidePoints(patch, centre(ix), centre(iz))) talhoes[at] = SENSITIVE;
       }
     }
   }

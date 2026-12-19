@@ -35,7 +35,7 @@ test('the rim passes through the given points', () => {
 test('every contract names fields that exist, and every contract field is in a contract', () => {
   const keys = new Set(CONTRACT_FIELDS.map(fieldKey));
   assert.equal(keys.size, CONTRACT_FIELDS.length, 'field keys are unique');
-  assert.equal(CONTRACTS.length, 9, 'eight on the board (Boa Esperança, Schultz and Vidal come later) and the hiring test');
+  assert.equal(CONTRACTS.length, 11, 'ten on the board (Boa Esperança, Schultz, Vidal, Takeda and Santa Clara come later) and the hiring test');
   const named = new Set<string>();
   for (const contract of CONTRACTS) {
     for (const key of contract.fields) {

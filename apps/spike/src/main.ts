@@ -3,6 +3,7 @@ import { Aircraft, CameraRig } from './game/aircraft';
 import type { AircraftReading, CameraMode } from './game/aircraft';
 import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
 import { FireView } from './game/fire-view';
+import { afterAbandoned, afterContract, afterMission, farmsCalling, halfDone, starRow, starsOf } from './game/reputation';
 import { REMEDIO_MINUTES, burningCount, missionsOn, newFire, stepFire, wet, type Fire, type MissionKind } from './game/missions';
 import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
@@ -667,6 +668,7 @@ const clipboard = new Clipboard({
   sketch: () => cockpit.sketchImage(),
   stamp: () => cockpit.stampImage,
   ledger: () => ledger,
+  name: () => campaign.name,
   pay: () => ({
     // In money: Seu Arlindo's order says his 60% (QA 0.3.0).
     full: Math.round(paymentWith(contractPay(spray.contractHectares, 1, 0, 0, serviceNow().rate).payment, campaign.boost) * cashShare(contractIndex)),
@@ -1356,6 +1358,18 @@ function partsMorning(): void {
     // The side missions on the bar's board today (game/missions.ts).
     ...missionsOn(day.number).map((offer) => L(`RECADO NO BAR: ${offer.title}`, `NOTE AT THE BAR: ${offer.title}`)),
   );
+  // The name in town (game/reputation.ts): the better farms phone once it is known.
+  if (campaign.licence && !freeMode) {
+    const called = campaign.milestones.filter((key) => key.endsWith('-ligou')).map((key) => key.slice(0, -'-ligou'.length));
+    for (const farm of farmsCalling(campaign.name, seasonOf(day.number).season, called)) {
+      campaign.milestones.push(`${farm}-ligou`);
+      morningNews.push(
+        farm === 'takeda'
+          ? L('ROSÁLIA: O SEU TAKEDA LIGOU. A COLÔNIA DO TOMATE QUER SERVIÇO FINO, PERTO DA HORTA.', 'ROSÁLIA: SEU TAKEDA CALLED. THE TOMATO COLÔNIA WANTS FINE WORK, BY THE HORTA.')
+          : L('ROSÁLIA: OS MOURA LIGARAM. SANTA CLARA É LONGE, NO CHAPADÃO: TEM PISTA LÁ, CURTINHA.', 'ROSÁLIA: THE MOURAS CALLED. SANTA CLARA IS FAR, ON THE CHAPADA: IT HAS A STRIP, A SHORT ONE.'),
+      );
+    }
+  }
 }
 
 /** The side mission taken today (game/missions.ts): the parcel's deadline, the fire. Not kept in the save: a day's job. */
@@ -1381,6 +1395,7 @@ const clockOf = (minutes: number): string => `${String(Math.floor(minutes / 60))
 /** A mission done or lost: the pay owed by whoever asked (the co-op pays it in), the line said. */
 function endMission(done: boolean, line: string): void {
   if (!mission) return;
+  if (!freeMode) campaign.name = afterMission(campaign.name, done);
   if (done) {
     owe(ledger, line, mission.pay);
     campaign.milestones.push(`missao-${mission.kind}-${day.number}`);
@@ -1435,6 +1450,11 @@ function nextDay(): void {
   const kept = cutCoverage(spray.doses, GRID_SIZE, box.ix0, box.iz0, box.w, box.h);
   spray.restore((visit) => pasteCoverage(kept, GRID_SIZE, visit), { inside: spray.insideCells, outside: spray.outsideCells, sensitive: spray.sensitiveCells });
   sprayEffects.clear();
+  // An order left half done when its farm stopped asking for it: the name in town drops (game/reputation.ts).
+  if (!testing && !freeMode && campaign.licence && contractIndex !== TEST_CONTRACT && !campaign.done.includes(contractIndex) && halfDone(spray.coverage) && !openOrder(contractIndex)) {
+    campaign.name = afterAbandoned(campaign.name);
+    morningNews.push(L(`O.S. LARGADA PELA METADE: ${CONTRACTS[contractIndex]!.name.toUpperCase()}. A PRAÇA COMENTA.`, `ORDER LEFT HALF DONE: ${CONTRACTS[contractIndex]!.name.toUpperCase()}. THE TOWN TALKS.`));
+  }
   startDay();
   // Each morning the game saves itself: closing the window loses at most a day (not in the free mode).
   if (!freeMode) writeAuto(storage, dayState());
@@ -1867,6 +1887,9 @@ let contractDone = false;
 const BOA_ESPERANCA = CONTRACTS.findIndex((contract) => contract.fields.includes('boaesperanca/milho'));
 const SCHULTZ = CONTRACTS.findIndex((contract) => contract.fields.includes('schultz/soja'));
 const VIDAL = CONTRACTS.findIndex((contract) => contract.fields.includes('vidal/soja'));
+/** Act 3's farms: they phone when the name in town is known (game/reputation.ts). */
+const TAKEDA = CONTRACTS.findIndex((contract) => contract.fields.includes('takeda/T1'));
+const SANTA_CLARA = CONTRACTS.findIndex((contract) => contract.fields.includes('santaclara/A'));
 /** The share of contract `index`'s pay that comes in money: Seu Arlindo pays 60%, the rest in kind (screen 14). */
 function cashShare(index: number): number {
   return index === BOA_ESPERANCA ? 0.6 : 1;
@@ -1877,6 +1900,8 @@ function openOrder(index: number): boolean {
   // Dona Ingrid's from screen 15, gone for the season after a poor job; Vidal's from his emergency (screen 19).
   if (index === SCHULTZ && (!farmOpen('schultz', campaign.seen) || campaign.milestones.includes(`ingrid-saiu-${seasonOf(day.number).season}`))) return false;
   if (index === VIDAL && (!farmOpen('vidal', campaign.seen) || campaign.milestones.includes('vidal-ajudado'))) return false;
+  if (index === TAKEDA && !campaign.milestones.includes('takeda-ligou')) return false;
+  if (index === SANTA_CLARA && !campaign.milestones.includes('santaclara-ligou')) return false;
   return onBoard(index, gameDate(day.number).month);
 }
 /** The contract flown done: back at the base, the next work order takes its place (game/campaign.ts). */
@@ -2973,7 +2998,24 @@ function updateWorld(dt: number): void {
     // Flying Aero Brasa's plane once he has his own (game/fleet.ts): Dona Dulce keeps 20%.
     // Dona Ingrid (campanha-longa, 3): 30% more done to 95%; under 80%, she calls no more this season.
     const ingrid = contractIndex === SCHULTZ && !testing ? (counted.quality >= 0.95 ? 1.3 : 1) : 1;
-    const pay = { quality: counted.quality, payment: Math.round(paymentWith(counted.payment, campaign.boost) * ingrid * (1 - rentOf(campaign.fleet))) };
+    // Seu Takeda: 40% more when nothing fell on the horta and the plots are done to 90%.
+    const fine = contractIndex === TAKEDA && !testing && spray.sensitiveCells === 0 && counted.quality >= 0.9;
+    const takeda = fine ? 1.4 : 1;
+    const pay = { quality: counted.quality, payment: Math.round(paymentWith(counted.payment, campaign.boost) * ingrid * takeda * (1 - rentOf(campaign.fleet))) };
+    if (contractIndex === TAKEDA && !testing) {
+      cockpit.toast(
+        fine
+          ? L('SEU TAKEDA: SERVIÇO FINO, A HORTA NEM SENTIU. PAGA 40% A MAIS.', 'SEU TAKEDA: FINE WORK, THE HORTA NEVER FELT IT. 40% MORE.')
+          : L('SEU TAKEDA: PAGA O COMBINADO. MAS A HORTA SENTIU O CHEIRO.', 'SEU TAKEDA: PAYS WHAT WAS AGREED. BUT THE HORTA SMELLED IT.'),
+        8,
+      );
+    }
+    // The name in town rises with clean work (game/reputation.ts); the hiring test is no order.
+    if (!testing && contractIndex !== TEST_CONTRACT && !freeMode) {
+      const before = starsOf(campaign.name);
+      campaign.name = afterContract(campaign.name, counted.quality);
+      if (starsOf(campaign.name) > before) cockpit.toast(L(`NOME NA PRAÇA: ${starRow(campaign.name)}`, `NAME IN TOWN: ${starRow(campaign.name)}`), 8);
+    }
     if (contractIndex === SCHULTZ && !testing) {
       if (counted.quality >= 0.95 && !campaign.milestones.includes('ingrid-boa')) campaign.milestones.push('ingrid-boa');
       if (counted.quality < 0.8) {
@@ -3855,6 +3897,11 @@ if (DEV_TOOLS) Object.assign(window, {
       if (id && MODEL_IDS.includes(id)) campaign.model = id;
       const spec = modelOf(campaign.model);
       return { id: spec.id, name: spec.name, envelope: spec.envelope, tank: spec.tank, swath: spec.swath, fuel: spec.fuel };
+    },
+    /** The name in town (game/reputation.ts): set its points; the farms it opens phone next morning. */
+    nome: (points?: number) => {
+      if (typeof points === 'number' && Number.isFinite(points)) campaign.name = Math.max(0, Math.min(100, points));
+      return { points: campaign.name, stars: starRow(campaign.name), called: campaign.milestones.filter((key) => key.endsWith('-ligou')) };
     },
     parts: (set?: { give?: PartId; open?: boolean }) => {
       if (set?.open) markSeen(campaign, [10]);

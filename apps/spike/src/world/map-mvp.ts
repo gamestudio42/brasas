@@ -195,6 +195,15 @@ export const SENSITIVE_STRIP: readonly Point[] = path([
 ]);
 
 /**
+ * Seu Takeda's colônia (0.5): the horta between his tomato plots and the yard
+ * round his house. Product landing there is a fault, like the river's margin.
+ */
+export const SENSITIVE_PATCHES: readonly (readonly Point[])[] = [
+  path([[-0.15, -0.7], [-0.11, -0.7], [-0.11, -0.58], [-0.15, -0.58]]),
+  path([[-0.21, -0.54], [-0.11, -0.54], [-0.11, -0.45], [-0.21, -0.45]]),
+];
+
+/**
  * Every painted patch. The strips, the town and the yards come first, so
  * nothing grows on them; then the talhões; then the woods.
  */
@@ -224,6 +233,12 @@ export const FIELDS: readonly FieldPolygon[] = [
   rect(FIELD_SOIL, 1.8, 1.92, -0.7, -0.58),
   rect(FIELD_SOIL, 0.92, 1.02, 0.24, 0.32),
   rect(FIELD_SOIL, -1.8, -1.7, -1.08, -0.98),
+  // Seu Takeda's horta, between his plots and round his house (SENSITIVE_PATCHES), and the Mouras' yard.
+  rect(FIELD_SOIL, -0.15, -0.11, -0.7, -0.58),
+  rect(FIELD_SOIL, -0.21, -0.11, -0.54, -0.45),
+  rect(FIELD_SOIL, -1.52, -1.38, 1.76, 1.85),
+  // Santa Clara's own strip, 320 m of red earth between its two fields: a short landing, up on the chapada.
+  rect(FIELD_STRIP, -1.95, -1.63, 1.788, 1.812),
   // Kaminski: three of soy, the third on the contour. T1, the first contract,
   // is 400 × 190 m: ten passes of the 19 m swath, about six minutes with the
   // turns (measured with __brasas.sprayRun). T2 and T3 are the second, larger.
@@ -282,6 +297,14 @@ export const FIELDS: readonly FieldPolygon[] = [
   // first capão, 400 × 250 m; and Capitão Vidal's own soy, west of the river, 350 × 300 m.
   rect(FIELD_SOY, 0.65, 1.05, -0.05, 0.2, 'schultz', 'soja'),
   rect(FIELD_SOY, -1.95, -1.6, -1.45, -1.15, 'vidal', 'soja'),
+  // Act 3 (0.5): Seu Takeda's colônia, three small tomato plots by the town, close to the horta and the
+  // house (SENSITIVE_PATCHES); and the Mouras' Santa Clara, two big fields on the chapada's far west,
+  // 850 × 300 m and 850 × 250 m, the farthest from the hangar, with a strip of its own between them.
+  rect(FIELD_SOY, -0.27, -0.15, -0.7, -0.58, 'takeda', 'T1'),
+  rect(FIELD_SOY, -0.11, -0.03, -0.7, -0.56, 'takeda', 'T2'),
+  rect(FIELD_SOY, -0.25, -0.03, -0.44, -0.37, 'takeda', 'T3'),
+  rect(FIELD_SOY, -2.15, -1.3, 1.4, 1.7, 'santaclara', 'A'),
+  rect(FIELD_SOY, -2.15, -1.3, 1.9, 2.15, 'santaclara', 'B'),
   // The capões.
   field(FIELD_MATA, [
     [0.15, 0.25],
@@ -320,6 +343,9 @@ export const CONTRACTS: readonly { name: string; fields: readonly string[] }[] =
   // Dona Ingrid's, from screen 15; Capitão Vidal's, in his emergency (screen 19).
   { name: L('Schultz · soja', 'Schultz · soy'), fields: ['schultz/soja'] },
   { name: L('Vidal · soja', 'Vidal · soy'), fields: ['vidal/soja'] },
+  // Act 3, by the name in town (game/reputation.ts): Seu Takeda at 3 stars, the Mouras at 4.
+  { name: L('Takeda · tomate', 'Takeda · tomato'), fields: ['takeda/T1', 'takeda/T2', 'takeda/T3'] },
+  { name: 'Santa Clara · soja', fields: ['santaclara/A', 'santaclara/B'] },
   // The hiring test's plot: last, off the board (BOARD_CONTRACTS), paying nothing.
   { name: L('Aero Brasa · teste', 'Aero Brasa · test'), fields: ['aerobrasa/teste'] },
 ];
@@ -439,6 +465,7 @@ export const BRIDGE = km(-1.3, -1.03);
 export const STRIPS: readonly { from: Point; to: Point; half: number; name: string }[] = [
   { name: 'Aero Brasa', from: km(-0.45, -1.4), to: km(0.2, -1.4), half: 15 },
   { name: 'Chapadão', from: km(-0.86, 1.645), to: km(-0.58, 1.645), half: 15 },
+  { name: 'Santa Clara', from: km(-1.95, 1.8), to: km(-1.63, 1.8), half: 12 },
 ];
 export const HANGAR = km(-0.5, -1.42);
 /** The apron before the hangar: the wheels roll there as on the strip. */
@@ -457,6 +484,8 @@ export const SEDES: readonly { name: string; at: Point }[] = [
   { name: 'Boa Esperança', at: km(1.86, -0.64) },
   { name: 'Schultz', at: km(0.97, 0.28) },
   { name: 'Vidal', at: km(-1.75, -1.03) },
+  { name: 'Takeda', at: km(-0.16, -0.495) },
+  { name: 'Santa Clara', at: km(-1.45, 1.805) },
 ];
 
 // ---------------------------------------------------------------------------

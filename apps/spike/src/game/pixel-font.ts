@@ -65,6 +65,9 @@ const G: Record<string, readonly string[]> = {
   "'": ['#', '#', ' ', ' ', ' ', ' ', ' '],
   '>': ['#   ', ' #  ', '  # ', '   #', '  # ', ' #  ', '#   '],
   '<': ['   #', '  # ', ' #  ', '#   ', ' #  ', '  # ', '   #'],
+  // The stars of the name in town (game/reputation.ts): one earned, one still to earn.
+  '★': ['  #  ', '  #  ', '#####', ' ### ', ' ### ', '## ##', '#   #'],
+  '☆': ['  #  ', ' # # ', '## ##', ' #  #', ' # # ', '## ##', '#   #'],
 };
 
 /** The marks over a capital, two rows, centred on a 5-wide letter. */
