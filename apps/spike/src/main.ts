@@ -2159,7 +2159,7 @@ canvas.addEventListener('click', (event) => {
     }
   }
   if (aircraft.elastic) aircraft.releaseElastic();
-  if (!mouseFlying()) void canvas.requestPointerLock();
+  if (!mouseFlying()) void canvas.requestPointerLock()?.catch?.(() => undefined);
 });
 
 canvas.addEventListener('wheel', (event) => {
