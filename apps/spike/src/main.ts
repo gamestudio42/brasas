@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Aircraft, CameraRig } from './game/aircraft';
 import type { AircraftReading, CameraMode } from './game/aircraft';
 import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
-import { MODEL_IDS, modelOf, stallHornKmh, type ModelId } from './game/fleet';
+import { MODEL_IDS, modelOf, parkedOf, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
@@ -1323,6 +1323,8 @@ function partsMorning(): void {
     ...news.came.map((id) => L(`CHEGOU DE ÔNIBUS: ${partOf(id).name}`, `CAME ON THE BUS: ${partOf(id).name}`)),
     ...news.broke.map((id) => L(`PEÇA USADA ACABOU: ${partOf(id).name}`, `USED PART WORN OUT: ${partOf(id).name}`)),
     ...failingToday(campaign.parts, day.number).map((name) => L(`PEÇA USADA FALHOU HOJE: ${name}`, `USED PART FAILED TODAY: ${name}`)),
+    // The second season's first morning: the Anu's tarp comes off (game/fleet.ts, parkedOf).
+    ...(day.number === seasonStart(2) ? [L('O BILÉ: O ANU 150 ESTÁ À VENDA, NA PISTA', 'BILÉ: THE ANU 150 IS FOR SALE, ON THE STRIP')] : []),
   );
 }
 
@@ -1410,6 +1412,7 @@ const hangar = new Hangar({
   collect: () => collect(ledger, day.number),
   parts: () => ({ state: campaign.parts, day: day.number, shop: shopOpen(campaign.seen, seasonOf(day.number).season), scrap: scrapOpen(campaign.seen), offers: scrapOffers(campaign.parts, day.number), checked: [...scrapChecked] }),
   buyPart: (id) => buyPart(id),
+  parked: () => parkedOf(seasonOf(day.number).season),
   fitPart: (index, on) => (on ? fit(campaign.parts, index, day.number) : unfit(campaign.parts, index)),
   checkScrap: (key) => {
     if (ledger.cash < CHECK_PRICE) return L(`FALTA DINHEIRO: ${reais(CHECK_PRICE)}.`, `NOT ENOUGH MONEY: ${reais(CHECK_PRICE)}.`);

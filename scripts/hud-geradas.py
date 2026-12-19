@@ -583,6 +583,43 @@ def parts() -> None:
     print('parts:', len(ICONS), 'icons,', 'yard sky to row', edge)
 
 
+# The strip beside the hangar (LOTE-18-12 P1, P2): the scene, and each plane parked on it, under its
+# tarp (avioes lona.png: the Anu top left, the Tuiuiu top right, the Seriema bottom left) and uncovered
+# (the new one of its 4-stage sheet, bottom right). Every quarter at one scale, so the planes keep
+# their sizes; each set on its wheels at the bottom centre of 320 x 180. public/hud/pista*.png.
+PARKED = {'anu': ('anu 4 fases', 0), 'tuiuiu': ('tuiuiu 4 fases', 1), 'seriema-novo': (None, 2)}
+
+
+def quarters(path: Path) -> list[Image.Image]:
+    image = Image.open(path).convert('RGB')
+    hw, hh = image.width // 2, image.height // 2
+    return [image.crop((qx * hw, qy * hh, (qx + 1) * hw, (qy + 1) * hh)) for qy in (0, 1) for qx in (0, 1)]
+
+
+def parked(quad: Image.Image) -> Image.Image:
+    sprite = hangar.keyed(quad)
+    scale = hangar.PLANE[0] / quad.width
+    small = sprite.resize((round(quad.width * scale), round(quad.height * scale)), Image.Resampling.BOX)
+    small.putalpha(small.getchannel('A').point(lambda a: 255 if a > 170 else 0))
+    box = small.getchannel('A').getbbox()
+    small = small.crop(box)
+    canvas = Image.new('RGBA', hangar.PLANE, (0, 0, 0, 0))
+    canvas.paste(small, ((hangar.PLANE[0] - small.width) // 2, hangar.PLANE[1] - small.height), small)
+    ink = min(paleta.palette(), key=sum)
+    return hangar.cleaned(paleta.lock(canvas), quad.getpixel((2, 2)), ink)
+
+
+def strip() -> None:
+    scene = Image.open(GEN / 'lugar pista.png').convert('RGB').resize(SIZE, Image.Resampling.BOX)
+    paleta.lock(scene).save(OUT / 'pista.png', optimize=True)
+    tarps = quarters(GEN / 'avioes lona.png')
+    for key, (sheet, n) in PARKED.items():
+        parked(tarps[n]).save(OUT / f'pista-{key}-lona.png', optimize=True)
+        new = quarters(GEN / f'{sheet}.png')[3] if sheet else quarters(ART / 'aviao-4-fases-ref.png')[3]
+        parked(new).save(OUT / f'pista-{key}.png', optimize=True)
+    print('strip: the scene and', len(PARKED) * 2, 'planes')
+
+
 def scenes() -> None:
     shutil.copyfile(GEN / 'hangar.png', ART / 'hangar-original.png')
     shutil.copyfile(GEN / 'bar sem mesa.png', ART / 'bar-original.png')
@@ -606,6 +643,9 @@ if __name__ == '__main__':
             on_magenta(sheet_of(faces)).save(folder / f'{who}.png', optimize=True)
             print(who, len(faces), 'faces')
         raise SystemExit
+    if sys.argv[1:] == ['pista']:
+        strip()
+        raise SystemExit
     if sys.argv[1:] == ['pecas']:
         parts()
         raise SystemExit
@@ -618,6 +658,7 @@ if __name__ == '__main__':
     pictures(LETTERS, 'cartas', 'carta-{}.png')
     places()
     parts()
+    strip()
     events()
     boards()
     scenes()

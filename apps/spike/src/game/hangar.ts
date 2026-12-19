@@ -47,8 +47,8 @@ export interface Reading {
 export const HANGAR_W = 640;
 export const HANGAR_H = 360;
 
-export type SceneName = 'hangar' | 'vila' | 'pecas' | 'bar' | 'coop' | 'casa';
-type Inside = 'pecas' | 'bar' | 'coop' | 'casa';
+export type SceneName = 'hangar' | 'vila' | 'pecas' | 'bar' | 'coop' | 'casa' | 'pista';
+type Inside = 'pecas' | 'bar' | 'coop' | 'casa' | 'pista';
 export type HangarPlace =
   | 'bancada' | 'quadro' | 'radio' | 'tambores' | 'portao' | 'caderneta' | 'calendario' | 'gato' | 'vila'
   | 'hangar' | 'pecas' | 'bar' | 'cooperativa' | 'casa' | 'igreja'
@@ -57,6 +57,7 @@ export type HangarPlace =
   | 'assinar' | 'mapa' | 'pagamento' | 'historico'
   | 'jantar' | 'dormir' | 'album' | 'cozinhar' | 'previsao'
   | 'vendedor' | 'dono' | 'atendente'
+  | 'pista' | 'vaga-1' | 'vaga-2' | 'vaga-3'
   | 'carta-1' | 'carta-2' | 'carta-3' | 'carta-4' | 'carta-5';
 
 /** Dona Dulce's letters, found in the hangar one a chapter (game/story.ts): where each lies. */
@@ -85,7 +86,8 @@ export const HANGAR_PLACES: readonly Place[] = [
   { id: 'caderneta', label: L('SALVAR', 'SAVE'), x: 150, y: 141, w: 29, h: 38 },
   { id: 'bancada', label: L('CONSERTOS', 'REPAIRS'), x: 6, y: 148, w: 124, h: 92 },
   { id: 'radio', label: L('RÁDIO: MÚSICA', 'RADIO: MUSIC'), x: 300, y: 58, w: 106, h: 50 },
-  { id: 'portao', label: L('VOAR', 'FLY'), x: 420, y: 46, w: 136, h: 166 },
+  { id: 'portao', label: L('VOAR', 'FLY'), x: 420, y: 46, w: 136, h: 110 },
+  { id: 'pista', label: L('PISTA: OS AVIÕES', 'STRIP: THE PLANES'), x: 420, y: 156, w: 136, h: 56 },
   { id: 'tambores', label: L('ENCHER', 'REFILL'), x: 448, y: 212, w: 156, h: 124 },
   { id: 'gato', label: L('GATO', 'CAT'), x: 8, y: 260, w: 58, h: 32 },
   { id: 'vila', label: L('IR PARA A VILA', 'GO TO TOWN'), x: 564, y: 84, w: 72, h: 130 },
@@ -153,6 +155,13 @@ export const INSIDE_PLACES: Record<Inside, readonly Place[]> = {
     { id: 'radio', label: L('RÁDIO: MÚSICA', 'RADIO: MUSIC'), x: 384, y: 53, w: 57, h: 31 },
     { id: 'sair', label: L('SAIR PARA A VILA', 'OUT TO TOWN'), x: 260, y: 100, w: 89, h: 167 },
   ],
+  // The strip beside the hangar (public/hud/pista.png): the hangar's door, and the three spots, nearest first.
+  pista: [
+    { id: 'hangar', label: L('VOLTAR AO HANGAR', 'BACK TO THE HANGAR'), x: 76, y: 74, w: 128, h: 140 },
+    { id: 'vaga-1', label: L('VAGA 1', 'SPOT 1'), x: 330, y: 200, w: 270, h: 104 },
+    { id: 'vaga-2', label: L('VAGA 2', 'SPOT 2'), x: 330, y: 172, w: 160, h: 54 },
+    { id: 'vaga-3', label: L('VAGA 3', 'SPOT 3'), x: 300, y: 146, w: 150, h: 40 },
+  ],
 };
 
 /** The people, where each stands in its scene (its feet behind the counter). */
@@ -166,6 +175,7 @@ const PEOPLE: Record<Inside, { file: string; x: number; y: number; breathe: bool
   ],
   coop: [{ file: 'atendente', x: 266, y: 172, breathe: true }],
   casa: [],
+  pista: [],
 };
 
 /** At the truco table: the village's talk, one line after another. */
@@ -181,7 +191,7 @@ const GOSSIP: { from: number; lines: [string, string] }[] = [
   { from: 20, lines: [L('O OZIAS NÃO COMPRA PEÇA DO BILÉ FAZ ANOS.', "OZIAS HASN'T BOUGHT FROM BILÉ IN YEARS."), L('DIZ QUE É PROMESSA.', "SAYS IT'S A VOW.")] },
 ];
 
-const SCENE_TITLES: Record<SceneName, string> = { hangar: 'HANGAR', vila: L('VILA', 'TOWN'), pecas: L('FERRO-VELHO E PEÇAS', 'SCRAPYARD AND PARTS'), bar: L('BAR E MERCEARIA', 'BAR AND GROCERY'), coop: L('COOPERATIVA', 'CO-OP'), casa: L('CASA', 'HOME') };
+const SCENE_TITLES: Record<SceneName, string> = { hangar: 'HANGAR', vila: L('VILA', 'TOWN'), pecas: L('FERRO-VELHO E PEÇAS', 'SCRAPYARD AND PARTS'), bar: L('BAR E MERCEARIA', 'BAR AND GROCERY'), coop: L('COOPERATIVA', 'CO-OP'), casa: L('CASA', 'HOME'), pista: L('PISTA', 'STRIP') };
 
 /** What the places that are not there yet will do. */
 const SOON: Partial<Record<HangarPlace, [string, string[]]>> = {
@@ -214,6 +224,13 @@ interface NoteAction {
 
 /** Dona Dulce's instalment, the caderneta's fixed payment. */
 const INSTALMENT = 500;
+
+/** The strip's spots (public/hud/pista.png), nearest first: where the wheels stand, and the sprite's scale there. */
+const STRIP_SPOTS = [
+  { x: 462, y: 302, scale: 0.9 },
+  { x: 405, y: 224, scale: 0.55 },
+  { x: 362, y: 186, scale: 0.36 },
+];
 
 /** The aircraft's sprite: 320x180, its wheels on the floor. */
 const PLANE = { x: 160, y: 150, w: 320, h: 180 };
@@ -293,6 +310,8 @@ export interface HangarDeps {
   /** Seu Ozias opens the scrapyard's part `key` (R$ 100), or it is bought: the answer. */
   checkScrap?(key: string): string;
   buyScrap?(key: string): string;
+  /** The strip beside the hangar (game/fleet.ts, parkedOf): the planes on its spots, nearest first. */
+  parked?(): { id: string; name: string; covered: boolean; price: number | null }[];
 }
 
 /** A date as the notebook writes it: "03/12". */
@@ -381,7 +400,7 @@ export class Hangar {
         };
         image.src = src;
       };
-      const files: Record<SceneName, string> = { hangar: 'hangar', vila: VILLAGE_V2 ? 'vila-v2' : 'vila', pecas: 'pecas', bar: 'bar', coop: 'coop', casa: 'casa' };
+      const files: Record<SceneName, string> = { hangar: 'hangar', vila: VILLAGE_V2 ? 'vila-v2' : 'vila', pecas: 'pecas', bar: 'bar', coop: 'coop', casa: 'casa', pista: 'pista' };
       for (const name of ['vendedor', 'dono', 'atendente', 'truco']) load(`hud/gente-${name}.png`, (image) => (this.art.people[name] = image));
       // The parts' icons (game/parts.ts), for the shelves, the yard's table and the notebook.
       for (const part of PARTS) load(`hud/pecas/${part.id}.png`, (image) => (this.art.people[`peca-${part.id}`] = image));
@@ -389,6 +408,8 @@ export class Hangar {
       // The places' sheets too, ahead: one opened before its art came showed a bare card with the words.
       for (const art of SHEET_ARTS) this.loadSheet(art);
       for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}.png`, (image) => (this.art.planes[stage] = image));
+      // The planes parked on the strip (scripts/hud-geradas.py pista), under the tarp and uncovered.
+      for (const id of ['anu', 'seriema-novo', 'tuiuiu']) for (const tarp of ['', '-lona']) load(`hud/pista-${id}${tarp}.png`, (image) => (this.art.people[`pista-${id}${tarp}`] = image));
     }
     canvas.addEventListener('pointermove', (event) => {
       const at = this.at(event);
@@ -458,6 +479,14 @@ export class Hangar {
       return [...letters, ...HANGAR_PLACES];
     }
     if (this.scene === 'vila') return VILLAGE_V2 ? VILLAGE_V2_PLACES : VILLAGE_PLACES;
+    if (this.scene === 'pista' && this.deps.parked) {
+      // Each spot says what stands on it: under the tarp, only "a covered plane".
+      const parked = this.deps.parked();
+      return INSIDE_PLACES.pista.map((place) => {
+        const one = place.id.startsWith('vaga-') ? parked[Number(place.id.slice(-1)) - 1] : undefined;
+        return one ? { ...place, label: one.covered ? L('UM AVIÃO COBERTO', 'A COVERED PLANE') : one.name } : place;
+      });
+    }
     return INSIDE_PLACES[this.scene];
   }
 
@@ -520,13 +549,21 @@ export class Hangar {
     else if (place === 'dono') {
       this.note = { title: L('O DONO DO BAR', 'THE BAR OWNER'), lines: [L('UM CAFEZINHO É POR CONTA DA CASA.', "COFFEE'S ON THE HOUSE."), L('O PRATO FEITO VAI NO CADERNO.', 'THE PLAIN PLATE GOES IN THE BOOK.')], action: { label: L('PRATO FEITO, NO FIADO', 'PLAIN PLATE, ON THE TAB'), run: () => { const tab = this.deps.eat(); this.note = { title: L('BOM APETITE', 'ENJOY'), lines: [L('ARROZ, FEIJÃO, BIFE E UM OVO.', 'RICE, BEANS, STEAK AND AN EGG.'), L(`O FIADO ESTÁ EM ${reais(tab)}.`, `THE TAB IS AT ${reais(tab)}.`)] }; } } };
     } else if (place === 'gato') this.note = { title: L('O GATO', 'THE CAT'), lines: ['ZZZ...'] };
-    else if (place === 'vila' || place === 'hangar' || place === 'sair' || place === 'pecas' || place === 'bar' || place === 'cooperativa' || place === 'casa') {
-      const to: Record<string, SceneName> = { vila: 'vila', sair: 'vila', hangar: 'hangar', pecas: 'pecas', bar: 'bar', cooperativa: 'coop', casa: 'casa' };
+    else if (place === 'vila' || place === 'hangar' || place === 'sair' || place === 'pecas' || place === 'bar' || place === 'cooperativa' || place === 'casa' || place === 'pista') {
+      const to: Record<string, SceneName> = { vila: 'vila', sair: 'vila', hangar: 'hangar', pecas: 'pecas', bar: 'bar', cooperativa: 'coop', casa: 'casa', pista: 'pista' };
       this.scene = to[place]!;
       this.hover = null;
       this.filling = -1;
       deps.entered?.(this.scene);
     } else if (place === 'mapa') deps.contracts();
+    else if ((place === 'vaga-1' || place === 'vaga-2' || place === 'vaga-3') && deps.parked) {
+      const one = deps.parked()[Number(place.slice(-1)) - 1];
+      if (one) {
+        this.note = one.covered
+          ? { title: L('DEBAIXO DA LONA', 'UNDER THE TARP'), lines: [L('AINDA NÃO.', 'NOT YET.'), L('SÓ DÁ PARA VER O FEITIO DELE.', 'ONLY ITS SHAPE SHOWS.')] }
+          : { title: one.name, lines: one.price !== null ? [L(`À VENDA: ${reais(one.price)}.`, `FOR SALE: ${reais(one.price)}.`), L('O BILÉ ACERTA A COMPRA NO FERRO-VELHO.', 'BILÉ SETTLES THE SALE AT THE SCRAPYARD.')] : [L('PARADO NA PISTA.', 'PARKED ON THE STRIP.')] };
+      }
+    }
     else if (place === 'catalogo' && deps.parts) this.showSheet(this.catalogSheet());
     else if (place === 'sucata' && deps.parts) this.showSheet(this.scrapSheet());
     else if (place === 'encomendas' && deps.parts) this.showSheet(this.ordersSheet());
@@ -1222,6 +1259,19 @@ export class Hangar {
       if (plane) c.drawImage(plane, PLANE.x, PLANE.y);
       else if (this.codeArt) rect(c, PLANE.x + 40, PLANE.y + 80, PLANE.w - 80, 60, '#6a5034');
       for (const { n, read } of this.deps.letters()) drawLetter(c, LETTER_SPOTS[n]!, read);
+    }
+    if (this.scene === 'pista' && this.deps.parked) {
+      // The far spot first: the near plane stands in front.
+      const parked = this.deps.parked();
+      for (let n = STRIP_SPOTS.length - 1; n >= 0; n -= 1) {
+        const one = parked[n];
+        const spot = STRIP_SPOTS[n]!;
+        const image = one && this.art.people[`pista-${one.id}${one.covered ? '-lona' : ''}`];
+        if (!image) continue;
+        const w = Math.round(image.width * spot.scale);
+        const h = Math.round(image.height * spot.scale);
+        c.drawImage(image, Math.round(spot.x - w / 2), spot.y - h, w, h);
+      }
     }
     if (this.scene !== 'hangar' && this.scene !== 'vila') {
       for (const who of PEOPLE[this.scene]) {

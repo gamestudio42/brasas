@@ -37,3 +37,13 @@ test('the model he flies goes in the save; an old save flies the Seriema', () =>
   assert.equal(readCampaign({ mission: 'livre' }).model, 'seriema');
   assert.equal(readModel('jato'), 'seriema');
 });
+
+test('the strip: everything under a tarp in the first season; the Anu on sale from the second', async () => {
+  const { parkedOf } = await import('../src/game/fleet.ts');
+  assert.deepEqual(parkedOf(1).map((one) => one.covered), [true, true, true]);
+  const second = parkedOf(2);
+  assert.equal(second[0]!.id, 'anu');
+  assert.equal(second[0]!.covered, false);
+  assert.equal(second[0]!.price, 15000);
+  assert.deepEqual(second.slice(1).map((one) => one.covered), [true, true]);
+});

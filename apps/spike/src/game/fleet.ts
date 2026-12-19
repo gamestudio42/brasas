@@ -107,3 +107,27 @@ export const readModel = (value: unknown): ModelId => (MODEL_IDS.includes(value 
 
 /** The stall horn sounds this far over the wing's minimum (the Seriema's: 132 km/h over 42 m/s). */
 export const stallHornKmh = (spec: ModelSpec): number => spec.envelope.minSpeed * 3.6 * (132 / (42 * 3.6));
+
+/**
+ * The strip beside the hangar (campanha-longa, 5): the aircraft that are not
+ * his yet stand there under a tarp until they go on sale. The Anu 150 is on
+ * sale from the second season (Bilé says so on its first morning); the
+ * Tuiuiú 400 and Dona Dulce's new Seriema wait for act 3. Nearest spot first.
+ */
+export type ParkedId = 'anu' | 'seriema-novo' | 'tuiuiu';
+export interface Parked {
+  id: ParkedId;
+  model: ModelId;
+  name: string;
+  covered: boolean;
+  /** For sale (the price), or not. */
+  price: number | null;
+}
+
+export function parkedOf(season: number): Parked[] {
+  return [
+    { id: 'anu', model: 'anu', name: MODELS.anu.name, covered: season < 2, price: season < 2 ? null : MODELS.anu.price },
+    { id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null },
+    { id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: true, price: null },
+  ];
+}
