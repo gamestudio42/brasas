@@ -15,6 +15,26 @@ Escreva sem aspas duplas nem ponto e vírgula: a letra do jogo não tem esses si
 
 ---
 
+## Alfa 0.5.0 (19 de dezembro de 2026)
+
+A frota cresce na pista, o segundo ato termina e o terceiro começa com o seu nome na praça.
+
+**A pista**
+- Os aviões dormem na pista, cobertos de lona. Lá se compra o Anu e se escolhe o avião do dia.
+- Cada avião voa do seu jeito: o Anu é leve e sai em pista curta, o Tuiuiú é pesado e leva mais.
+
+**As missões**
+- No quadro do bar, missões de emergência: levar remédio contra o relógio e apagar queimada antes que o fogo chegue no capão.
+
+**A campanha**
+- O fim do segundo ato, com a Dona Ingrid e o Seu Vidal, e o começo do terceiro.
+- O Tuiuiú chega na terceira safra, com financiamento.
+- O nome na praça vale de zero a cinco estrelas. Serviço bem feito sobe, serviço largado desce.
+- Com três estrelas o Seu Takeda liga, com seus talhões pequenos ao lado da horta. Com quatro liga a Santa Clara, longe, com pista própria.
+
+**Modo livre**
+- Na tela de título, voe sem campanha, com o avião e o estado que quiser.
+
 ## Alfa 0.3.0 (18 de dezembro de 2026)
 
 A safra acaba em abril, vem a entressafra, e o telefone toca para uma segunda safra.

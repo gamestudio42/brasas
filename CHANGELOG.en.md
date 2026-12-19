@@ -9,6 +9,26 @@ Write without double quotes or semicolons: the game's lettering has no such sign
 
 ---
 
+## Alpha 0.5.0 (December 19, 2026)
+
+The fleet grows on the strip, the second act ends and the third starts with your name in town.
+
+**The strip**
+- The planes sleep on the strip under tarps. There you buy the Anu and pick the plane of the day.
+- Each plane flies its own way: the Anu is light and leaves from a short strip, the Tuiuiú is heavy and carries more.
+
+**The missions**
+- On the bar's board, emergency missions: carry medicine against the clock and put out a grass fire before it reaches the woods.
+
+**The campaign**
+- The end of the second act, with Dona Ingrid and Seu Vidal, and the start of the third.
+- The Tuiuiú arrives in the third season, on credit.
+- Your name in town is worth zero to five stars. Good work raises it, abandoned work lowers it.
+- At three stars Seu Takeda calls, with his small plots by the vegetable garden. At four Santa Clara calls, far away, with its own strip.
+
+**Free mode**
+- On the title screen, fly without the campaign, with the plane and condition you like.
+
 ## Alpha 0.3.0 (December 18, 2026)
 
 The season ends in April, the off-season comes, and the phone rings for a second season.
