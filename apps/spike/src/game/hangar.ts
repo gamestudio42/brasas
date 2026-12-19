@@ -470,6 +470,12 @@ export class Hangar {
     this.draw();
   }
 
+  /** A note over the scene now (the morning's news), closed with a click like the others. */
+  notice(title: string, lines: string[]): void {
+    this.note = { title, lines };
+    this.draw();
+  }
+
   hide(): void {
     this.open = false;
     this.root.style.display = 'none';

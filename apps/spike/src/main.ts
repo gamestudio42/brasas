@@ -1213,8 +1213,14 @@ function endOfDayReceipt(books: string[], scene: 'hangar' | 'casa'): void {
     nextDay();
     // The hangar's screens wait on the morning too: all paid before the season's last week, the end plays the
     // morning it comes, not only on a landing (found playing it through, 14/12).
+    // The morning's news (the plate's boost, the parts) on a note in the hangar, once the screens are over:
+    // a toast went under the hangar and the photo-novel and was never seen (QA 0.3.0).
+    const inHangarNow = (): void => {
+      hangar.show('hangar');
+      if (morningNews.length) hangar.notice(L('BOM DIA', 'GOOD MORNING'), morningNews.splice(0));
+    };
     const open = (): void => {
-      if (!story('hangar', () => hangar.show('hangar'))) hangar.show('hangar');
+      if (!story('hangar', inHangarNow)) inHangarNow();
     };
     const morning = (): void => {
       if (!playMorning(open)) open();
@@ -1282,15 +1288,17 @@ function buyPart(id: PartId): string {
   return L(`O OZIAS MONTOU: ${part.name}.`, `OZIAS FITTED IT: ${part.name}.`);
 }
 
+/** What the morning brought, told on a note when the hangar opens (endOfDayReceipt). */
+const morningNews: string[] = [];
+
 /** The morning's parts: the orders come, a used part that lasted its season goes, one fails today. */
 function partsMorning(): void {
   const news = morning(campaign.parts, day.number);
-  const lines = [
+  morningNews.push(
     ...news.came.map((id) => L(`CHEGOU DE ÔNIBUS: ${partOf(id).name}`, `CAME ON THE BUS: ${partOf(id).name}`)),
-    ...news.broke.map((id) => L(`${partOf(id).name} USADO DEU O QUE TINHA`, `THE USED ${partOf(id).name} IS DONE`)),
-    ...failingToday(campaign.parts, day.number).map((name) => L(`${name} USADO FALHOU HOJE`, `THE USED ${name} FAILED TODAY`)),
-  ];
-  if (lines.length) cockpit.toast(lines.join(' · '), 8);
+    ...news.broke.map((id) => L(`PEÇA USADA ACABOU: ${partOf(id).name}`, `USED PART WORN OUT: ${partOf(id).name}`)),
+    ...failingToday(campaign.parts, day.number).map((name) => L(`PEÇA USADA FALHOU HOJE: ${name}`, `USED PART FAILED TODAY: ${name}`)),
+  );
 }
 
 function nextDay(): void {
@@ -1301,7 +1309,8 @@ function nextDay(): void {
   day.number += 1;
   day.minutes = morningStart(DAY_START, boost);
   cockpit.hush();
-  if (boost) cockpit.toast(`${BOOSTS[boost].name}: ${BOOSTS[boost].effect}`, 6);
+  morningNews.length = 0;
+  if (boost) morningNews.push(`${BOOSTS[boost].name}: ${BOOSTS[boost].effect}`);
   // The parts (game/parts.ts): what the bus brought, what lasted its season, what fails today.
   partsMorning();
   warned.late = false;
@@ -3716,26 +3725,26 @@ if (DEV_TOOLS) Object.assign(window, {
       spraying = false;
       const plan = planPasses(CONTRACT_FIELDS[at]!.points, spacing);
       // The boom hangs BOOM_DROP under the aircraft's reference point, and the crop is CROP_ABOVE high.
-      const pilot = new PassPilot(plan, { height: boomHeight + 1 + 1.1 });
-      // What the pilot keeps clear of: the ground, and over a yard the tops of its buildings
-      // (a player pulls up over the water tank), in 10 m cells worked out once.
-      const tops = new Map<number, number>();
-      const clearAt = (x: number, z: number): number => {
-        const cx = Math.floor(x / 10);
-        const cz = Math.floor(z / 10);
-        const key = cx * 100000 + cz;
-        let top = tops.get(key);
-        if (top === undefined) {
-          top = -Infinity;
-          const mx = cx * 10 + 5;
-          const mz = cz * 10 + 5;
-          for (const box of obstacles) {
-            if (Math.abs(mx - box.x) > box.halfX + 12 || Math.abs(mz - box.z) > box.halfZ + 12) continue;
-            top = Math.max(top, terrainHeightAt(box.x, box.z) + box.top + 2);
-          }
-          tops.set(key, top);
-        }
-        return Math.max(terrainHeightAt(x, z), top);
+      const pilot = new PassPilot(plan, { height: boomHeight + 1 + 1.1 });
+      // What the pilot keeps clear of: the ground, and over a yard the tops of its buildings
+      // (a player pulls up over the water tank), in 10 m cells worked out once.
+      const tops = new Map<number, number>();
+      const clearAt = (x: number, z: number): number => {
+        const cx = Math.floor(x / 10);
+        const cz = Math.floor(z / 10);
+        const key = cx * 100000 + cz;
+        let top = tops.get(key);
+        if (top === undefined) {
+          top = -Infinity;
+          const mx = cx * 10 + 5;
+          const mz = cz * 10 + 5;
+          for (const box of obstacles) {
+            if (Math.abs(mx - box.x) > box.halfX + 12 || Math.abs(mz - box.z) > box.halfZ + 12) continue;
+            top = Math.max(top, terrainHeightAt(box.x, box.z) + box.top + 2);
+          }
+          tops.set(key, top);
+        }
+        return Math.max(terrainHeightAt(x, z), top);
       };
       const dt = 1 / 60;
       let time = 0;
@@ -3833,7 +3842,7 @@ if (DEV_TOOLS) Object.assign(window, {
         updateWorld(dt);
         if (aircraft.notice > noticeBefore) {
           crashes += 1;
-          const crash = aircraft.events.find((event) => event.kind === 'crash');
+          const crash = aircraft.events.find((event) => event.kind === 'crash');
           crashLog.push({ ...before, t: Math.round(time), reason: crash && crash.kind === 'crash' ? crash.reason || 'obstáculo' : '?' });
         }
         time += dt;
