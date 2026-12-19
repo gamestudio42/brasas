@@ -206,6 +206,26 @@ Anu e o Tuiuiú chegam no estágio 3 e vão gastando com o voo e com as avarias,
 dos Moura com pista própria), o Vidal como rival, o nome na praça (estrelas), o Tuiuiú 400 em parcelas com a
 cooperativa e a história do ato 3 com Pelotas.
 
+### Como ficou (19/12, commits locais)
+
+- **0.4 feita:** cada modelo voa com o seu envelope, tanque, barra e consumo (`game/fleet.ts`); a pista com
+  lonas e vagas; o Anu à venda na safra 2, a troca e o avião do dia (20% para a Dulce no avião dela); as
+  missões de remédio e queimada; o modo livre no título.
+- **0.5 feita:** o fim do ato 2 e o começo do ato 3 (telas 15 a 22, capítulo 9 "Rumo ao sul"). A Dona Ingrid
+  abre quando o Vidal rouba o Kaminski (30% a mais com 95%, fora da safra abaixo de 80%). O Vidal precisa do
+  Juvenal na emergência. O Tuiuiú sai da lona na safra 3, 20% de entrada e o resto na dívida.
+- **Nome na praça** (`game/reputation.ts`): 0 a 5 estrelas na caderneta de contas, uma a cada 20 pontos.
+  Contrato com 95% dá +8, 85% dá +5, 70% dá +2, abaixo disso fica igual. Missão feita dá +4. O.S. largada
+  pela metade quando a fazenda para de pedir tira 6. Não cai por pouco.
+- **Seu Takeda** liga com 3 estrelas, da safra 2: três talhões pequenos de tomate perto da cidade, com a horta
+  marcada como área sensível, de março a outubro (dá serviço na entressafra). Paga 40% a mais sem nada na horta
+  e com 90%.
+- **Santa Clara dos Moura** liga com 4 estrelas, no ato 3: dois talhões grandes no oeste do chapadão, o ponto
+  mais longe do hangar (uns 3,5 km), com pista própria de 320 m entre eles. Paga 25% a mais pela viagem.
+  O mapa do jogo tem 4 km de lado, então os "15 km" do plano viraram o canto mais longe do mapa.
+- **Falta:** os retratos do Takeda e dos Moura (hoje quem fala é a Rosália), Pelotas além da tela-teaser, e
+  testar tudo no navegador (o 3D das fazendas novas, a pista da Santa Clara, a cabine do Anu e do Tuiuiú).
+
 ## A ordem de fazer (quando o dono mandar)
 
 **18/12:** o dono mandou começar. A **0.3.0-alpha** leva os itens 1 a 4; o resto (5 a 8) fica para a 0.4.
