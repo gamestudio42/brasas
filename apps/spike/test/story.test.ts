@@ -37,16 +37,17 @@ test('the end: as new and nothing owed', () => {
 });
 
 test('every screen has its lines, its speakers in the cast, short enough for a balloon', () => {
-  for (let n = 1; n <= 22; n += 1) {
+  for (let n = 1; n <= 24; n += 1) {
     const panels = screenPanels(n, 'JUVENAL', 'AB-0427', { earned: 41250, spent: 23800, debt: 2300, hours: '61,5', best: 'CHAPADÃO F1 A F3' });
     assert.ok(panels.length > 0, `screen ${n}`);
     for (const panel of panels) {
-      assert.equal(panel.screen, n);
+      // The farms' calls (23, 24) borrow the bar's phone picture of screen 13.
+      assert.equal(panel.screen, n >= 23 ? 13 : n);
       if (panel.who) assert.ok(SHEETS[panel.who], `${n}: ${panel.who}`);
       for (const line of panel.lines) assert.ok(line.length <= 64, `${n}: ${line}`);
     }
   }
-  assert.deepEqual(screenPanels(23, 'X', 'Y'), []);
+  assert.deepEqual(screenPanels(25, 'X', 'Y'), []);
 });
 
 test('the clues of Dona Dulce\'s secret come with the chapters and the season', () => {

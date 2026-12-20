@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AircraftReading } from './aircraft';
 import { SPRAYER_INSTRUCTOR } from './instructor';
-import { wearObject } from './aircraft-wear';
+import { wearObject, type OwnWear } from './aircraft-wear';
 import { BASE_URL } from '../env';
 
 /**
@@ -44,7 +44,7 @@ const WHEELS = new WeakMap<THREE.Object3D, AircraftLook['wheels']>();
  * or another model): the fleet's aircraft of the day (game/fleet.ts). The old
  * one stays until the new one has loaded; if it fails, it stays.
  */
-export function loadAircraft(group: THREE.Group, look: AircraftLook, base = `${BASE_URL}models/`): Promise<void> {
+export function loadAircraft(group: THREE.Group, look: AircraftLook, base = `${BASE_URL}models/`, own?: OwnWear): Promise<void> {
   return new GLTFLoader()
     .loadAsync(`${base}${look.file}`)
     .then((gltf) => {
@@ -75,7 +75,7 @@ export function loadAircraft(group: THREE.Group, look: AircraftLook, base = `${B
       };
       PARTS.set(group, parts);
       WHEELS.set(group, look.wheels);
-      wearObject(model, look.scheme);
+      wearObject(model, look.scheme, own);
       group.clear();
       group.add(model);
     })

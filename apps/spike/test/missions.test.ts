@@ -35,3 +35,32 @@ test('water on it and ahead of it puts it out', () => {
   assert.equal(fire.out, true);
   assert.equal(fire.lost, false);
 });
+
+test('the new notes: strayed cattle in the dry months, a photo now and then, the flood in the rains', async () => {
+  const { gameDate } = await import('../src/game/campaign.ts');
+  const { ENCHENTE_AT, FIELDS, insidePoints } = { ...(await import('../src/game/missions.ts')), ...(await import('../src/world/map-mvp.ts')) };
+  const days = Array.from({ length: 400 }, (_, n) => n + 1);
+  for (const kind of ['gado', 'foto', 'enchente'] as const) assert.ok(days.some((day) => missionsOn(day).some((one) => one.kind === kind)), kind);
+  for (const day of days) {
+    const month = gameDate(day).month;
+    const kinds = missionsOn(day).map((one) => one.kind);
+    assert.ok(kinds.length <= 3, `day ${day}: three notes at most`);
+    if (kinds.includes('enchente')) assert.ok([12, 1, 2].includes(month), `day ${day}: a flood in month ${month}`);
+    if (kinds.includes('gado')) assert.ok(month >= 5 && month <= 10, `day ${day}: cattle in month ${month}`);
+  }
+  // The flooded house is in no field.
+  for (const field of FIELDS) assert.ok(!insidePoints(field.points, ENCHENTE_AT.x, ENCHENTE_AT.z), `the house in ${field.farm}`);
+});
+
+test('the photo, the herd and the drop: where and how high', async () => {
+  const { FOTO_FARMS, photoTaken, herdFound, gadoSpotFor, dropHits, ENCHENTE_AT } = await import('../src/game/missions.ts');
+  const mark = FOTO_FARMS[0]!.marks[0]!;
+  assert.ok(photoTaken(mark, mark.x + 20, mark.z, 200, 0.05));
+  assert.ok(!photoTaken(mark, mark.x, mark.z, 60, 0), 'too low');
+  assert.ok(!photoTaken(mark, mark.x, mark.z, 200, 0.5), 'banked');
+  const herd = gadoSpotFor(9);
+  assert.ok(herdFound(9, herd.x + 30, herd.z, 40));
+  assert.ok(!herdFound(9, herd.x, herd.z, 200), 'too high to see them');
+  assert.ok(dropHits(ENCHENTE_AT.x, ENCHENTE_AT.z + 10, 25));
+  assert.ok(!dropHits(ENCHENTE_AT.x + 100, ENCHENTE_AT.z, 25));
+});

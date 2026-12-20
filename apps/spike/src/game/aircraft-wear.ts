@@ -31,6 +31,20 @@ export function wearFrame(root: THREE.Object3D): void {
   rootInverse.value.copy(root.matrixWorld).invert();
 }
 
+/**
+ * Another aircraft's own paint frame and wear (a parked plane, Dona Dulce's in the air): the
+ * shared ones are the player's, and a scheme masked in his frame painted the others wrong.
+ */
+export interface OwnWear {
+  root: { value: THREE.Matrix4 };
+  wear: { value: number };
+}
+export const ownWear = (value = 0): OwnWear => ({ root: { value: new THREE.Matrix4() }, wear: { value } });
+/** An own frame, once it has moved: `root` is the aircraft's group (its matrixWorld up to date). */
+export function ownWearFrame(own: OwnWear, root: THREE.Object3D): void {
+  own.root.value.copy(root.matrixWorld).invert();
+}
+
 const PATCHED = new WeakSet<THREE.Material>();
 
 /** A colour of the scheme, as the shader wants it (linear). */
@@ -45,14 +59,14 @@ const lin = (hex: string): string => {
  * `diffuseColor`.
  */
 /** `scheme`: paint the Seriema's scheme over it (the Anu and the Tuiuiú come painted, and only wear). */
-export function wearMaterial(material: THREE.Material, scheme = true): void {
+export function wearMaterial(material: THREE.Material, scheme = true, own?: OwnWear): void {
   if (PATCHED.has(material)) return;
   PATCHED.add(material);
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    shader.uniforms.uWear = wear;
-    shader.uniforms.uWearRoot = rootInverse;
+    shader.uniforms.uWear = own?.wear ?? wear;
+    shader.uniforms.uWearRoot = own?.root ?? rootInverse;
     shader.uniforms.uScheme = { value: scheme ? 1 : 0 };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform mat4 uWearRoot;\nvarying vec3 vWearPos;\nvarying vec3 vWearN;')
@@ -162,11 +176,11 @@ float wearNoise(vec3 x) {
 }
 
 /** Every material under the object, taught the wear. */
-export function wearObject(object: THREE.Object3D, scheme = true): void {
+export function wearObject(object: THREE.Object3D, scheme = true, own?: OwnWear): void {
   object.traverse((child) => {
     const material = (child as THREE.Mesh).material;
     if (!material) return;
-    for (const m of Array.isArray(material) ? material : [material]) wearMaterial(m, scheme);
+    for (const m of Array.isArray(material) ? material : [material]) wearMaterial(m, scheme, own);
   });
 }
 

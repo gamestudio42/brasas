@@ -62,6 +62,10 @@ export interface AudioFrame {
   distance?: number;
   /** The engine's loudness from its parts (game/parts.ts: the new propeller is quieter), 1 by default. */
   loudness?: number;
+  /** How near, 0..1: a herd (the strayed cattle), a farmyard (a farm's seat: the pig and the hens), a fire (the queimada). */
+  herd?: number;
+  yard?: number;
+  fire?: number;
 }
 
 /**
@@ -72,8 +76,9 @@ export interface AudioFrame {
 export type EngineVoice = 'boxer' | 'antigo' | 'gravado';
 
 /** The recordings, under public/audio. */
-const BEDS = ['hour-dawn', 'hour-day', 'hour-dusk', 'bed-cerrado', 'bed-pasture'] as const;
-const ONESHOTS = ['bird-seriema', 'bird-bem-te-vi', 'bird-maritaca', 'cattle', 'rooster', 'dog-far', 'church-bell', 'gust', 'communique-arrived', 'messenger-arrived', 'messenger-left'] as const;
+/** cattle-herd and farmyard: Freesound CC0 (docs: brasas/sons/CREDITOS.md); fire: made in code (scripts, 20/12). */
+const BEDS = ['hour-dawn', 'hour-day', 'hour-dusk', 'bed-cerrado', 'bed-pasture', 'cattle-herd', 'farmyard', 'fire'] as const;
+const ONESHOTS = ['bird-seriema', 'bird-bem-te-vi', 'bird-maritaca', 'cattle', 'rooster', 'dog-far', 'church-bell', 'gust', 'communique-arrived', 'messenger-arrived', 'messenger-left', 'phone-ring'] as const;
 type OneShot = (typeof ONESHOTS)[number];
 /**
  * The aircraft's own recordings (Freesound, CC0; public/audio/sfx, docs/REUSE.md).
@@ -1185,7 +1190,17 @@ export class GameAudio {
     };
     // While someone speaks the ambience steps back (ducking), and comes back slowly.
     const ducked = now < this.lastVoice + 0.25 ? 0.45 : 1;
-    for (const bed of this.beds) bed.gain.gain.setTargetAtTime((share[bed.name] ?? 0) * near * 0.5 * ducked, now, ducked < 1 ? 0.15 : 1.5);
+    // The herd, the yard and the fire carry higher than the beds: heard to 180 m up, softer over the engine.
+    const carry = frame.quiet ? 0 : Math.max(0, 1 - height / 180) * (engine ? 0.7 : 1);
+    const loud: Record<string, number> = {
+      'cattle-herd': Math.max(frame.herd ?? 0, 0.25 * (frame.yard ?? 0)) * 0.9,
+      farmyard: (frame.yard ?? 0) * 0.6,
+      fire: (frame.fire ?? 0) * 1.1,
+    };
+    for (const bed of this.beds) {
+      const level = bed.name in loud ? loud[bed.name]! * carry : (share[bed.name] ?? 0) * near;
+      bed.gain.gain.setTargetAtTime(level * 0.5 * ducked, now, ducked < 1 ? 0.15 : 1.5);
+    }
     this.nextCall -= dt;
     if (this.nextCall <= 0) {
       this.nextCall = 7 + Math.random() * 16;
@@ -1200,6 +1215,11 @@ export class GameAudio {
       this.nextGust = 18 + Math.random() * 30;
       if (!frame.quiet && (frame.wind ?? 0) > 2.5) this.play('gust', 0.2 + 0.03 * (frame.wind ?? 0), Math.random() - 0.5);
     }
+  }
+
+  /** The bar's telephone (the calls of screens 13, 23 and 24): two rings of the old bell. */
+  phone(): void {
+    if (this.buffers.has('phone-ring')) this.play('phone-ring', 0.5);
   }
 
   /** Two short tones: the radio's line changed. */

@@ -91,6 +91,8 @@ export class PaperMap {
   private readonly planeCtx: Ctx;
   private planeKey = '';
   private drawnContract = -1;
+  /** The side mission's places (game/missions.ts), in red pen: an X and a word. */
+  private marks: readonly { x: number; z: number; label: string }[] = [];
   /** The paper art, once loaded. */
   private paper: HTMLImageElement | null = null;
   /** Where the clipboard put the sheet, CSS px, and its scale; null: centred on its own. */
@@ -164,6 +166,13 @@ export class PaperMap {
       canvas.style.top = `${this.placed ? this.placed.top : Math.round((window.innerHeight * 0.86 - H * scale) / 2)}px`;
       canvas.style.clipPath = this.crop ? `inset(${this.crop.top * scale}px 0 ${this.crop.bottom * scale}px 0)` : '';
     }
+  }
+
+  /** Sets the mission's marks; the sheet is drawn again when they change. */
+  setMarks(marks: readonly { x: number; z: number; label: string }[]): void {
+    if (JSON.stringify(marks) === JSON.stringify(this.marks)) return;
+    this.marks = marks;
+    this.drawnContract = -1;
   }
 
   toggle(contract: number, value = !this.open): void {
@@ -342,6 +351,16 @@ export class PaperMap {
     }
     hazard(c, COOPERATIVA, 'SILOS', 4, -11);
     hazard(c, RADIO_MAST, L('TORRE', 'TOWER'), -30, -21);
+    // The side mission's places: a red X and its word.
+    for (const mark of this.marks) {
+      const [mx, my] = toMap(mark.x, mark.z);
+      line(c, mx - 3, my - 3, mx + 3, my + 3, RED);
+      line(c, mx - 3, my + 3, mx + 3, my - 3, RED);
+      line(c, mx - 2, my - 3, mx + 4, my + 3, RED);
+      const w = textWidth(mark.label);
+      const [lx, ly] = best([[mx + 5, my - 6], [mx - 5 - w, my - 6], [mx - w / 2, my + 4], [mx - w / 2, my - 15]], w);
+      label(c, mark.label, lx, ly, -0.05, RED, true);
+    }
     // The current contract, circled in red pen.
     const keys = CONTRACTS[contract]?.fields ?? [];
     let e0 = Infinity;

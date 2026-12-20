@@ -4,8 +4,10 @@ import type { AircraftReading, CameraMode } from './game/aircraft';
 import { aircraftModel, animateAircraft, loadAircraft, probeAircraft, sitOnTail } from './game/aircraft-model';
 import { FireView } from './game/fire-view';
 import { afterAbandoned, afterContract, afterMission, farmsCalling, halfDone, starRow, starsOf } from './game/reputation';
-import { REMEDIO_MINUTES, burningCount, missionsOn, newFire, stepFire, wet, type Fire, type MissionKind } from './game/missions';
-import { MODEL_IDS, buyPlane as buyFleetPlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, speedRange, stallHornKmh, type ModelId } from './game/fleet';
+import { ENCHENTE_AT, REMEDIO_MINUTES, burningCount, cellCentre, dropHits, fotoFarmFor, gadoSpotFor, herdFound, missionsOn, newFire, photoTaken, stepFire, wet, type Fire, type MissionKind } from './game/missions';
+import { MissionMarksView } from './world/mission-marks';
+import { DulcePlane } from './world/dulce-plane';
+import { MODEL_IDS, buyPlane as buyFleetPlane, dulcePlane, modelOf, parkedOf, priceWithTrade, readModel, rentOf, speedRange, stallHornKmh, type ModelId } from './game/fleet';
 import { Hud, type HudState } from './game/hud';
 import { cropOf, Cockpit, ELASTIC_FLOOR, SPEED_MAX, SPEED_MIN, PANEL_H } from './game/cockpit';
 import { PaperMap } from './game/paper-map';
@@ -635,6 +637,25 @@ if (audio) {
   audio.musicOn = settings.music;
 }
 /** What is under the aircraft, for the ambience: the town, a farm seat, or the open land. */
+/** 1 at `near` metres or closer, 0 from `far` on. */
+const closeness = (d: number, near: number, far: number): number => Math.max(0, Math.min(1, (far - d) / (far - near)));
+/** What the ambience hears near (game/audio.ts): the strayed herd, a farm's yard, the queimada. */
+function soundsNear(x: number, z: number): { herd: number; yard: number; fire: number } {
+  const yard = Math.max(0, ...SEDES.map((sede) => closeness(Math.hypot(x - sede.at.x, z - sede.at.z), 80, 380)));
+  let herd = 0;
+  let fire = 0;
+  if (mission?.kind === 'gado') {
+    const spot = gadoSpotFor(day.number);
+    herd = closeness(Math.hypot(x - spot.x, z - spot.z), 60, 500);
+  }
+  const burning = mission?.fire;
+  if (burning && !burning.out) {
+    const centre = cellCentre(burning, Math.floor(burning.cols / 2) + Math.floor(burning.rows / 2) * burning.cols);
+    fire = closeness(Math.hypot(x - centre.x, z - centre.z), 80, 700) * Math.min(1, 0.3 + burningCount(burning) / 15);
+  }
+  return { herd, yard, fire };
+}
+
 function placeBelow(x: number, z: number): 'town' | 'farm' | 'open' {
   if (Math.hypot(x - TOWN_CENTRE.x, z - TOWN_CENTRE.z) < 450) return 'town';
   if (SEDES.some((sede) => Math.hypot(x - sede.at.x, z - sede.at.z) < 350)) return 'farm';
@@ -1064,6 +1085,8 @@ function story(event: StoryEvent, then: () => void, skippable = false): boolean 
   // them (QA 0.5, M5: screen 13 rang again the next morning). The aircraft is parked then, never in the air.
   if ((event === 'dia' || event === 'hangar') && aircraft.reading.onGround && !testing) startDay();
   const ended = screens.includes(10);
+  // The calls at the bar's phone ring first.
+  if (screens.some((n) => n === 13 || n === 23 || n === 24)) audio?.phone();
   photoNovel.play(
     screens.flatMap((n) => screenPanels(n, PLAYER.first, REGISTRATION, n === 11 ? seasonBalance() : undefined)),
     () => {
@@ -1380,9 +1403,17 @@ function partsMorning(): void {
 }
 
 /** The side mission taken today (game/missions.ts): the parcel's deadline, the fire. Not kept in the save: a day's job. */
-let mission: { kind: MissionKind; pay: number; deadline: number; fire: Fire | null } | null = null;
+let mission: { kind: MissionKind; pay: number; deadline: number; fire: Fire | null; shot: boolean[] } | null = null;
 const fireView = new FireView(terrainHeightAt);
 scene.add(fireView.group);
+const missionMarks = new MissionMarksView();
+scene.add(missionMarks.group);
+/** Dona Dulce's new Seriema (fleet.ts, dulcePlane): in act 2, up with her by day, else on the strip. */
+const dulceInAir = new DulcePlane();
+let dulceSaid = 0;
+scene.add(dulceInAir.group);
+const dulceToday = () => (freeMode ? 'lona' : dulcePlane(seasonOf(day.number).season, campaign.seen, day.minutes));
+const parkedToday = () => parkedOf(seasonOf(day.number).season, campaign.fleet, dulceToday());
 /** The fire's grid: the pasture south of the capão east of the river, 320 × 300 m, running north to the trees. */
 const FIRE_AT = km(1.33, 0.0);
 
@@ -1391,10 +1422,22 @@ function acceptMission(kind: MissionKind): string {
   if (!offer) return '';
   if (mission) return L('JÁ TEM UM RECADO NA MÃO HOJE.', 'YOU HAVE A JOB IN HAND TODAY.');
   if (campaign.milestones.includes(`missao-${kind}-${day.number}`)) return L('ESSE JÁ FOI FEITO HOJE.', 'THAT ONE IS DONE TODAY.');
-  mission = { kind, pay: offer.pay, deadline: day.minutes + REMEDIO_MINUTES, fire: kind === 'queimada' ? newFire(FIRE_AT.x, FIRE_AT.z, 16, 15) : null };
-  return kind === 'remedio'
-    ? L(`PACOTE A BORDO. POUSE NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}.`, `PARCEL ON BOARD. LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}.`)
-    : L('O FOGO JÁ CORRE. ENCHA DE ÁGUA E VOE PARA LESTE DO RIO.', 'THE FIRE IS RUNNING. FILL UP WITH WATER AND FLY EAST OF THE RIVER.');
+  mission = { kind, pay: offer.pay, deadline: day.minutes + REMEDIO_MINUTES, fire: kind === 'queimada' ? newFire(FIRE_AT.x, FIRE_AT.z, 16, 15) : null, shot: [false, false, false] };
+  if (kind === 'remedio') return L(`PACOTE A BORDO. POUSE NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}.`, `PARCEL ON BOARD. LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}.`);
+  if (kind === 'gado') return L(`O GADO ESTÁ ${gadoSpotFor(day.number).where}. VOE BAIXO ATÉ ACHAR.`, `THE CATTLE ARE ${gadoSpotFor(day.number).where}. FLY LOW TILL YOU FIND THEM.`);
+  if (kind === 'foto') return L(`A CÂMERA ESTÁ NO BANCO. AS CRUZES BRANCAS ESTÃO NA ${fotoFarmFor(day.number).farm.toUpperCase()}.`, `THE CAMERA IS ON THE SEAT. THE WHITE CROSSES ARE AT ${fotoFarmFor(day.number).farm.toUpperCase()}.`);
+  if (kind === 'enchente') return L('O SACO DE MANTIMENTO ESTÁ NO HOPPER. ABRA A BARRA BAIXO, EM CIMA DO TELHADO.', 'THE FOOD SACK IS IN THE HOPPER. OPEN THE BOOM LOW, RIGHT OVER THE ROOF.');
+  return L('O FOGO JÁ CORRE. ENCHA DE ÁGUA E VOE PARA LESTE DO RIO.', 'THE FIRE IS RUNNING. FILL UP WITH WATER AND FLY EAST OF THE RIVER.');
+}
+
+/** What the clipboard's board says of the mission in hand. */
+function missionInHand(): string | null {
+  if (!mission) return null;
+  if (mission.kind === 'remedio') return L(`O PACOTE: POUSAR NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}`, `THE PARCEL: LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}`);
+  if (mission.kind === 'queimada') return L(`A QUEIMADA: ${burningCount(mission.fire!)} FOCOS ACESOS`, `THE FIRE: ${burningCount(mission.fire!)} PATCHES BURNING`);
+  if (mission.kind === 'gado') return L(`O GADO: ${gadoSpotFor(day.number).where}`, `THE CATTLE: ${gadoSpotFor(day.number).where}`);
+  if (mission.kind === 'foto') return L(`AS FOTOS: ${mission.shot.filter(Boolean).length} DE 3, NA ${fotoFarmFor(day.number).farm.toUpperCase()}`, `THE PHOTOS: ${mission.shot.filter(Boolean).length} OF 3, AT ${fotoFarmFor(day.number).farm.toUpperCase()}`);
+  return L('A ENCHENTE: O SACO NO TELHADO, NA BEIRA DO RIO', 'THE FLOOD: THE SACK ON THE ROOF, BY THE RIVER');
 }
 
 const clockOf = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
@@ -1415,7 +1458,50 @@ function endMission(done: boolean, line: string): void {
 function updateMission(dt: number): void {
   const fire = mission?.fire ?? null;
   fireView.update(fire, dt);
+  missionMarks.set(
+    !mission
+      ? null
+      : mission.kind === 'gado'
+        ? { kind: 'gado', herd: gadoSpotFor(day.number) }
+        : mission.kind === 'foto'
+          ? { kind: 'foto', marks: fotoFarmFor(day.number).marks, shot: mission.shot }
+          : mission.kind === 'enchente'
+            ? { kind: 'enchente', fed: false }
+            : null,
+  );
+  paperMap.setMarks(
+    !mission
+      ? []
+      : mission.kind === 'gado'
+        ? [{ ...gadoSpotFor(day.number), label: L('GADO', 'CATTLE') }]
+        : mission.kind === 'foto'
+          ? fotoFarmFor(day.number).marks.map((mark, index) => ({ x: mark.x, z: mark.z, label: mission!.shot[index] ? 'OK' : L('FOTO', 'PHOTO') }))
+          : mission.kind === 'enchente'
+            ? [{ x: ENCHENTE_AT.x, z: ENCHENTE_AT.z, label: L('ENCHENTE', 'FLOOD') }]
+            : mission.kind === 'queimada'
+              ? [{ x: FIRE_AT.x - 160, z: FIRE_AT.z + 40, label: L('FOGO', 'FIRE') }]
+              : [{ x: STRIPS[1]!.to.x, z: STRIPS[1]!.to.z + 20, label: L('REMÉDIO', 'MEDICINE') }],
+  );
   if (!mission) return;
+  if (mission.kind === 'gado' || mission.kind === 'foto' || mission.kind === 'enchente') {
+    if (inHangar || aircraft.reading.onGround) return;
+    const p = aircraft.position;
+    const height = p.y - terrainHeightAt(p.x, p.z);
+    if (mission.kind === 'gado' && herdFound(day.number, p.x, p.z, height)) endMission(true, L('GADO ACHADO: O PEÃO JÁ VAI BUSCAR', 'CATTLE FOUND: THE HAND IS RIDING OUT'));
+    else if (mission.kind === 'foto') {
+      const marks = fotoFarmFor(day.number).marks;
+      marks.forEach((mark, index) => {
+        if (!mission || mission.shot[index] || !photoTaken(mark, p.x, p.z, height, aircraft.reading.bank)) return;
+        mission.shot[index] = true;
+        cockpit.toast(L(`CLIQUE! FOTO ${mission.shot.filter(Boolean).length} DE 3`, `CLICK! PHOTO ${mission.shot.filter(Boolean).length} OF 3`), 3);
+      });
+      if (mission?.shot.every(Boolean)) endMission(true, L('AS FOTOS DA FAZENDA', "THE FARM'S PHOTOS"));
+    } else if (mission.kind === 'enchente' && boomOpen() && dropHits(p.x, p.z, height)) {
+      missionMarks.set({ kind: 'enchente', fed: true });
+      endMission(true, L('MANTIMENTO ENTREGUE NO TELHADO', 'FOOD DELIVERED ON THE ROOF'));
+    }
+    return;
+  }
   if (mission.kind === 'remedio') {
     const chapadao = STRIPS[1]!;
     const { distance } = segmentDistance(aircraft.position.x, aircraft.position.z, chapadao.from, chapadao.to);
@@ -1522,8 +1608,8 @@ const hangar = new Hangar({
   collect: () => collect(ledger, day.number),
   parts: () => ({ state: campaign.parts, day: day.number, shop: shopOpen(campaign.seen, seasonOf(day.number).season), scrap: scrapOpen(campaign.seen), offers: scrapOffers(campaign.parts, day.number), checked: [...scrapChecked] }),
   buyPart: (id) => buyPart(id),
-  parked: () => parkedOf(seasonOf(day.number).season, campaign.fleet),
-  missions: () => ({ offers: missionsOn(day.number).filter((one) => !campaign.milestones.includes(`missao-${one.kind}-${day.number}`)), active: mission ? (mission.kind === 'remedio' ? L(`O PACOTE: POUSAR NO CHAPADÃO ATÉ AS ${clockOf(mission.deadline)}`, `THE PARCEL: LAND AT THE CHAPADÃO BY ${clockOf(mission.deadline)}`) : L(`A QUEIMADA: ${burningCount(mission.fire!)} FOCOS ACESOS`, `THE FIRE: ${burningCount(mission.fire!)} PATCHES BURNING`)) : null }),
+  parked: () => parkedToday(),
+  missions: () => ({ offers: missionsOn(day.number).filter((one) => !campaign.milestones.includes(`missao-${one.kind}-${day.number}`)), active: missionInHand() }),
   acceptMission: (kind) => acceptMission(kind as MissionKind),
   model: () => campaign.model,
   flyPlane: (index) => flyPlane(index),
@@ -2675,6 +2761,7 @@ function updateMusic(dt: number): void {
     coverage: spray.coverage,
     sinceScare: elapsed - scareAt,
     workedToday: workDay === day.number,
+    offSeason: seasonOf(day.number).offSeason,
   });
   musicWant = want;
   audio.music(dt, want, ground);
@@ -2935,6 +3022,13 @@ function updateWorld(dt: number): void {
   }
   updateFill(dt);
   updateMission(dt);
+  const dulceUp = dulceToday() === 'voando';
+  dulceInAir.update(dt, dulceUp);
+  // Her first morning up each day, she says so on the radio (once he is out of the hangar).
+  if (dulceUp && dulceSaid !== day.number && !inHangar && !photoNovel.open && !title.open) {
+    dulceSaid = day.number;
+    cockpit.say([L('TÔ NO AR, BRASA. RODANDO', "I'M UP, BRASA. CIRCLING"), L('EM CIMA DA PISTA. ME DÁ ESPAÇO!', 'OVER THE STRIP. GIVE ME ROOM!')], 10, 'dulce', 'alegre');
+  }
   updateDay(dt);
   hangar.update(dt);
   title.update(dt);
@@ -3118,6 +3212,7 @@ function updateWorld(dt: number): void {
       rain: rain.amount,
       onGround: reading.onGround,
       loudness: tuning.loudness,
+      ...soundsNear(aircraft.position.x, aircraft.position.z),
       ...heard(dt),
     });
     updateMusic(dt);
@@ -3396,7 +3491,7 @@ function frameStep(): void {
   if (lastHud > 0.2) {
     lastHud = 0;
     hud.update(readState());
-    parkedPlanes.set(parkedOf(seasonOf(day.number).season, campaign.fleet));
+    parkedPlanes.set(parkedToday());
   }
 }
 

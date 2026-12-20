@@ -1,21 +1,5 @@
 [
  {
-  "id": "9fe9530c",
-  "lang": "pt",
-  "who": "dulce",
-  "key": "JÁ SÃO 15:30. POUSA ANTES DAS 16:20, VIU?",
-  "say": "Já são quinze e trinta. Pousa antes das dezesseis e vinte, viu?",
-  "from": "main.ts"
- },
- {
-  "id": "90c5d919",
-  "lang": "en",
-  "who": "dulce",
-  "key": "IT'S 15:30 ALREADY. LAND BEFORE 16:20, HEAR?",
-  "say": "It's fifteen thirty already. Land before sixteen twenty, hear?",
-  "from": "main.ts"
- },
- {
   "id": "2da6788d",
   "lang": "pt",
   "who": "rosalia",
@@ -128,6 +112,38 @@
   "from": "main.ts"
  },
  {
+  "id": "f1555b3d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "O MOTOR APAGOU! ACABOU O COMBUSTÍVEL. PLANA, POUSA!",
+  "say": "O motor apagou! Acabou o combustível. Plana, pousa!",
+  "from": "main.ts"
+ },
+ {
+  "id": "2ba3ec4d",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "ENGINE QUIT! OUT OF FUEL. GLIDE IT DOWN AND LAND!",
+  "say": "Engine quit! Out of fuel. Glide it down and land!",
+  "from": "main.ts"
+ },
+ {
+  "id": "7ada4f7c",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "TÔ NO AR, BRASA. RODANDO EM CIMA DA PISTA. ME DÁ ESPAÇO!",
+  "say": "Tô no ar, Brasa. Rodando em cima da pista. Me dá espaço!",
+  "from": "main.ts"
+ },
+ {
+  "id": "c5e8edf5",
+  "lang": "en",
+  "who": "dulce",
+  "key": "I'M UP, BRASA. CIRCLING OVER THE STRIP. GIVE ME ROOM!",
+  "say": "I'm up, Brasa. Circling over the strip. Give me room!",
+  "from": "main.ts"
+ },
+ {
   "id": "2e87a6e0",
   "lang": "pt",
   "who": "rosalia",
@@ -141,6 +157,22 @@
   "who": "rosalia",
   "key": "TOO HIGH! THE MIX BLOWS AWAY. GET DOWN!",
   "say": "Too high! The mix blows away. Get down!",
+  "from": "main.ts"
+ },
+ {
+  "id": "8bce24b1",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "DONA INGRID: FALHA DEMAIS. NESTA SAFRA, NÃO CHAMO MAIS.",
+  "say": "Dona ingrid: falha demais. Nesta safra, não chamo mais.",
+  "from": "main.ts"
+ },
+ {
+  "id": "72652fb1",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "DONA INGRID: TOO MANY GAPS. I WON'T CALL AGAIN THIS SEASON.",
+  "say": "Dona ingrid: too many gaps. I won't call again this season.",
   "from": "main.ts"
  },
  {
@@ -1117,6 +1149,918 @@
   "who": "juvenal",
   "key": "SERIEMA LIKE NEW. DEBT AT ZERO. AND DONA DULCE BACK IN THE AIR.",
   "say": "Seriema like new. Debt at zero. And Dona Dulce back in the air.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f6d7e90e",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "O MELHOR SERVIÇO FOI ESSE AQUI:",
+  "say": "O melhor serviço foi esse aqui:.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ee4f851e",
+  "lang": "en",
+  "who": "dulce",
+  "key": "THE BEST JOB WAS THIS ONE:",
+  "say": "The best job was this one:.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "662e1587",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "E NÃO DEVE NADA. QUEM DIRIA.",
+  "say": "E não deve nada. Quem diria.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "20656004",
+  "lang": "en",
+  "who": "dulce",
+  "key": "AND YOU OWE NOTHING. WHO KNEW.",
+  "say": "And you owe nothing. Who knew.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "1735e073",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "UMA SAFRA INTEIRA, DONA. E O SERIEMA AINDA INTEIRO.",
+  "say": "Uma safra inteira, Dona. E o Seriema ainda inteiro.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "c37f7264",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "A WHOLE SEASON, MA'AM. AND THE SERIEMA STILL IN ONE PIECE.",
+  "say": "A whole season, ma'am. And the Seriema still in one piece.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f72ce61f",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BRASA! TELEFONE PRA VOCÊ, DA BOA ESPERANÇA!",
+  "say": "Brasa! Telefone pra você, da boa esperança!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "51f7e9c4",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BRASA! A CALL FOR YOU, FROM BOA ESPERANÇA!",
+  "say": "Brasa! A call for you, from boa esperança!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6085421b",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "ALÔ? SEU ARLINDO? PULVERIZAR O MILHO?",
+  "say": "Alô? Seu arlindo? Pulverizar o milho?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "228a552a",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "HELLO? SEU ARLINDO? SPRAY THE CORN?",
+  "say": "Hello? Seu arlindo? Spray the corn?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6caace4e",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "O SERVIÇO É PEQUENO, MAS O PAGAMENTO É GARANTIDO!",
+  "say": "O serviço é pequeno, mas o pagamento é garantido!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6b89b2eb",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "THE JOB IS SMALL, BUT THE PAY IS GUARANTEED!",
+  "say": "The job is small, but the pay is guaranteed!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "5297ba17",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "...MAIS OU MENOS GARANTIDO.",
+  "say": "...mais ou menos garantido.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "43b1f2d8",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "...MORE OR LESS GUARANTEED.",
+  "say": "...more or less guaranteed.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d0c7d450",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ANOTEI: BOA ESPERANÇA, A LESTE DO KAMINSKI. JÁ ESTÁ NO QUADRO.",
+  "say": "Anotei: boa esperança, a leste do Kaminski. Já está no quadro.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "c3653bb2",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NOTED: BOA ESPERANÇA, EAST OF THE KAMINSKIS. IT'S ON THE BOARD.",
+  "say": "Noted: boa esperança, east of the kaminskis. It's on the board.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "704018ef",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "FICOU UMA BELEZA, SEU JUVENAL!",
+  "say": "Ficou uma beleza, seu Juvenal!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8f432e8c",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "IT CAME OUT BEAUTIFUL, SEU JUVENAL!",
+  "say": "It came out beautiful, seu Juvenal!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ac68f641",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "O DINHEIRO... VEIO UMA PARTE. O RESTO É ESSE PORQUINHO GORDO.",
+  "say": "O dinheiro... Veio uma parte. O resto é esse porquinho gordo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e87f7167",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "THE MONEY... PART OF IT CAME. THE REST IS THIS FAT LITTLE PIG.",
+  "say": "The money... Part of it came. The rest is this fat little pig.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e7078164",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E O QUE EU FAÇO COM UM PORCO, SEU ARLINDO?",
+  "say": "E o que eu faço com um porco, seu arlindo?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9e008dd5",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND WHAT DO I DO WITH A PIG, SEU ARLINDO?",
+  "say": "And what do i do with a pig, seu arlindo?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b555fac8",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "E TRÊS SACOS DE ARROZ! É DE CORAÇÃO, HEIN!",
+  "say": "E três sacos de arroz! É de coração, hein!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "44b5e03a",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "AND THREE SACKS OF RICE! FROM THE HEART!",
+  "say": "And three sacks of rice! From the heart!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "5726afa7",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BRASA, SOUBE? O CAPITÃO VIDAL PEGOU O KAMINSKI DE JEITO. FEZ PREÇO MAIS BAIXO.",
+  "say": "Brasa, soube? O capitão Vidal pegou o Kaminski de jeito. Fez preço mais baixo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "d842f0e6",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BRASA, HEARD? CAPITÃO VIDAL HAS GRABBED KAMINSKI. HE WENT CHEAPER.",
+  "say": "Brasa, heard? Capitão Vidal has grabbed Kaminski. He went cheaper.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "c9130b6b",
+  "lang": "pt",
+  "who": "vidal",
+  "key": "NEGÓCIO É NEGÓCIO, BRASA. QUEM VOA MELHOR, VOA MAIS.",
+  "say": "Negócio é negócio, Brasa. Quem voa melhor, voa mais.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "059db3a4",
+  "lang": "en",
+  "who": "vidal",
+  "key": "BUSINESS IS BUSINESS, BRASA. WHO FLIES BETTER, FLIES MORE.",
+  "say": "Business is business, Brasa. Who flies better, flies more.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "44aa414a",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E AGORA?",
+  "say": "E agora?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f6c40e2a",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "NOW WHAT?",
+  "say": "Now what?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "48c1bc05",
+  "lang": "pt",
+  "who": "ingrid",
+  "key": "SENHOR BRASA? INGRID SCHULTZ, DA AGROPECUÁRIA. O VIDAL DEIXOU FALHA NA MINHA SOJA. QUERO VER O SEU.",
+  "say": "Senhor Brasa? Ingrid schultz, da agropecuária. O Vidal deixou falha na minha soja. Quero ver o seu.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "af17b1a9",
+  "lang": "en",
+  "who": "ingrid",
+  "key": "MR BRASA? INGRID SCHULTZ, OF THE AGROPECUÁRIA. VIDAL LEFT GAPS IN MY SOY. I WANT TO SEE YOURS.",
+  "say": "Mr Brasa? Ingrid schultz, of the agropecuária. Vidal left gaps in my soy. I want to see yours.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "7cfce625",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "A SCHULTZ, ENTRE O KAMINSKI E O CAPÃO. JÁ ESTÁ NO QUADRO. ELA PAGA 30% A MAIS SE FICAR PERFEITO.",
+  "say": "A schultz, entre o Kaminski e o capão. Já está no quadro. Ela paga trinta por cento a mais se ficar perfeito.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "81e45f0b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "THE SCHULTZ, BETWEEN THE KAMINSKIS AND THE WOODS. ON THE BOARD. SHE PAYS 30% MORE IF IT IS PERFECT.",
+  "say": "The schultz, between the kaminskis and the woods. On the board. She pays thirty percent more if it is perfect.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "512c9688",
+  "lang": "pt",
+  "who": "ingrid",
+  "key": "EU ANDEI O TALHÃO INTEIRO, SENHOR BRASA.",
+  "say": "Eu andei o talhão inteiro, senhor Brasa.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "c82fbed0",
+  "lang": "en",
+  "who": "ingrid",
+  "key": "I WALKED THE WHOLE FIELD, MR BRASA.",
+  "say": "I walked the whole field, mr Brasa.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "dfe9dd82",
+  "lang": "pt",
+  "who": "ingrid",
+  "key": "NENHUMA FALHA. NENHUMA DERIVA NO VIZINHO. A SAFRA INTEIRA É SUA.",
+  "say": "Nenhuma falha. Nenhuma deriva no vizinho. A safra inteira é sua.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "deb09b66",
+  "lang": "en",
+  "who": "ingrid",
+  "key": "NOT ONE GAP. NO DRIFT ON THE NEIGHBOUR. THE WHOLE SEASON IS YOURS.",
+  "say": "Not one gap. No drift on the neighbour. The whole season is yours.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e6d8c5de",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "A SENHORA NÃO VAI SE ARREPENDER.",
+  "say": "A senhora não vai se arrepender.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "2a08cab6",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "YOU WON'T REGRET IT, MA'AM.",
+  "say": "You won't regret it, ma'am.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6d02c9bf",
+  "lang": "pt",
+  "who": "bile",
+  "key": "TÁ AÍ, BRASA. O ANU 150, ZERINHO.",
+  "say": "Tá aí, Brasa. O anu cento e cinquenta, zerinho.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "af998ec3",
+  "lang": "en",
+  "who": "bile",
+  "key": "THERE SHE IS, BRASA. THE ANU 150, BRAND NEW.",
+  "say": "There she is, Brasa. The anu one hundred fifty, brand new.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "97aa710e",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "O PRIMEIRO AVIÃO QUE É MEU. COM CINQUENTA E UM ANOS.",
+  "say": "O primeiro avião que é meu. Com cinquenta e um anos.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "037eee2e",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "THE FIRST PLANE THAT IS MINE. AT FIFTY-ONE.",
+  "say": "The first plane that is mine. At fifty-one.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "71dd7d4f",
+  "lang": "pt",
+  "who": "ozias",
+  "key": "PEQUENO, MAS VALENTE. DECOLA EM QUALQUER PASTO.",
+  "say": "Pequeno, mas valente. Decola em qualquer pasto.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f80bd745",
+  "lang": "en",
+  "who": "ozias",
+  "key": "SMALL BUT BRAVE. TAKES OFF FROM ANY PASTURE.",
+  "say": "Small but brave. Takes off from any pasture.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "177fea54",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "E O SERIEMA FICA NA PISTA, À VISTA. PARA LEMBRAR DE ONDE VOCÊ COMEÇOU.",
+  "say": "E o Seriema fica na pista, à vista. Para lembrar de onde você começou.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "da209025",
+  "lang": "en",
+  "who": "dulce",
+  "key": "AND THE SERIEMA STAYS ON THE STRIP, IN SIGHT. TO REMIND YOU WHERE YOU STARTED.",
+  "say": "And the Seriema stays on the strip, in sight. To remind you where you started.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "af347903",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "BRASA. ME EMPRESTA O SERIEMA HOJE.",
+  "say": "Brasa. Me empresta o Seriema hoje.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "41596ccf",
+  "lang": "en",
+  "who": "dulce",
+  "key": "BRASA. LEND ME THE SERIEMA TODAY.",
+  "say": "Brasa. Lend me the Seriema today.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "0a21a86e",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "A SENHORA VAI VOAR?",
+  "say": "A senhora vai voar?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "02e71961",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "YOU'RE GOING TO FLY?",
+  "say": "You're going to fly?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "89860d19",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "FAZ OITO ANOS QUE EU NÃO SUBO. ESTÁ NA HORA.",
+  "say": "Faz oito anos que eu não subo. Está na hora.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "be11d4eb",
+  "lang": "en",
+  "who": "dulce",
+  "key": "IT'S BEEN EIGHT YEARS SINCE I WENT UP. IT'S TIME.",
+  "say": "It's been eight years since i went up. It's time.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "622539d0",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ATENÇÃO, SANTA BRASA: A DONA DULCE ESTÁ NO AR!",
+  "say": "Atenção, Santa Brasa: a Dona Dulce está no ar!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "110296a3",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "ATTENTION, SANTA BRASA: DONA DULCE IS IN THE AIR!",
+  "say": "Attention, Santa Brasa: Dona Dulce is in the air!",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "7542c5dc",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "AINDA SEI FAZER A CURVA DE BALÃO, VIU?",
+  "say": "Ainda sei fazer a curva de balão, viu?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9f86070e",
+  "lang": "en",
+  "who": "dulce",
+  "key": "I STILL KNOW HOW TO DO THE TEARDROP TURN, SEE?",
+  "say": "I still know how to do the teardrop turn, see?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "5dac3b25",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BRASA, O AVIÃO DO VIDAL ESTÁ NO CHÃO, COM O MOTOR ABERTO.",
+  "say": "Brasa, o avião do Vidal está no chão, com o motor aberto.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f6efcf42",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BRASA, VIDAL'S PLANE IS DOWN, ITS ENGINE OPEN.",
+  "say": "Brasa, Vidal's plane is down, its engine open.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9606b6f8",
+  "lang": "pt",
+  "who": "vidal",
+  "key": "O PERCEVEJO NÃO ESPERA, BRASA. A MINHA SOJA PERDE TUDO.",
+  "say": "O percevejo não espera, Brasa. A minha soja perde tudo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b47f9818",
+  "lang": "en",
+  "who": "vidal",
+  "key": "THE STINK BUG WON'T WAIT, BRASA. MY SOY LOSES IT ALL.",
+  "say": "The stink bug won't wait, Brasa. My soy loses it all.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "4a693c3f",
+  "lang": "pt",
+  "who": "vidal",
+  "key": "...VOCÊ FAZ PARA MIM?",
+  "say": "...você faz para mim?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "152d55a7",
+  "lang": "en",
+  "who": "vidal",
+  "key": "...WILL YOU DO IT FOR ME?",
+  "say": "...will you do it for me?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "14088a41",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "FAÇO, CAPITÃO. QUEM VOA MELHOR, VOA MAIS.",
+  "say": "Faço, capitão. Quem voa melhor, voa mais.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a6fea3e7",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "I WILL, CAPTAIN. WHO FLIES BETTER, FLIES MORE.",
+  "say": "I will, captain. Who flies better, flies more.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9196754d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "A FAZENDA DO VIDAL, DO OUTRO LADO DO RIO. JÁ ESTÁ NO QUADRO.",
+  "say": "A fazenda do Vidal, do outro lado do rio. Já está no quadro.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "cee1069b",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "VIDAL'S FARM, ACROSS THE RIVER. ON THE BOARD.",
+  "say": "Vidal's farm, across the river. On the board.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b5fee10a",
+  "lang": "pt",
+  "who": "vidal",
+  "key": "UM BRINDE AO BRASA. ESSE EU DEVO.",
+  "say": "Um brinde ao Brasa. Esse eu devo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a1392d90",
+  "lang": "en",
+  "who": "vidal",
+  "key": "A TOAST TO BRASA. THIS ONE I OWE.",
+  "say": "A toast to Brasa. This one i owe.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9a9a6685",
+  "lang": "pt",
+  "who": "arlindo",
+  "key": "E O PORCO ESTÁ ÓTIMO, VIU?",
+  "say": "E o porco está ótimo, viu?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "79498857",
+  "lang": "en",
+  "who": "arlindo",
+  "key": "AND THE PIG IS DOING GREAT, SEE?",
+  "say": "And the pig is doing great, see?",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e05c3cb8",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "A AERO BRASA TEM NOME NA PRAÇA DE NOVO.",
+  "say": "A Aero Brasa tem nome na praça de novo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "9c6c7fd4",
+  "lang": "en",
+  "who": "dulce",
+  "key": "AERO BRASA HAS A NAME IN TOWN AGAIN.",
+  "say": "Aero Brasa has a name in town again.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "999bd3bc",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E A GENTE SÓ COMEÇOU.",
+  "say": "E a gente só começou.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a6c7ef13",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND WE HAVE ONLY JUST STARTED.",
+  "say": "And we have only just started.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8b13b925",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "CHEGOU CARTA DE PELOTAS. A MINHA MÃE.",
+  "say": "Chegou carta de pelotas. A minha mãe.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "558c2c93",
+  "lang": "en",
+  "who": "dulce",
+  "key": "A LETTER CAME FROM PELOTAS. MY MOTHER.",
+  "say": "A letter came from pelotas. My mother.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "669a2923",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "A PISTA DO ARROZ ONDE EU APRENDI AINDA ESTÁ LÁ. E O ARROZ PRECISA DE QUEM VOE.",
+  "say": "A pista do arroz onde eu aprendi ainda está lá. E o arroz precisa de quem voe.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e63c31a1",
+  "lang": "en",
+  "who": "dulce",
+  "key": "THE RICE STRIP WHERE I LEARNED IS STILL THERE. AND THE RICE NEEDS SOMEONE TO FLY IT.",
+  "say": "The rice strip where i learned is still there. And the rice needs someone to fly it.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8b5c0e41",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "ATÉ O RIO GRANDE? COM O ANU NÃO DÁ.",
+  "say": "Até o rio grande? Com o anu não dá.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "10c96ad7",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "ALL THE WAY TO RIO GRANDE? NOT WITH THE ANU.",
+  "say": "All the way to rio grande? Not with the anu.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "53f8f1e3",
+  "lang": "pt",
+  "who": "haroldo",
+  "key": "A COOPERATIVA FINANCIA O TUIUIÚ 400, BRASA. 20% DE ENTRADA, O RESTO NA CADERNETA.",
+  "say": "A cooperativa financia o tuiuiú quatrocentos, Brasa. Vinte por cento de entrada, o resto na caderneta.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "10bf905b",
+  "lang": "en",
+  "who": "haroldo",
+  "key": "THE CO-OP WILL FINANCE THE TUIUIÚ 400, BRASA. 20% DOWN, THE REST IN THE ACCOUNT BOOK.",
+  "say": "The co-op will finance the tuiuiú four hundred, Brasa. Twenty percent down, the rest in the account book.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "eb760baa",
+  "lang": "pt",
+  "who": "dulce",
+  "key": "FOI AQUI, BRASA. EM 1947 COMEÇOU TUDO AQUI.",
+  "say": "Foi aqui, Brasa. Em mil novecentos e quarenta e sete começou tudo aqui.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ef3833c3",
+  "lang": "en",
+  "who": "dulce",
+  "key": "IT WAS HERE, BRASA. IN 1947 IT ALL STARTED HERE.",
+  "say": "It was here, Brasa. In one thousand nine hundred forty-seven it all started here.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "34d371d6",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "E AGORA A AERO BRASA VOLTA PARA CASA.",
+  "say": "E agora a Aero Brasa volta para casa.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "e0213a64",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "AND NOW AERO BRASA COMES HOME.",
+  "say": "And now Aero Brasa comes home.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "4cdeee6b",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BRASA! TELEFONE! É O SEU TAKEDA, DA COLÔNIA.",
+  "say": "Brasa! Telefone! É o seu takeda, da colônia.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "13151cf9",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BRASA! THE PHONE! IT'S SEU TAKEDA, FROM THE COLÔNIA.",
+  "say": "Brasa! The phone! It's seu takeda, from the colônia.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f69fefea",
+  "lang": "pt",
+  "who": "takeda",
+  "key": "BOM DIA, SENHOR BRASA. OUVI FALAR BEM DO SEU SERVIÇO.",
+  "say": "Bom dia, senhor Brasa. Ouvi falar bem do seu serviço.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "80c635cb",
+  "lang": "en",
+  "who": "takeda",
+  "key": "GOOD MORNING, MR BRASA. I'VE HEARD GOOD THINGS OF YOUR WORK.",
+  "say": "Good morning, mr Brasa. I've heard good things of your work.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ccd49856",
+  "lang": "pt",
+  "who": "takeda",
+  "key": "O MEU TOMATE É PEQUENO E FICA COLADO NA HORTA. NA HORTA NÃO PODE CAIR NADA. NADA.",
+  "say": "O meu tomate é pequeno e fica colado na horta. Na horta não pode cair nada. Nada.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "a801d9a1",
+  "lang": "en",
+  "who": "takeda",
+  "key": "MY TOMATOES ARE SMALL AND RIGHT BY THE VEGETABLE GARDEN. NOTHING MAY FALL ON THE GARDEN. NOTHING.",
+  "say": "My tomatoes are small and right by the vegetable garden. Nothing may fall on the garden. Nothing.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "febd29a2",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "BICO FECHADO NA BEIRADA E VOO BAIXINHO. PODE DEIXAR.",
+  "say": "Bico fechado na beirada e voo baixinho. Pode deixar.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "81ae6f18",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "NOZZLES SHUT AT THE EDGE AND FLYING LOW. LEAVE IT TO ME.",
+  "say": "Nozzles shut at the edge and flying low. Leave it to me.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "46599e15",
+  "lang": "pt",
+  "who": "takeda",
+  "key": "SERVIÇO LIMPO, PAGO MELHOR. É ASSIM NA COLÔNIA.",
+  "say": "Serviço limpo, pago melhor. É assim na colônia.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "1f595a6f",
+  "lang": "en",
+  "who": "takeda",
+  "key": "CLEAN WORK, BETTER PAY. THAT'S HOW IT IS IN THE COLÔNIA.",
+  "say": "Clean work, better pay. That's how it is in the colônia.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "6f26124d",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ANOTEI: OS TALHÕES DO TAKEDA, AO NORTE DA PISTA. JÁ ESTÁ NO QUADRO.",
+  "say": "Anotei: os talhões do takeda, ao norte da pista. Já está no quadro.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "da6bd2a5",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NOTED: TAKEDA'S PLOTS, NORTH OF THE STRIP. IT'S ON THE BOARD.",
+  "say": "Noted: takeda's plots, north of the strip. It's on the board.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "0a5be273",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "BRASA! INTERURBANO! SÃO OS MOURA, DA SANTA CLARA.",
+  "say": "Brasa! Interurbano! São os moura, da Santa clara.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "227b45e0",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "BRASA! LONG DISTANCE! IT'S THE MOURAS, FROM SANTA CLARA.",
+  "say": "Brasa! Long distance! It's the mouras, from Santa clara.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "02c1ae90",
+  "lang": "pt",
+  "who": "moura",
+  "key": "AQUI É O MOURA. A GENTE TEM SOJA LÁ EM CIMA DO CHAPADÃO, LONGE DE TUDO.",
+  "say": "Aqui é o moura. A gente tem soja lá em cima do Chapadão, longe de tudo.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "dee6875c",
+  "lang": "en",
+  "who": "moura",
+  "key": "MOURA HERE. WE HAVE SOY UP ON THE CHAPADA, FAR FROM EVERYTHING.",
+  "say": "Moura here. We have soy up on the chapada, far from everything.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "07d32a52",
+  "lang": "pt",
+  "who": "moura",
+  "key": "O ÚLTIMO PILOTO NÃO QUIS POUSAR NA NOSSA PISTA. DISSE QUE ERA CURTA.",
+  "say": "O último piloto não quis pousar na nossa pista. Disse que era curta.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "ae883f26",
+  "lang": "en",
+  "who": "moura",
+  "key": "THE LAST PILOT WOULDN'T LAND ON OUR STRIP. SAID IT WAS SHORT.",
+  "say": "The last pilot wouldn't land on our strip. Said it was short.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "b12a26bc",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "CURTA PRA QUEM? EU POUSO ATÉ EM QUINTAL.",
+  "say": "Curta pra quem? Eu pouso até em quintal.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "7800dbd8",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "SHORT FOR WHOM? I'D LAND IN A BACKYARD.",
+  "say": "Short for whom? I'd land in a backyard.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "92bd8823",
+  "lang": "pt",
+  "who": "moura",
+  "key": "ENTÃO VEM. PAGO VINTE E CINCO POR CENTO A MAIS PELA VIAGEM.",
+  "say": "Então vem. Pago vinte e cinco por cento a mais pela viagem.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "f959b141",
+  "lang": "en",
+  "who": "moura",
+  "key": "THEN COME. I PAY TWENTY-FIVE PERCENT MORE FOR THE TRIP.",
+  "say": "Then come. I pay twenty-five percent more for the trip.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "825fc825",
+  "lang": "pt",
+  "who": "rosalia",
+  "key": "ANOTEI: SANTA CLARA, NO NOROESTE, COM PISTA PRÓPRIA. JÁ ESTÁ NO QUADRO.",
+  "say": "Anotei: Santa clara, no noroeste, com pista própria. Já está no quadro.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "39b7bdc3",
+  "lang": "en",
+  "who": "rosalia",
+  "key": "NOTED: SANTA CLARA, TO THE NORTH-WEST, WITH ITS OWN STRIP. IT'S ON THE BOARD.",
+  "say": "Noted: Santa clara, to the north-west, with its own strip. It's on the board.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "8251b064",
+  "lang": "pt",
+  "who": "juvenal",
+  "key": "CADA DIA AGORA VALE TRÊS SEMANAS. DÁ TEMPO DE MEXER NO AVIÃO E DE CONHECER GENTE.",
+  "say": "Cada dia agora vale três semanas. Dá tempo de mexer no avião e de conhecer gente.",
+  "from": "story.ts (fotonovela)"
+ },
+ {
+  "id": "0b80bb97",
+  "lang": "en",
+  "who": "juvenal",
+  "key": "EACH DAY IS THREE WEEKS NOW. TIME TO WORK ON THE PLANE AND MEET PEOPLE.",
+  "say": "Each day is three weeks now. Time to work on the plane and meet people.",
   "from": "story.ts (fotonovela)"
  },
  {

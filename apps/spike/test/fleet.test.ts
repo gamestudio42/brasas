@@ -71,3 +71,27 @@ test('buying: the first plane at full price; the next one with his own in at 60%
   assert.deepEqual(readFleet(JSON.parse(JSON.stringify(fleet))), fleet);
   assert.deepEqual(readFleet(undefined).planes.length, 1);
 });
+
+test("Dona Dulce's new Seriema: under the tarp, then hers in act 2 (up by day), on sale in act 3", async () => {
+  const { dulcePlane, parkedOf, newFleet, buyPlane, priceWithTrade, SERIEMA_NEW_PRICE, DULCE_UP } = await import('../src/game/fleet.ts');
+  assert.equal(dulcePlane(2, [17], DULCE_UP + 30), 'lona');
+  assert.equal(dulcePlane(2, [18], DULCE_UP + 30), 'voando');
+  assert.equal(dulcePlane(2, [18], DULCE_UP - 30), 'pista');
+  assert.equal(dulcePlane(3, [18], DULCE_UP + 30), 'lona');
+  const novo = (list: ReturnType<typeof parkedOf>) => list.find((one) => one.id === 'seriema-novo');
+  assert.equal(novo(parkedOf(2, newFleet(), 'pista'))!.covered, false);
+  assert.equal(novo(parkedOf(2, newFleet(), 'pista'))!.price, null);
+  assert.equal(novo(parkedOf(2, newFleet(), 'voando')), undefined);
+  const fleet = newFleet(3);
+  assert.equal(novo(parkedOf(3, fleet))!.price, SERIEMA_NEW_PRICE);
+  const anu = buyPlane(fleet, 'anu');
+  fleet.flying = anu;
+  assert.equal(priceWithTrade(fleet, 'seriema').price, SERIEMA_NEW_PRICE - 9000);
+  const bought = buyPlane(fleet, 'seriema');
+  fleet.flying = 0;
+  const strip = parkedOf(3, fleet);
+  assert.equal(strip.find((one) => one.plane === bought)!.id, 'seriema-novo');
+  assert.equal(strip.filter((one) => one.id === 'seriema-novo').length, 1);
+  // Traded in, the new Seriema is worth 60% of its own price, not the old one's nothing.
+  assert.equal(priceWithTrade(fleet, 'tuiuiu').price, 45000 - Math.round(SERIEMA_NEW_PRICE * 0.6));
+});

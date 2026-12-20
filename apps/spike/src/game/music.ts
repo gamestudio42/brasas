@@ -8,6 +8,7 @@
  * - manha: a sunny morning, from the hangar's door until the work starts (or 10:00);
  * - chuva: the ground on a rainy day, and flying inside a shower;
  * - servico: the spraying, once the work is under way, until 40 s after it stops;
+ * - entressafra: on the ground in the off-season (the owner, 18/12), in the place of canto;
  * - susto: after a scare (a hard landing, a bounce, off the strip, a crash, the
  *   wheels a hand's breadth off the crop): once.
  *
@@ -19,8 +20,8 @@
  * Pure: no Web Audio, no clock; the randomness comes in. The tests read it.
  * game/audio.ts plays what it says.
  */
-export type Mood = 'canto' | 'manha' | 'chuva' | 'servico' | 'susto';
-export const MOODS: readonly Mood[] = ['canto', 'manha', 'chuva', 'servico', 'susto'];
+export type Mood = 'canto' | 'manha' | 'chuva' | 'servico' | 'susto' | 'entressafra';
+export const MOODS: readonly Mood[] = ['canto', 'manha', 'chuva', 'servico', 'susto', 'entressafra'];
 export const VERSIONS = ['a', 'b'] as const;
 
 /** Seconds of the work's music after the spraying stops. */
@@ -46,12 +47,14 @@ export interface MusicFacts {
   sinceScare: number;
   /** The work has started today (the morning's music is over). */
   workedToday: boolean;
+  /** The off-season (game/campaign.ts, seasonOf): the ground's music is the entressafra's. */
+  offSeason?: boolean;
 }
 
 /** The mood the moment asks for, or null (silence: the engine and the cerrado). */
 export function wantMood(f: MusicFacts): Mood | null {
   if (f.sinceScare < SCARE_WINDOW) return 'susto';
-  if (f.ground) return f.rainy ? 'chuva' : 'canto';
+  if (f.ground) return f.rainy ? 'chuva' : f.offSeason ? 'entressafra' : 'canto';
   if (f.coverage >= 0.06 && f.sinceWork < WORK_GRACE) return 'servico';
   if (f.raining) return 'chuva';
   if (f.clear && f.minutes < MORNING_END && !f.workedToday) return 'manha';
@@ -68,7 +71,7 @@ export class MusicPlan {
   playing: Mood | null = null;
   /** Seconds of silence still owed before a new track (a different mood does not wait). */
   gap = 0;
-  private next: Record<Mood, number> = { canto: 0, manha: 0, chuva: 0, servico: 0, susto: 0 };
+  private next: Record<Mood, number> = { canto: 0, manha: 0, chuva: 0, servico: 0, susto: 0, entressafra: 0 };
   /** The scare's track played for this scare already. */
   private scared = false;
   private readonly random: () => number;

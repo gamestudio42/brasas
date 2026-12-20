@@ -416,7 +416,8 @@ export class Hangar {
       for (const scene of Object.keys(files) as SceneName[]) load(`hud/${files[scene]}.png`, (image) => (this.art.scenes[scene] = image), () => this.failed.add(scene));
       // The places' sheets too, ahead: one opened before its art came showed a bare card with the words.
       for (const art of SHEET_ARTS) this.loadSheet(art);
-      for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}.png`, (image) => (this.art.planes[stage] = image));
+      // The Seriema with its propeller drawn straight through the hub (hangar-aviao-N-helice.png, 19/12).
+      for (let stage = 0; stage < 4; stage += 1) load(`hud/hangar-aviao-${stage}-helice.png`, (image) => (this.art.planes[stage] = image));
       // The planes parked on the strip (scripts/hud-geradas.py pista), under the tarp and uncovered.
       for (const id of ['anu', 'seriema-novo', 'tuiuiu']) for (const tarp of ['', '-lona']) load(`hud/pista-${id}${tarp}.png`, (image) => (this.art.people[`pista-${id}${tarp}`] = image));
       for (let stage = 0; stage < 4; stage += 1) {
@@ -597,7 +598,8 @@ export class Hangar {
         else if (one.plane !== undefined && deps.flyPlane)
           this.note = { title: one.name, lines: [L('PARADO NA PISTA, PRONTO.', 'PARKED ON THE STRIP, READY.')], action: { label: L('VOAR HOJE', 'FLY TODAY'), run: () => said(one.name, deps.flyPlane!(one.plane!)) } };
         else if (one.price !== null && deps.buyPlane)
-          this.note = { title: one.name, lines: [L(`À VENDA: ${reais(one.price)}, À VISTA.`, `FOR SALE: ${reais(one.price)}, CASH.`), L('SE JÁ TIVER AVIÃO, ELE ENTRA POR 60% E FICA NA PISTA.', 'A PLANE OF YOURS GOES IN AT 60% AND STAYS ON THE STRIP.')], action: { label: L(`COMPRAR ${reais(one.price)}`, `BUY ${reais(one.price)}`), run: () => said(one.name, deps.buyPlane!(one.model)) } };
+          this.note = { title: one.name, lines: [L(`À VENDA: ${reais(one.price)}, À VISTA.`, `FOR SALE: ${reais(one.price)}, CASH.`), one.id === 'seriema-novo' ? L('A DULCE VENDE: NO SUL ELA VAI DE TUIUIÚ COM VOCÊ.', 'DULCE SELLS IT: DOWN SOUTH SHE GOES IN THE TUIUIÚ WITH YOU.') : L('SE JÁ TIVER AVIÃO, ELE ENTRA POR 60% E FICA NA PISTA.', 'A PLANE OF YOURS GOES IN AT 60% AND STAYS ON THE STRIP.')], action: { label: L(`COMPRAR ${reais(one.price)}`, `BUY ${reais(one.price)}`), run: () => said(one.name, deps.buyPlane!(one.model)) } };
+        else if (one.id === 'seriema-novo') this.note = { title: one.name, lines: [L('É DA DULCE. DE MANHÃ ELA SOBE COM ELE.', "IT'S DULCE'S. IN THE MORNING SHE TAKES IT UP.")] };
         else this.note = { title: one.name, lines: [L('PARADO NA PISTA.', 'PARKED ON THE STRIP.')] };
       }
     }

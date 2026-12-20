@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'docs/arte/geracao/geradas/musica'
 PUBLIC = ROOT / 'apps/spike/public/audio/music'
-MOODS = ['canto', 'manha', 'chuva', 'servico', 'susto']
+MOODS = ['canto', 'manha', 'chuva', 'servico', 'susto', 'entressafra']
 VERSIONS = ['a', 'b']
 KINDS = ['.mp3', '.wav', '.m4a', '.ogg', '.flac']
 LOUDNESS = 'I=-18:TP=-1.5:LRA=11'

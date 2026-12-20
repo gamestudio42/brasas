@@ -163,11 +163,21 @@ export function readFleet(value: unknown): FleetState {
   return { planes, flying };
 }
 
+/**
+ * Dona Dulce's new Seriema, sold to him from act 3 (she goes south with the
+ * Tuiuiú). The old one (MODELS.seriema, price 0) is never sold: a Seriema for
+ * sale, or one of his, is always the new one.
+ */
+export const SERIEMA_NEW_PRICE = 24000;
+
+/** What a model is worth for sale and in a trade. */
+export const listPrice = (model: ModelId): number => (model === 'seriema' ? SERIEMA_NEW_PRICE : MODELS[model].price);
+
 /** What a model costs him now: its price less 60% of his own plane, which goes in the trade. */
 export function priceWithTrade(fleet: FleetState, model: ModelId): { price: number; traded: number | null } {
   const traded = fleet.planes.findIndex((one) => one.mine);
-  const credit = traded >= 0 ? Math.round(MODELS[fleet.planes[traded]!.model].price * TRADE_SHARE) : 0;
-  return { price: Math.max(0, MODELS[model].price - credit), traded: traded >= 0 ? traded : null };
+  const credit = traded >= 0 ? Math.round(listPrice(fleet.planes[traded]!.model) * TRADE_SHARE) : 0;
+  return { price: Math.max(0, listPrice(model) - credit), traded: traded >= 0 ? traded : null };
 }
 
 /** A model bought, new (stage 3): his; the one traded stays, as Aero Brasa's. Its index. */
@@ -188,9 +198,22 @@ export function rentOf(fleet: FleetState): number {
  * The strip beside the hangar: the planes of the fleet not flying today
  * (uncovered, with their index), then the ones not his yet. The Anu 150 is
  * on sale from the second season (Bilé says so on its first morning); the
- * Tuiuiú 400 and Dona Dulce's new Seriema wait under the tarp for act 3.
+ * Tuiuiú 400 waits under the tarp for act 3. Dona Dulce's new Seriema stays
+ * under the tarp until she flies again (screen 18): then, in act 2, it is out
+ * on the strip, or up with her by day (dulceFlying); in act 3 she sells it.
  * Nearest spot first, three spots.
  */
+export type DulcePlane = 'lona' | 'pista' | 'voando';
+
+/** Where Dona Dulce's new Seriema is: in act 2, once she has flown again (screen 18), she flies it by day. */
+export function dulcePlane(season: number, seen: readonly number[], minutes: number): DulcePlane {
+  if (season !== 2 || !seen.includes(18)) return 'lona';
+  return minutes >= DULCE_UP && minutes < DULCE_DOWN ? 'voando' : 'pista';
+}
+/** Her hours aloft, minutes of the clock: 8:00 to 11:30. */
+export const DULCE_UP = 8 * 60;
+export const DULCE_DOWN = 11 * 60 + 30;
+
 export type ParkedId = 'anu' | 'seriema-novo' | 'tuiuiu' | 'seriema-velho';
 export interface Parked {
   id: ParkedId;
@@ -205,16 +228,20 @@ export interface Parked {
   stage?: number;
 }
 
-export function parkedOf(season: number, fleet: FleetState = newFleet()): Parked[] {
+export function parkedOf(season: number, fleet: FleetState = newFleet(), dulce: DulcePlane = 'lona'): Parked[] {
   const out: Parked[] = [];
   fleet.planes.forEach((one, n) => {
     if (n === fleet.flying) return;
     const old = n === 0;
-    out.push({ id: old ? 'seriema-velho' : (one.model as ParkedId), model: one.model, name: old ? L('O SERIEMA VELHO, DA AERO BRASA', "AERO BRASA'S OLD SERIEMA") : MODELS[one.model].name, covered: false, price: null, plane: n, stage: one.stage });
+    const id: ParkedId = old ? 'seriema-velho' : one.model === 'seriema' ? 'seriema-novo' : (one.model as ParkedId);
+    const name = old ? L('O SERIEMA VELHO, DA AERO BRASA', "AERO BRASA'S OLD SERIEMA") : one.model === 'seriema' ? L('O SERIEMA NOVO', 'THE NEW SERIEMA') : MODELS[one.model].name;
+    out.push({ id, model: one.model, name, covered: false, price: null, plane: n, stage: one.stage });
   });
   const has = (model: ModelId): boolean => fleet.planes.some((one, n) => n > 0 && one.model === model);
   if (!has('anu')) out.push({ id: 'anu', model: 'anu', name: MODELS.anu.name, covered: season < 2, price: season < 2 ? null : priceWithTrade(fleet, 'anu').price });
-  if (season < 3) out.push({ id: 'seriema-novo', model: 'seriema', name: L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA"), covered: true, price: null });
+  const dulceName = L('O SERIEMA NOVO DA DULCE', "DULCE'S NEW SERIEMA");
+  if (season < 3 && dulce !== 'voando') out.push({ id: 'seriema-novo', model: 'seriema', name: dulceName, covered: dulce === 'lona', price: null });
+  if (season >= 3 && !has('seriema')) out.push({ id: 'seriema-novo', model: 'seriema', name: dulceName, covered: false, price: priceWithTrade(fleet, 'seriema').price });
   // The Tuiuiú from act 3 (the third season), financed by the co-op.
   if (!has('tuiuiu')) out.push({ id: 'tuiuiu', model: 'tuiuiu', name: MODELS.tuiuiu.name, covered: season < 3, price: season < 3 ? null : priceWithTrade(fleet, 'tuiuiu').price });
   return out.slice(0, 3);

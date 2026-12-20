@@ -7,6 +7,8 @@
  */
 import * as THREE from 'three';
 import { aircraftModel, loadAircraft, sitOnTail } from '../game/aircraft-model';
+import { ownWear, ownWearFrame } from '../game/aircraft-wear';
+import { defectsOf, type Conservation } from '../game/conservation';
 import { modelOf, type ModelId } from '../game/fleet';
 import { terrainHeightAt } from './height';
 import { HANGAR } from './map-mvp';
@@ -14,6 +16,8 @@ import { HANGAR } from './map-mvp';
 export interface ParkedPlace {
   model: ModelId;
   covered: boolean;
+  /** Its stage of conservation (the old Seriema's wear); none is new. */
+  stage?: number;
 }
 
 /** Where they stand: in a row south of the parking square, noses north toward the strip. */
@@ -175,7 +179,7 @@ export function buildParkedPlanes(): ParkedPlanes {
   return {
     group,
     set(list) {
-      const key = list.map((one) => `${one.model}${one.covered ? '*' : ''}`).join(',');
+      const key = list.map((one) => `${one.model}${one.covered ? '*' : ''}${one.stage ?? ''}`).join(',');
       if (key === shown) return;
       shown = key;
       group.clear();
@@ -198,14 +202,17 @@ export function buildParkedPlanes(): ParkedPlanes {
         const spec = modelOf(one.model);
         const plane = aircraftModel();
         plane.name = `parado-${one.model}`;
+        // Its own paint frame and wear: the shared ones are the player's aircraft's.
+        const paint = ownWear(one.stage === undefined ? 0 : defectsOf(one.stage as Conservation).wear);
         const settle = (): void => {
           plane.position.set(slot.x, y - spec.wheels.y, slot.z);
           plane.quaternion.identity();
           sitOnTail(plane, { onGround: true, speed: 0 }, 10);
           plane.updateMatrixWorld();
+          ownWearFrame(paint, plane);
         };
         settle();
-        void loadAircraft(plane, spec).then(settle);
+        void loadAircraft(plane, spec, undefined, paint).then(settle);
         group.add(plane);
       });
     },

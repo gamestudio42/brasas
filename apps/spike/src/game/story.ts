@@ -146,6 +146,9 @@ export function screensFor(event: StoryEvent, facts: StoryFacts, seen: readonly 
   // Act 3: the 3rd season's first morning, southward (21); the Tuiuiú bought, Pelotas (22).
   if (event === 'dia' && facts.licence && second.season >= 3 && !second.offSeason) want.push(21);
   if (event === 'hangar' && seen.includes(21) && facts.milestones?.includes('tuiuiu-comprado')) want.push(22);
+  // The better farms' calls (game/reputation.ts): the morning after the name reaches them.
+  if (event === 'dia' && facts.milestones?.includes('takeda-ligou')) want.push(23);
+  if (event === 'dia' && facts.milestones?.includes('santaclara-ligou')) want.push(24);
   if (event === 'voar' && facts.licence) want.push(6);
   if (event === 'ferro-velho' && facts.licence) want.push(7);
   if (event === 'dormir-casa' && facts.licence) want.push(8);
@@ -463,6 +466,25 @@ export function screenPanels(n: number, name: string, registration: string, bala
         s('plain', 'dulce', 'rindo', L('FOI AQUI, BRASA. EM 1947 COMEÇOU TUDO AQUI.', 'IT WAS HERE, BRASA. IN 1947 IT ALL STARTED HERE.')),
         s('plain', 'juvenal', 'orgulhoso', L('E AGORA A AERO BRASA VOLTA PARA CASA.', 'AND NOW AERO BRASA COMES HOME.')),
         s('plain', undefined, undefined, L('CONTINUA... AS VÁRZEAS DO SUL VÊM NUMA PRÓXIMA VERSÃO.', 'TO BE CONTINUED... THE SOUTHERN PADDIES COME IN A LATER VERSION.')),
+      ];
+    // The farms that phone once the name is known (game/reputation.ts): at the bar's phone, as Seu Arlindo did.
+    case 23:
+      return [
+        { ...s('plain', 'rosalia', 'fofocando', L('BRASA! TELEFONE! É O SEU TAKEDA, DA COLÔNIA.', "BRASA! THE PHONE! IT'S SEU TAKEDA, FROM THE COLÔNIA.")), screen: 13 },
+        { ...s('plain', 'takeda', 'falando', L('BOM DIA, SENHOR BRASA. OUVI FALAR BEM DO SEU SERVIÇO.', "GOOD MORNING, MR BRASA. I'VE HEARD GOOD THINGS OF YOUR WORK.")), screen: 13 },
+        { ...s('plain', 'takeda', 'preocupado', L('O MEU TOMATE É PEQUENO E FICA COLADO NA HORTA.', 'MY TOMATOES ARE SMALL AND RIGHT BY THE VEGETABLE GARDEN.'), L('NA HORTA NÃO PODE CAIR NADA. NADA.', 'NOTHING MAY FALL ON THE GARDEN. NOTHING.')), screen: 13 },
+        { ...s('plain', 'juvenal', 'sorriso_malandro', L('BICO FECHADO NA BEIRADA E VOO BAIXINHO. PODE DEIXAR.', 'NOZZLES SHUT AT THE EDGE AND FLYING LOW. LEAVE IT TO ME.')), screen: 13 },
+        { ...s('plain', 'takeda', 'aprovando', L('SERVIÇO LIMPO, PAGO MELHOR. É ASSIM NA COLÔNIA.', "CLEAN WORK, BETTER PAY. THAT'S HOW IT IS IN THE COLÔNIA.")), screen: 13 },
+        { ...s('plain', 'rosalia', 'rindo', L('ANOTEI: OS TALHÕES DO TAKEDA, AO NORTE DA PISTA.', "NOTED: TAKEDA'S PLOTS, NORTH OF THE STRIP."), L('JÁ ESTÁ NO QUADRO.', "IT'S ON THE BOARD.")), screen: 13 },
+      ];
+    case 24:
+      return [
+        { ...s('plain', 'rosalia', 'fofocando', L('BRASA! INTERURBANO! SÃO OS MOURA, DA SANTA CLARA.', "BRASA! LONG DISTANCE! IT'S THE MOURAS, FROM SANTA CLARA.")), screen: 13 },
+        { ...s('plain', 'moura', 'falando', L('AQUI É O MOURA. A GENTE TEM SOJA LÁ EM CIMA DO CHAPADÃO,', 'MOURA HERE. WE HAVE SOY UP ON THE CHAPADA,'), L('LONGE DE TUDO.', 'FAR FROM EVERYTHING.')), screen: 13 },
+        { ...s('plain', 'moura', 'impaciente', L('O ÚLTIMO PILOTO NÃO QUIS POUSAR NA NOSSA PISTA.', "THE LAST PILOT WOULDN'T LAND ON OUR STRIP."), L('DISSE QUE ERA CURTA.', 'SAID IT WAS SHORT.')), screen: 13 },
+        { ...s('plain', 'juvenal', 'orgulhoso', L('CURTA PRA QUEM? EU POUSO ATÉ EM QUINTAL.', "SHORT FOR WHOM? I'D LAND IN A BACKYARD.")), screen: 13 },
+        { ...s('plain', 'moura', 'rindo', L('ENTÃO VEM. PAGO VINTE E CINCO POR CENTO A MAIS PELA VIAGEM.', 'THEN COME. I PAY TWENTY-FIVE PERCENT MORE FOR THE TRIP.')), screen: 13 },
+        { ...s('plain', 'rosalia', 'rindo', L('ANOTEI: SANTA CLARA, NO NOROESTE, COM PISTA PRÓPRIA.', 'NOTED: SANTA CLARA, TO THE NORTH-WEST, WITH ITS OWN STRIP.'), L('JÁ ESTÁ NO QUADRO.', "IT'S ON THE BOARD.")), screen: 13 },
       ];
     case 12:
       return [
